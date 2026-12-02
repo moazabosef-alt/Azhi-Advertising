@@ -63,6 +63,7 @@
     });
 
     const intro = document.getElementById('intro');
+    if (new URLSearchParams(location.search).get('admin') === '1') return;
     if (location.hash && location.hash !== '#home') return;
     if (typeof intro.showModal !== 'function') return;
     try {

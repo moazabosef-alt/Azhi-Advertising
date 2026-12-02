@@ -133,7 +133,7 @@
     try {
       await change(editing
         ? {action:'update',id:editing.user_id,active:fields.has('active'),permissions}
-        : {action:'create',name,username,pin:String(fields.get('pin')).replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) % 16)),permissions});
+        : {action:'create',name,username,pin:String(fields.get('pin')).replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0))),permissions});
       form.reset();
       dialog.close();
       await draw();
