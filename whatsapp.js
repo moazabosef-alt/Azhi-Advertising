@@ -2,8 +2,10 @@
 
 window.azhaWhatsApp = (() => {
   const get = id => document.getElementById(id);
-  const company = window.AZHA_CONFIG?.whatsappNumber || '';
+  const configured = window.AZHA_CONFIG || {};
+  const destinations = [configured.whatsappNumber,...(Array.isArray(configured.whatsappNumbers) ? configured.whatsappNumbers : [])];
   const international = /^[1-9][0-9]{7,14}$/;
+  const numbers = [...new Set(destinations.filter(number=>international.test(number)))];
   let reference = '';
 
   function linkTo(number,message) {
@@ -23,7 +25,7 @@ window.azhaWhatsApp = (() => {
     return digits;
   }
 
-  toggleLink(get('contactWhatsApp'),company,'مرحبًا أزهى، أريد الاستفسار عن خدماتكم.');
+  toggleLink(get('contactWhatsApp'),numbers[0] || '','مرحبًا أزهى، أريد الاستفسار عن خدماتكم.');
   get('copyOrder').onclick = async () => {
     const notice = get('copyMessage');
     try {
@@ -36,11 +38,22 @@ window.azhaWhatsApp = (() => {
   };
 
   return {
-    showReceipt(id,live) {
+    showReceipt(id,lines,live) {
       reference = id;
       get('copyMessage').hidden = true;
-      toggleLink(get('receiptWhatsApp'),live ? company : '',
-        'مرحبًا أزهى، أريد متابعة طلبي رقم ' + id + '.');
+      const links = get('receiptWhatsApp');
+      links.replaceChildren();
+      const text = [(live ? 'مرحبًا أزهى، أرسل لكم ملخّص طلبي ' : 'مرحبًا أزهى، أريد طلب الآتي: ') + id,...lines].join('\n');
+      numbers.forEach((number,index)=>{
+        const link = document.createElement('a');
+        link.className = 'button';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = numbers.length === 1 ? 'أرسل الملخّص عبر واتساب' : 'واتساب ' + (index + 1);
+        link.href = linkTo(number,text);
+        links.append(link);
+      });
+      links.hidden = !numbers.length;
     },
     showCustomer(order,live) {
       toggleLink(get('customerWhatsApp'),live && order ? customerNumber(order.whatsapp) : '',

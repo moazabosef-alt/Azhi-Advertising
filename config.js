@@ -1,7 +1,7 @@
-// Keep both values empty for the demo. For live orders use a separate Azha Supabase project.
+// Public project settings. Keep service keys and messaging credentials on the server.
 window.AZHA_CONFIG = {
-  supabaseUrl: '',
-  publishableKey: '',
-  // رقم واتساب أزهى بصيغة دولية، مثل 218 ثم رقم الهاتف بدون الصفر الأول.
-  whatsappNumber: ''
+  "supabaseUrl": "https://yowrebbiwifmqfchisem.supabase.co",
+  "publishableKey": "sb_publishable_umItTbfo8CyNKDBWwZItwg_EiZ2h931",
+  "whatsappNumber": "",
+  "whatsappNumbers": []
 };

@@ -14,6 +14,8 @@ const inkLabels = {black:'أسود', color:'ألوان'};
 const readyPrices = {100:{black:45,color:65},500:{black:200,color:300}};
 const quantities = {ready:[100,200,300,500],offset:[1000,2000,3000]};
 const statuses = ['جديد','قيد التجهيز','بانتظار الموافقة على البروفة','معتمد للطباعة','جاهز للتسليم','تم التسليم','قيد الانتظار','مقبول','غير مقبول','قيد الإنجاز','تم الإنجاز','مؤرشف'];
+const statusLabels = {'قيد الانتظار':'قيد الإنشاء','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','تم التسليم':'تم الاستلام'};
+const requestLabels = {invoice:'طلب فاتورة',pickup:'تنسيق استلام',inquiry:'مراسلة واستفسار'};
 const form = get('orderForm');
 const connection = window.azhaConnection;
 const number = new Intl.NumberFormat('ar-LY');
@@ -69,8 +71,8 @@ function artwork(design) {
 }
 
 function jumpToOrder() {
-  location.hash = 'order';
-  get('order').scrollIntoView();
+  if (location.hash === '#order') get('order').scrollIntoView();
+  else location.hash = 'order';
 }
 
 function chooseService(service) {
@@ -83,6 +85,19 @@ function chooseDesign(id) {
   get('design').value = id;
   updateSummary();
   jumpToOrder();
+}
+
+const prices = get('readyPrices');
+if (prices) {
+  prices.append(node('h3','أسعار باقات الإمساكيات الجاهزة'));
+  const list = node('ul');
+  for (const count of quantities.ready) {
+    const quote = readyPrices[count];
+    list.append(node('li',number.format(count) + ' نسخة — ' + (quote
+      ? 'أسود ' + priceLabel(quote.black) + ' · ألوان ' + priceLabel(quote.color)
+      : 'عرض سعر')));
+  }
+  prices.append(list);
 }
 
 for (const design of catalog) {
@@ -138,7 +153,10 @@ function changeService() {
 }
 
 function selection() {
-  if (window.azhaStudio?.selection) return window.azhaStudio.selection;
+  if (window.azhaStudio?.selection) {
+    const item = window.azhaStudio.selection;
+    return item.quantity ? item : {...item,quantity:Number(form.elements.quoteQuantity.value)};
+  }
   const service = get('service').value;
   const quantity = Number(quantities[service] ? get('quantity').value : form.elements.quoteQuantity.value);
   const design = service === 'ready' ? get('design').value : '';
@@ -205,6 +223,8 @@ async function database(mode, action) {
   }
 }
 
+const newOrderId = ()=>'AZ-' + crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+
 function makeLine() {
   const item = selection();
   const specs = form.elements.specs;
@@ -217,7 +237,7 @@ function makeLine() {
   }
   if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100000) return null;
   return {...item,specs:specs.required ? specs.value.trim() : '',
-    id:'AZ-' + crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()};
+    id:newOrderId()};
 }
 
 function lineLabel(item) {
@@ -268,19 +288,41 @@ drawCart();
 
 function setManualMode(manual) {
   source = manual ? 'إدخال يدوي' : 'الموقع';
+  form.elements.requestType.value = 'purchase';
+  showRequestType();
   get('addToCart').hidden = manual;
   get('reviewOrder').textContent = manual ? 'مراجعة الطلب اليدوي' : 'مراجعة السلة والإرسال';
   message('cartFeedback');
 }
+
+function showRequestType() {
+  const special = Boolean(requestLabels[form.elements.requestType.value]);
+  get('purchaseFields').hidden = special;
+  get('printDetails').hidden = special;
+  get('requestReference').hidden = !special;
+  form.elements.requestReference.required = special;
+}
+
+form.elements.requestType.addEventListener('change',showRequestType);
+showRequestType();
 
 form.onsubmit = event => {
   event.preventDefault();
   if (get('confirm').disabled) return;
   message('formError');
   const manual = source === 'إدخال يدوي';
-  const items = !manual && cart.length ? cart : [makeLine()].filter(Boolean);
+  const requestLabel = requestLabels[form.elements.requestType.value];
+  const requestReference = form.elements.requestReference.value.trim();
+  if (requestLabel && !requestReference) {
+    message('formError','اكتب رقم الطلب أو تفاصيل المراسلة.');
+    form.elements.requestReference.focus();
+    return;
+  }
+  const items = requestLabel
+    ? [{id:newOrderId(),service:'print',quantity:1,design:'',ink:'',price:null,specs:requestLabel}]
+    : !manual && cart.length ? cart : [makeLine()].filter(Boolean);
   if (!items.length) return;
-  for (const name of ['customer','whatsapp','business','printedLocation']) {
+  for (const name of requestLabel ? ['customer','whatsapp'] : ['customer','whatsapp','business','printedLocation']) {
     if (!form.elements[name].reportValidity()) return;
   }
   const fields = new FormData(form);
@@ -293,13 +335,13 @@ form.onsubmit = event => {
     message('formError','صيغة المرفق لازم تكون JPG أو PNG أو WebP أو PDF.');
     return;
   }
-  const phone = byName(fields,'whatsapp').replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) % 16));
+  const phone = byName(fields,'whatsapp').replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0)));
   if (phone.replace(/\D/g,'').length < 8 || phone.replace(/\D/g,'').length > 15 || !/^[+\d\s()\-]+$/.test(phone)) {
     message('formError','تحقق من رقم واتساب للتواصل.');
     return;
   }
   const customer = byName(fields,'customer');
-  const business = byName(fields,'business');
+  const business = requestLabel ? customer : byName(fields,'business');
   if (!customer || !business) {
     message('formError','أدخل اسم طالب الحجز واسم النشاط للطباعة.');
     return;
@@ -307,19 +349,19 @@ form.onsubmit = event => {
   const common = {vipOptIn:fields.has('vipOptIn'),telegramConsent:fields.has('telegramConsent'),
     visitor:window.azhaVisitor,customer,whatsapp:phone,business,files,source,
     logoIndex:get('logo').value === '' ? null : Number(get('logo').value),
-    printedPhones:byName(fields,'printedPhones'),printedAddress:byName(fields,'printedAddress'),
-    printedLocation:byName(fields,'printedLocation'),notes:byName(fields,'notes')};
-  if (!manual && !cart.length) {
+    printedPhones:requestLabel ? '' : byName(fields,'printedPhones'),printedAddress:requestLabel ? '' : byName(fields,'printedAddress'),
+    printedLocation:requestLabel ? '' : byName(fields,'printedLocation'),notes:[requestLabel && requestLabel + ': ' + requestReference,byName(fields,'notes')].filter(Boolean).join('\n').slice(0,700)};
+  if (!manual && !requestLabel && !cart.length) {
     cart = items;
     drawCart();
   }
   const orders = items.map(item=>({...item,...common}));
-  pendingOrder = {orders,manual};
-  get('reviewTitle').textContent = manual ? 'راجع الطلب اليدوي' : 'راجع السلة قبل الإرسال';
+  pendingOrder = {orders,manual,requestLabel};
+  get('reviewTitle').textContent = manual ? 'راجع الطلب اليدوي' : requestLabel || 'راجع السلة قبل الإرسال';
   const review = get('reviewCart');
-  review.hidden = manual;
+  review.hidden = manual || Boolean(requestLabel);
   review.replaceChildren(...items.map(item=>node('li',lineLabel(item))));
-  rows(get('details'),manual ? orderRows(orders[0]) : [
+  rows(get('details'),manual || requestLabel ? orderRows(orders[0]) : [
     ['ملخّص الأسعار',cartTotal(items)],...orderRows({...orders[0],specs:''}).slice(5)
   ]);
   message('saveError');
@@ -331,7 +373,7 @@ get('confirm').onclick = async () => {
   if (!pendingOrder || button.disabled) return;
   button.disabled = true;
   message('saveError');
-  const {orders,manual} = pendingOrder;
+  const {orders,manual,requestLabel} = pendingOrder;
   const createdAt = Date.now();
   const saved = orders.map(order=>({...order,createdAt,status:'قيد الانتظار'}));
   try {
@@ -352,7 +394,7 @@ get('confirm').onclick = async () => {
     return;
   }
   if (saved[0].vipOptIn && !manual) window.dispatchEvent(new CustomEvent('azha-order-vip',{detail:saved[0]}));
-  if (!manual) {
+  if (!manual && !requestLabel) {
     cart = [];
     drawCart();
   }
@@ -365,8 +407,10 @@ get('confirm').onclick = async () => {
   changeService();
   const references = saved.map(order=>order.id).join('، ');
   get('copyOrder').textContent = saved.length === 1 ? 'نسخ رقم الطلب' : 'نسخ أرقام الطلبات';
-  get('receiptText').textContent = (saved.length === 1 ? 'رقم الطلب ' : 'أرقام الطلبات ') + references + ' · الحالة: قيد الانتظار';
-  window.azhaWhatsApp.showReceipt(references,connection.live);
+  get('receiptText').textContent = (saved.length === 1 ? 'رقم الطلب ' : 'أرقام الطلبات ') + references + ' · الحالة: قيد الإنشاء';
+  const copiedLines = saved.map(lineLabel);
+  if (saved[0].notes) copiedLines.push('ملاحظات: ' + saved[0].notes);
+  window.azhaWhatsApp.showReceipt(references,copiedLines,connection.live);
   get('receipt').hidden = false;
   get('receipt').focus();
   button.disabled = false;
@@ -374,8 +418,8 @@ get('confirm').onclick = async () => {
 };
 
 for (const status of statuses) {
-  get('filter').append(option(status));
-  get('orderStatus').append(option(status));
+  get('filter').append(option(status,statusLabels[status] || status));
+  get('orderStatus').append(option(status,statusLabels[status] || status));
 }
 
 function download(file) {
@@ -402,6 +446,7 @@ function showOrder(order) {
   get('orderStatus').value = order.status;
   get('orderStatus').disabled = !canAdmin('orders_update');
   get('saveStatus').hidden = !canAdmin('orders_update');
+  get('deleteOrder').hidden = !canDeleteOrder();
   message('orderError');
   get('orderView').showModal();
 }
@@ -425,7 +470,7 @@ async function drawOrders() {
     ).map(order => {
       const card = node('article',undefined,'panel order-row');
       const text = node('div');
-      text.append(node('h3',order.business),node('p',order.id + ' · ' + order.status),
+      text.append(node('h3',order.business),node('p',order.id + ' · ' + (statusLabels[order.status] || order.status)),
         node('p',(order.productTitle || services[order.service]) + ' · ' + number.format(order.quantity)));
       const open = node('button','فتح الطلب','button light');
       open.type = 'button';
@@ -468,6 +513,26 @@ get('saveStatus').onclick = async () => {
     button.disabled = false;
   }
 };
+function canDeleteOrder() {
+  return adminSignedIn && (connection.live ? connection.isOwner() : Boolean(demoActor?.owner));
+}
+
+get('deleteOrder').onclick = async () => {
+  const button = get('deleteOrder');
+  if (!viewedOrder || button.disabled || !canDeleteOrder()) return;
+  const id = viewedOrder.id;
+  if (!window.confirm('حذف الطلب ' + id + ' ومرفقاته نهائيًا؟')) return;
+  button.disabled = true;
+  try {
+    if (connection.live) await connection.adminRpc('azha_delete_order',{p_id:id});
+    else await database('readwrite',store=>store.delete(id));
+    get('orderView').close();
+    viewedOrder = null;
+    await drawOrders();
+  } catch(error) { message('orderError',error.message); }
+  finally { button.disabled = false; }
+};
+
 get('search').oninput = drawOrders;
 get('filter').onchange = drawOrders;
 get('manual').onclick = () => {
@@ -522,7 +587,7 @@ get('adminLogin').onsubmit = async event => {
   message('loginError');
   try {
     const username = byName(fields,'username');
-    const password = String(fields.get('password')).replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) % 16));
+    const password = String(fields.get('password')).replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0)));
     if (connection.live) await connection.signIn(username,password);
     else demoActor = await window.azhaDemoStaff.signIn(username,password);
   } catch (error) {

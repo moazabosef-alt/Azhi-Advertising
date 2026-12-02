@@ -1,0 +1,49 @@
+body { font-family: var(--azha-font, system-ui), Tahoma, Arial, sans-serif; }
+html[data-font-weight="bold"] body { font-weight: 700; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.menu-trigger { gap: .4rem; }
+#home, #dashboard, #purchases, #order, [data-studio-section] { scroll-margin-top: 8rem; }
+.store-menu { width: min(360px, calc(100% - 22px)); max-height: 100dvh; margin: 0; inset-inline-start: 0; inset-inline-end: auto; height: 100dvh; border-radius: 0; }
+.store-menu nav, #storeMenuCategories { display: grid; gap: .4rem; }
+.store-menu nav a { display: block; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 10px; }
+.store-menu nav a:hover { border-color: var(--red); }
+.store-slider { position: relative; min-width: 0; }
+.store-slider.has-slides img { object-fit: contain; background: #101010; }
+.store-slider.has-slides img.is-changing { animation: slider-reveal .45s ease both; }
+.slider-controls { display: flex; position: absolute; inset-inline: 1rem; bottom: .75rem; gap: .4rem; justify-content: center; }
+.slider-controls .button { color: #f5d693; background: #151213; border-color: #f5d69375; min-height: 42px; padding: .45rem .75rem; }
+.purchase-heading { padding-bottom: .5rem; }
+.purchase-heading h1 { font-size: clamp(2rem, 5vw, 3.6rem); }
+.purchase-notice { border: 1px solid #edbf6780; border-radius: 12px; overflow: hidden; background: #21191a; color: #f7d68f; font-weight: 750; text-align: center; padding: .7rem .5rem; }
+.purchase-notice a { display: inline-block; animation: purchase-glow 3s ease-in-out infinite; }
+.purchase-notice a:hover { text-decoration: underline; }
+.studio-section h3 { margin-bottom: 1rem; }
+.studio-card .studio-package { justify-content: space-between; }
+.order-section .order-grid > .summary { grid-row: auto; }
+@keyframes slider-reveal { from { opacity: .55; } to { opacity: 1; } }
+@keyframes purchase-glow { 50% { color: #fff4d1; transform: translateY(-2px); text-shadow: 0 0 14px #edbf67; } }
+
+.intro-brand { animation: welcome-enter .72s cubic-bezier(.18,.8,.25,1) both; }
+.intro-emblem img { animation: emblem-float 2.7s ease-in-out .18s both; }
+.intro-emblem::after { position: absolute; content: ""; width: 128%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #f4cc854d; pointer-events: none; animation: emblem-ripple 2s ease-out both; }
+.intro-caption { animation: caption-reveal .65s .28s ease both; }
+@keyframes emblem-float { 0% { transform: translateY(12px) scale(.86); } 45% { transform: translateY(-10px) scale(1.04); } 100% { transform: translateY(0) scale(1); } }
+@keyframes emblem-ripple { from { opacity: 0; transform: scale(.7); } 35% { opacity: 1; } to { opacity: 0; transform: scale(1.23); } }
+@keyframes caption-reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .store-slider.has-slides img.is-changing, .purchase-notice a, .intro-brand, .intro-emblem img, .intro-emblem::after, .intro-caption { animation: none; }
+}
+
+[data-theme="dark"] .hero { background-image: radial-gradient(ellipse at 16% 50%, #5a0812, transparent 66%); }
+[data-theme="dark"] :is(.service, .design-card, .panel, dialog:not(.intro)) { background: #191416; }
+[data-theme="dark"] :is(.light, .plain) { background: #2e1a1d; }
+[data-theme="dark"] .light { border-color: #966c35; }
+[data-theme="dark"] .product-services a { background: #25191b; border-color: #805738; }
+[data-theme="dark"] .community { background: linear-gradient(120deg,#141012,#5b1119); }
+[data-theme="dark"] .community-actions div { background: #2b171b; }
+[data-theme="dark"] :is(.community-actions .like, .studio-queues [aria-pressed=true]) { background: #8e1925; }
+[data-theme="dark"] .community-actions .like[aria-pressed=true] { background: #681321; }
+
+.ready-prices { margin-bottom: 1rem; }
+.ready-prices ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .4rem 1.4rem; padding-inline-start: 1.2rem; }
+:is(#purchaseFields, .print-details) { display: grid; gap: .9rem; }

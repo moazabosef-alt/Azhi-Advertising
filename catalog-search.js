@@ -14,7 +14,7 @@
     const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
     let shown = 0;
     for (const {card,text} of cards) {
-      card.hidden = !terms.every(term => text.includes(term));
+      card.hidden = card.dataset.removed === 'true' || !terms.every(term => text.includes(term));
       if (!card.hidden) shown++;
     }
     notice.hidden = !terms.length;

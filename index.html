@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="أزهى">
 <script src="appearance.js"></script>
 <script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js" defer></script><script src="whatsapp.js" defer></script><script src="app.js" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="staff.js" defer></script>
-<script src="studio.js" defer></script><link rel="stylesheet" href="studio.css">
+<script src="storefront.js" defer></script><script src="studio.js" defer></script><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
@@ -26,19 +26,33 @@
   </div>
   <form method="dialog"><button id="skipIntro" type="submit" autofocus>تخطّي المقدمة</button></form>
 </dialog>
-<header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><nav aria-label="التنقل"><a href="#services">الخدمات</a><a href="#portfolio">نماذج الأعمال</a><a href="#vip">VIP</a></nav><a class="button light admin-link" href="#dashboard">الإدارة</a><a class="button compact" href="#order">اطلب الآن</a><a class="button light compact cart-link" href="#cart">السلة <span id="cartCount" aria-label="عدد البنود">0</span></a>
+<header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><div class="header-actions">
+<a class="button light compact" href="#purchases">المشتريات</a>
+<button class="button compact menu-trigger" id="openStoreMenu" type="button" aria-haspopup="dialog"><span aria-hidden="true">☰</span> الأقسام</button>
+</div>
   <label class="appearance-control" id="appearanceControl" hidden>
     <span>المظهر</span>
     <select id="appearanceMode">
       <option value="auto">تلقائي</option>
       <option value="light">فاتح</option>
-      <option value="dark">داكن</option>
+      <option value="dark">غامق</option>
     </select>
   </label>
 </div></header>
+<dialog class="store-menu" id="storeMenu" aria-labelledby="storeMenuTitle">
+ <div class="dialog-head"><h2 id="storeMenuTitle">أقسام أزهى</h2><button class="plain" type="button" data-close="storeMenu" aria-label="إغلاق">×</button></div>
+ <nav aria-label="جميع الأقسام"><a href="#home">الرئيسية</a><a href="#purchases">المشتريات</a><div id="storeMenuCategories"></div><a href="#vip">نادي VIP</a><a href="#dashboard">الإدارة</a></nav>
+</dialog>
 <main id="home">
-<section class="hero"><div class="wrap hero-content"><div class="hero-copy"><span class="label">شركة أزهى للدعاية والإعلان</span><h1>تصاميم تُرى.<br><em>مطبوعات تبقى.</em></h1><p>تصميم وإعلان، مطبوعات وأوفست، لافتات وأشغال يدوية لنشاطك ومناسباتك. اختار الخدمة وابعث تفاصيل طلبك.</p><div class="actions"><a class="button yellow" href="#services">تصفّح الخدمات</a><a class="button ghost" href="#order">اطلب عرض سعر</a>
-<button class="button ghost" type="button" id="installApp" aria-haspopup="dialog" aria-controls="installHelp" hidden>ثبّت التطبيق</button></div></div><img class="hero-photo" src="images/hero.webp" alt="نماذج ورقية ولافتة بألوان أزهى" width="1120" height="840" fetchpriority="high"></div></section>
+<div id="homeView">
+<section class="hero"><div class="wrap hero-content"><div class="hero-copy"><span class="label">شركة أزهى للدعاية والإعلان</span><h1>تصاميم تُرى.<br><em>مطبوعات تبقى.</em></h1><p>تصميم وإعلان، مطبوعات وأوفست، لافتات وأشغال يدوية لنشاطك ومناسباتك. اختار الخدمة وابعث تفاصيل طلبك.</p><div class="actions"><a class="button yellow" href="#services">تصفّح الخدمات</a><a class="button ghost" href="#purchases">تصفّح المشتريات</a>
+<button class="button ghost" type="button" id="installApp" aria-haspopup="dialog" aria-controls="installHelp" hidden>ثبّت التطبيق</button></div></div><div class="store-slider">
+<img id="storeSlide" class="hero-photo" src="images/hero.webp" alt="نماذج ورقية ولافتة بألوان أزهى" width="1120" height="840" fetchpriority="high">
+<div class="slider-controls" id="slideControls" hidden>
+<button type="button" id="previousSlide" class="button" aria-label="الصورة السابقة">‹</button>
+<button type="button" id="pauseSlides" class="button" aria-label="إيقاف تبديل الصور">إيقاف</button>
+<button type="button" id="nextSlide" class="button" aria-label="الصورة التالية">›</button>
+</div></div></div></section>
 <div class="wrap studio-words" id="studioWords" hidden aria-label="خدمات أزهى"></div><div class="wrap"><p class="demo" id="demoNotice">معاينة خاصة للتجربة. استخدم بيانات وهمية، فالطلبات تبقى في هذا المتصفح.</p></div>
 <section class="wrap section" id="services">
 <div class="heading"><h2>أقسام أزهى</h2><label class="service-search">ابحث عن خدمة<input type="search" id="serviceSearch" placeholder="مثل بطاقات عمل أو توزيعات" autocomplete="off"></label></div>
@@ -50,6 +64,16 @@
 <a class="service" href="#advertising"><span class="service-icon" aria-hidden="true">◈</span><strong>التصميم والدعاية</strong><small>مواد إعلانية وتصاميم لهوية نشاطك.</small></a>
 <a class="service featured" href="#ramadan"><span class="service-icon" aria-hidden="true">☾</span><strong>إمساكيات رمضان</strong><small>تصاميم جاهزة أو تنفيذ خاص.</small></a>
 </div><p id="serviceResults" class="muted" role="status" hidden></p></section>
+<section class="wrap section" id="vip"><div class="community">
+<div><h2>نادي أزهى VIP</h2><p>عضوية مجانية للاهتمام بعروض أزهى وخدماتها الموسمية.</p><p id="vipDemo" class="muted">سجل ببيانات تجربة. العضوية تبقى في هذا المتصفح.</p><button class="button yellow" id="vipJoin" type="button">انضم إلى VIP</button></div>
+<div class="community-actions"><div><strong id="vipCount">٠</strong><span>أعضاء VIP</span></div><div><strong id="likesCount">٠</strong><span>إعجابات</span></div><button class="button like" id="likeButton" type="button" aria-pressed="false">♡ أعجبني الموقع</button></div>
+</div><p id="communityNotice" role="status" hidden></p></section>
+</div>
+<div id="purchases" hidden>
+  <div class="purchase-heading wrap section">
+    <div class="heading"><h1>المشتريات</h1><a class="button light cart-link" href="#cart">السلة <span id="cartCount" aria-label="عدد البنود">0</span></a></div>
+    <div class="purchase-notice"><a href="#order">تصفّح المشتريات وعبّي النموذج الموجود في الأسفل</a></div>
+  </div>
 <section id="portfolio" class="collection"><div class="wrap section">
 <div class="heading"><div><h2>خدمات التصميم والطباعة</h2><p>الصور نماذج توضيحية لاختيار نوع الخدمة.</p></div></div>
 <article id="print" class="service-detail">
@@ -83,36 +107,35 @@
 <a class="button" href="#order" data-service="design">اطلب عرض تصميم</a></div>
 </article>
 </div></section>
-<section class="collection" id="ramadan"><div class="wrap section"><div class="heading"><div><span class="label dark">إمساكيات رمضان</span><h2>اختار تصميم إمساكيتك</h2><p>نماذج عرض بدون مواقيت صلاة. نسخة الطباعة تعتمد بعد مراجعة البروفة.</p></div><a class="text-link" href="#order" data-service="offset">اطلب تصميم أوفست خاص</a></div><div class="designs" id="designs"></div></div></section>
+<section class="collection" id="ramadan"><div class="wrap section"><div class="heading"><div><span class="label dark">إمساكيات رمضان</span><h2>اختار تصميم إمساكيتك</h2><p>نماذج عرض بدون مواقيت صلاة. نسخة الطباعة تعتمد بعد مراجعة البروفة.</p></div><a class="text-link" href="#order" data-service="offset">اطلب تصميم أوفست خاص</a></div><div class="panel ready-prices" id="readyPrices"></div><div class="designs" id="designs"></div></div></section>
 <section class="wrap section" id="studioPortfolio" hidden><h2>أعمالنا وعروضنا</h2><div id="studioCatalog"></div></section><section class="wrap section order-section" id="order"><div class="heading"><div><h2>ابدأ طلبك</h2><p>أضف اختياراتك إلى السلة، ثم أدخل بيانات الطباعة وأرسل الطلب مجانًا.</p></div></div>
 <div class="order-grid"><form id="orderForm" class="panel">
-<div id="studioSelection" hidden></div><label>الخدمة<select id="service" name="service"><option value="ready">إمساكية جاهزة + طباعة بياناتك</option><option value="offset">إمساكية بتصميم خاص + أوفست</option><option value="offset-print">طباعة أوفست عامة</option><option value="signs">لافتات</option><option value="print" selected>مطبوعات</option><option value="handmade">الأشغال اليدوية</option><option value="design">التصميم والدعاية</option></select></label>
+<label>نوع الطلب<select name="requestType"><option value="purchase">حجز مشتريات</option><option value="invoice">طلب فاتورة</option><option value="pickup">تنسيق استلام</option><option value="inquiry">مراسلة واستفسار</option></select></label>
+<div id="requestReference" hidden><label>رقم الطلب أو تفاصيل المراسلة<textarea name="requestReference" maxlength="300" rows="2"></textarea></label></div>
+<div id="purchaseFields"><div id="studioSelection" hidden></div><label>الخدمة<select id="service" name="service"><option value="ready">إمساكية جاهزة + طباعة بياناتك</option><option value="offset">إمساكية بتصميم خاص + أوفست</option><option value="offset-print">طباعة أوفست عامة</option><option value="signs">لافتات</option><option value="print" selected>مطبوعات</option><option value="handmade">الأشغال اليدوية</option><option value="design">التصميم والدعاية</option></select></label>
 <fieldset id="readyFields"><label>رقم التصميم<select id="design" name="design"></select></label><label>طباعة البيانات<select id="ink" name="ink"><option value="black">بالأسود</option><option value="color">بالألوان</option></select></label></fieldset>
 <div id="quantityFields"><label>الكمية<select id="quantity" name="quantity"></select></label></div>
 <fieldset id="quoteFields" hidden><label>المقاس أو المواصفات<input name="specs" maxlength="180"></label><label>الكمية المطلوبة<input name="quoteQuantity" type="number" min="1" max="100000"></label></fieldset>
-<button class="button light" id="addToCart" type="button">أضف للسلة</button><p id="cartFeedback" class="muted" aria-live="polite"></p><fieldset class="contacts"><label>اسم طالب الحجز<input name="customer" required maxlength="90" autocomplete="off"></label><label>رقم واتساب للتواصل<input name="whatsapp" required type="tel" maxlength="24" dir="ltr" placeholder="09xxxxxxxx" autocomplete="off"></label></fieldset>
-<label>اسم النشاط أو النص المراد طباعته<input name="business" required maxlength="120"></label>
+<button class="button light" id="addToCart" type="button">أضف للسلة</button><p id="cartFeedback" class="muted" aria-live="polite"></p></div><fieldset class="contacts"><label>اسم طالب الحجز<input name="customer" required maxlength="90" autocomplete="off"></label><label>رقم واتساب للتواصل<input name="whatsapp" required type="tel" maxlength="24" dir="ltr" placeholder="09xxxxxxxx" autocomplete="off"></label></fieldset>
+<div class="print-details" id="printDetails"><label>اسم النشاط أو النص المراد طباعته<input name="business" maxlength="120"></label>
 <label>أرقام الهواتف المراد طباعتها<input name="printedPhones" maxlength="150" placeholder="اكتبها بالترتيب المطلوب"></label>
-<label>العنوان المراد طباعته<input name="printedAddress" maxlength="200"></label><label>رابط الموقع المراد طباعته (اختياري)<input name="printedLocation" type="url" maxlength="350" placeholder="https://"></label>
+<label>العنوان المراد طباعته<input name="printedAddress" maxlength="200"></label><label>رابط الموقع المراد طباعته (اختياري)<input name="printedLocation" type="url" maxlength="350" placeholder="https://"></label></div>
 <label><input type="checkbox" name="vipOptIn"> سجّلني في نادي أزهى VIP ببيانات التواصل نفسها لاستلام العروض.</label><label><input type="checkbox" name="telegramConsent"> أوافق على وصول بيانات طلبي إلى فريق أزهى عبر تليجرام.</label><label>ملاحظات أو تفاصيل التصميم<textarea name="notes" rows="3" maxlength="700"></textarea></label>
 <label>الشعار والصور <small>حتى 10 مرفقات. حتى 10 ميغابايت للملفات مجتمعة.</small><input type="file" id="files" accept="image/jpeg,image/png,image/webp,.pdf" multiple></label>
 <label id="logoField" hidden>الشعار المعتمد<select id="logo"><option value="">بدون تحديد</option></select></label>
 <p id="formError" class="error" role="alert" hidden></p><button class="button" id="reviewOrder" type="submit" formnovalidate>مراجعة السلة والإرسال</button>
 </form><aside class="panel summary"><h3>ملخّص الطلب</h3><dl id="summary"></dl><p class="muted">اعتماد البروفة يسبق الطباعة.</p><section id="cart" aria-labelledby="cartHeading"><h3 id="cartHeading">سلة الطلب</h3><ul id="cartLines"></ul><p id="cartTotal" class="muted"></p></section></aside></div>
-<div id="receipt" class="panel receipt" role="status" hidden tabindex="-1"><h3 id="receiptTitle">تسجّل طلبك التجريبي</h3><p id="receiptText"></p><div class="actions"><button class="button light" type="button" id="copyOrder">نسخ رقم الطلب</button><a class="button" id="receiptWhatsApp" target="_blank" rel="noopener noreferrer" hidden>تابع عبر واتساب</a><a href="#dashboard" class="button" id="demoReceiptAdmin">شوف الطلب في اللوحة</a></div><p id="copyMessage" role="status" hidden></p></div>
+<div id="receipt" class="panel receipt" role="status" hidden tabindex="-1"><h3 id="receiptTitle">تسجّل طلبك التجريبي</h3><p id="receiptText"></p><div class="actions"><button class="button light" type="button" id="copyOrder">نسخ رقم الطلب</button><span id="receiptWhatsApp" class="actions" hidden></span><a href="#dashboard" class="button" id="demoReceiptAdmin">شوف الطلب في اللوحة</a></div><p id="copyMessage" role="status" hidden></p></div>
 </section>
-<section class="wrap section" id="vip"><div class="community">
-<div><h2>نادي أزهى VIP</h2><p>عضوية مجانية للاهتمام بعروض أزهى وخدماتها الموسمية.</p><p id="vipDemo" class="muted">سجل ببيانات تجربة. العضوية تبقى في هذا المتصفح.</p><button class="button yellow" id="vipJoin" type="button">انضم إلى VIP</button></div>
-<div class="community-actions"><div><strong id="vipCount">٠</strong><span>أعضاء VIP</span></div><div><strong id="likesCount">٠</strong><span>إعجابات</span></div><button class="button like" id="likeButton" type="button" aria-pressed="false">♡ أعجبني الموقع</button></div>
-</div><p id="communityNotice" role="status" hidden></p></section>
-<section class="collection" id="dashboard"><div class="wrap section"><div class="heading"><div><h2 id="dashboardTitle">لوحة الطلبات التجريبية</h2><p id="dashboardIntro">تظهر طلبات هذا المتصفح هنا. اختار الطلب لتراجع بياناته ومرفقاته وتغيّر حالته.</p></div><button class="button" type="button" id="manual" hidden>إدخال طلب يدوي</button></div><form id="adminLogin" class="panel admin-login" hidden><label>اسم المستخدم للموظف<input name="username" autocomplete="username" maxlength="90" placeholder="اتركه فارغًا لدخول المدير"></label><label>الرقم السري أو كلمة المرور<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><p id="adminDemo" class="muted" hidden>للتجربة فقط، اسم الدخول <bdi>demo</bdi> والرقم <bdi>246810</bdi>.</p><button class="button" type="submit">دخول الإدارة</button><p id="loginError" class="error" role="alert" hidden></p></form><button type="button" id="adminLogout" class="button light" hidden>خروج الإدارة</button><p id="adminWarning" class="error" role="alert" hidden></p><div class="dash-tools" id="dashTools" hidden><label>بحث برقم الطلب أو اسم المحل<input type="search" id="search"></label><label>الحالة<select id="filter"><option value="">كل الحالات</option></select></label></div><section id="studioAdmin" class="panel" hidden></section><div id="orders" class="orders" aria-live="polite" hidden></div><section id="adminVip" class="panel admin-vip" hidden><div class="heading"><h3>أعضاء VIP</h3></div><div id="adminVipList"></div></section><section id="staffPanel" class="panel admin-vip" hidden>
+</div>
+<section class="collection" id="dashboard" hidden><div class="wrap section"><div class="heading"><div><h2 id="dashboardTitle">لوحة الطلبات التجريبية</h2><p id="dashboardIntro">تظهر طلبات هذا المتصفح هنا. اختار الطلب لتراجع بياناته ومرفقاته وتغيّر حالته.</p></div><button class="button" type="button" id="manual" hidden>إدخال طلب يدوي</button></div><form id="adminLogin" class="panel admin-login" hidden><label>اسم المستخدم للموظف<input name="username" autocomplete="username" maxlength="90" placeholder="اتركه فارغًا لدخول المدير"></label><label>الرقم السري أو كلمة المرور<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><p id="adminDemo" class="muted" hidden>للتجربة فقط، اسم الدخول <bdi>demo</bdi> والرقم <bdi>246810</bdi>.</p><button class="button" type="submit">دخول الإدارة</button><p id="loginError" class="error" role="alert" hidden></p></form><button type="button" id="adminLogout" class="button light" hidden>خروج الإدارة</button><p id="adminWarning" class="error" role="alert" hidden></p><div class="dash-tools" id="dashTools" hidden><label>بحث برقم الطلب أو اسم المحل<input type="search" id="search"></label><label>الحالة<select id="filter"><option value="">كل الحالات</option></select></label></div><section id="studioAdmin" class="panel" hidden></section><div id="orders" class="orders" aria-live="polite" hidden></div><section id="adminVip" class="panel admin-vip" hidden><div class="heading"><h3>أعضاء VIP</h3></div><div id="adminVipList"></div></section><section id="staffPanel" class="panel admin-vip" hidden>
 <div class="heading"><h3>الموظفون والصلاحيات</h3><button id="staffAdd" class="button" type="button">إضافة موظف</button></div>
 <p id="staffError" class="error" role="alert" hidden></p><div id="staffList" class="orders"></div></section><p id="dashboardError" class="error" role="alert" hidden></p></div></section>
 </main>
 <footer><div class="wrap bar"><strong>أزهى للدعاية والإعلان</strong><nav aria-label="روابط أزهى"><a href="#services">الخدمات</a> · <a href="#vip">VIP</a> · <a href="#dashboard">الإدارة</a><a id="contactWhatsApp" class="footer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع أزهى</a></nav></div></footer>
 <dialog id="review"><div class="dialog-head"><h2 id="reviewTitle">راجع السلة قبل الإرسال</h2><button type="button" class="plain" data-close="review" aria-label="إغلاق">×</button></div><ul id="reviewCart" hidden></ul><dl id="details"></dl><p id="saveError" class="error" role="alert" hidden></p><div class="actions"><button class="button" id="confirm" type="button">تأكيد وإرسال الطلب التجريبي</button><button class="button light" type="button" data-close="review">تعديل البيانات</button></div></dialog>
 <dialog id="preview"><div class="dialog-head"><h2 id="previewTitle">عرض التصميم</h2><button type="button" class="plain" data-close="preview" aria-label="إغلاق">×</button></div><div id="previewArt"></div><button type="button" class="button" id="bookPreview">احجز هذا التصميم</button></dialog>
-<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button></dialog>
+<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
 <dialog id="vipDialog" aria-labelledby="vipTitle"><div class="dialog-head"><h2 id="vipTitle">عضوية أزهى VIP</h2><button class="plain" type="button" data-close="vipDialog" aria-label="إغلاق">×</button></div><form id="vipForm"><label>الاسم<input name="name" minlength="2" maxlength="90" required></label><label>رقم واتساب<input name="phone" type="tel" dir="ltr" maxlength="24" required></label><label class="consent"><input name="consent" type="checkbox" required> أوافق على حفظ بيانات العضوية والتواصل معي بخصوص عروض أزهى.</label><p id="vipError" class="error" role="alert" hidden></p><button class="button" type="submit">تأكيد العضوية</button></form></dialog>
 <dialog id="adminSecurity" aria-labelledby="adminSecurityTitle"><h2 id="adminSecurityTitle">تنبيه أمني</h2><p>تم إدخال بيانات دخول غير صحيحة مرتين. راجع البيانات وحاول من جديد.</p><form method="dialog"><button class="button">حسنًا</button></form></dialog>
 <dialog id="staffDialog" aria-labelledby="staffTitle">

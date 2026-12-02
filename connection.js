@@ -109,11 +109,15 @@ window.azhaConnection = (() => {
 
   async function uploadMedia(file) {
     if (!token) throw Error('سجّل دخول الإدارة.');
-    const extension = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm'}[file.type];
-    if (!extension || file.size > 20 * 1024 * 1024) throw Error('اختر صورة أو فيديو صالحًا بحجم حتى 20 ميغابايت.');
+    const types = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'};
+    const fontTypes = {woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',otf:'font/otf'};
+    const suffix = file.name.split('.').pop().toLowerCase();
+    const extension = types[file.type] || (Object.hasOwn(fontTypes,suffix) ? suffix : '');
+    const contentType = types[file.type] ? file.type : fontTypes[extension];
+    if (!extension || file.size > 20 * 1024 * 1024) throw Error('اختر صورة أو فيديو أو ملف خط صالحًا بحجم حتى 20 ميغابايت.');
     const path = 'gallery/' + crypto.randomUUID() + '.' + extension;
     const response = await fetch(url + '/storage/v1/object/azha-gallery/' + path,{method:'POST',
-      headers:{apikey:key,Authorization:'Bearer ' + token,'Content-Type':file.type},body:file,signal:AbortSignal.timeout(60000)});
+      headers:{apikey:key,Authorization:'Bearer ' + token,'Content-Type':contentType},body:file,signal:AbortSignal.timeout(60000)});
     if (!response.ok) throw Error('تعذّر رفع الوسائط. راجع صلاحية المعرض وحجم الملف.');
     return url + '/storage/v1/object/public/azha-gallery/' + path;
   }

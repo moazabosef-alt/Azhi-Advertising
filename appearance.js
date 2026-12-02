@@ -26,7 +26,7 @@
     const theme = mode === 'auto' ? (isNight ? 'dark' : 'light') : mode;
 
     root.dataset.theme = theme;
-    themeColor.content = theme === 'dark' ? '#1b171c' : '#faf8ef';
+    themeColor.content = theme === 'dark' ? '#100e0f' : '#faf8ef';
     if (mode === 'auto') {
       const nextBoundary = new Date(now);
       if (hour >= 18) nextBoundary.setDate(now.getDate() + 1);
@@ -72,7 +72,7 @@
     intro.showModal();
     try { sessionStorage.setItem(welcomeKey, '1'); } catch {}
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dismissTimer = setTimeout(() => intro.close(), reducedMotion ? 1500 : 2400);
+    const dismissTimer = setTimeout(() => intro.close(), reducedMotion ? 1500 : 2900);
     intro.addEventListener('close', () => clearTimeout(dismissTimer), { once: true });
   }, { once: true });
 })();
