@@ -8,15 +8,34 @@
 <link rel="icon" type="image/png" href="icons/azha-192.png">
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
+<script src="appearance.js"></script>
 <script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js" defer></script><script src="whatsapp.js" defer></script><script src="app.js" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="staff.js" defer></script>
 <script src="studio.js" defer></script><link rel="stylesheet" href="studio.css">
 <style>
-.brand .brand-logo, .intro-brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
+.brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
 </head>
 <body>
-<div class="intro" id="intro" hidden><div class="intro-brand"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="76" height="76"><strong>أزهى</strong><span>للدعاية والإعلان</span></div><button id="skipIntro" type="button">تخطّي المقدمة</button></div>
-<header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><nav aria-label="التنقل"><a href="#services">الخدمات</a><a href="#portfolio">نماذج الأعمال</a><a href="#vip">VIP</a></nav><a class="button light admin-link" href="#dashboard">الإدارة</a><a class="button compact" href="#order">اطلب الآن</a><a class="button light compact cart-link" href="#cart">السلة <span id="cartCount" aria-label="عدد البنود">0</span></a></div></header>
+<dialog class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="intro-brand">
+    <div class="intro-emblem">
+      <img src="icons/azha-512.png" alt="" width="152" height="152" fetchpriority="high">
+    </div>
+    <p id="introTitle">أهلًا بكم في <strong>أزهى</strong></p>
+    <p class="intro-caption">للدعاية والإعلان</p>
+  </div>
+  <form method="dialog"><button id="skipIntro" type="submit" autofocus>تخطّي المقدمة</button></form>
+</dialog>
+<header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><nav aria-label="التنقل"><a href="#services">الخدمات</a><a href="#portfolio">نماذج الأعمال</a><a href="#vip">VIP</a></nav><a class="button light admin-link" href="#dashboard">الإدارة</a><a class="button compact" href="#order">اطلب الآن</a><a class="button light compact cart-link" href="#cart">السلة <span id="cartCount" aria-label="عدد البنود">0</span></a>
+  <label class="appearance-control" id="appearanceControl" hidden>
+    <span>المظهر</span>
+    <select id="appearanceMode">
+      <option value="auto">تلقائي</option>
+      <option value="light">فاتح</option>
+      <option value="dark">داكن</option>
+    </select>
+  </label>
+</div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-content"><div class="hero-copy"><span class="label">شركة أزهى للدعاية والإعلان</span><h1>تصاميم تُرى.<br><em>مطبوعات تبقى.</em></h1><p>تصميم وإعلان، مطبوعات وأوفست، لافتات وأشغال يدوية لنشاطك ومناسباتك. اختار الخدمة وابعث تفاصيل طلبك.</p><div class="actions"><a class="button yellow" href="#services">تصفّح الخدمات</a><a class="button ghost" href="#order">اطلب عرض سعر</a>
 <button class="button ghost" type="button" id="installApp" aria-haspopup="dialog" aria-controls="installHelp" hidden>ثبّت التطبيق</button></div></div><img class="hero-photo" src="images/hero.webp" alt="نماذج ورقية ولافتة بألوان أزهى" width="1120" height="840" fetchpriority="high"></div></section>

@@ -562,15 +562,3 @@ get('adminLogout').onclick = () => {
 
 changeService();
 drawOrders();
-
-let seenIntro = false;
-try { seenIntro = Boolean(sessionStorage.getItem('azha-intro')); } catch {}
-if (!seenIntro && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  get('intro').hidden = false;
-  const hideIntro = () => {
-    get('intro').hidden = true;
-    try { sessionStorage.setItem('azha-intro','1'); } catch {}
-  };
-  get('skipIntro').onclick = hideIntro;
-  setTimeout(hideIntro,1900);
-}
