@@ -7,8 +7,9 @@
     .replace(/[أإآٱ]/g,'ا').replace(/[\u0640\u064B-\u065F]/g,'');
   input.addEventListener('input',() => {
     const cards = Array.from(document.querySelectorAll('.services a[href^="#"]'),card => {
-      const target = document.getElementById(card.hash.slice(1));
-      const additions = document.getElementById('studio-' + card.hash.slice(1));
+      const id = card.dataset.category || card.hash.slice(1);
+      const target = document.getElementById(id);
+      const additions = document.getElementById('studio-' + id);
       return {card,text:normalize(card.textContent + ' ' + (target?.textContent || '') + ' ' + (additions?.textContent || ''))};
     });
     const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);

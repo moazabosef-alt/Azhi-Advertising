@@ -27,16 +27,18 @@ window.azhaStudio = (() => {
     ['قيد التنفيذ',order=>active.includes(order.status)],
     ['تم التنفيذ',order=>done.includes(order.status) && !order.archivedAt],
     ['تم الاستلام',order=>order.status === 'تم التسليم'],
+    ['حجوزات الإمساكيات',order=>Boolean(order.ramadanQueue)],
     ['المؤرشف',order=>Boolean(order.archivedAt) || ['مؤرشف','تم التسليم'].includes(order.status)],
     ['غير المقبول',order=>order.status === 'غير مقبول']
   ];
-  const defaults = {categories:[],items:[],slides:[],words:'',slideSeconds:7,hiddenCategories:[],fonts:[],font:'system'};
+  const defaults = {categories:[],items:[],slides:[],words:'',slideSeconds:7,hiddenCategories:[],fonts:[],font:'system',categoryGalleries:{},readyPackages:[]};
   const fonts = [['system','خط المتجر الحالي'],['bold','بولد'],['Cairo','القاهرة'],['Tajawal','تجوال'],
     ['Noto Sans Arabic','نوتو سانس عربي'],['Noto Kufi Arabic','نوتو كوفي عربي']];
   const slideImage = byId('storeSlide');
   const defaultSlide = {url:slideImage.getAttribute('src'),alt:slideImage.alt};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let fontRender = 0;
+  const cardTimers = [];
   let fontFace;
   let settings = structuredClone(defaults);
   let revision = 0;
@@ -54,9 +56,10 @@ window.azhaStudio = (() => {
     try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
   };
 
-  function el(tag,text='') {
+  function el(tag,text='',className='') {
     const element = document.createElement(tag);
     element.textContent = text;
+    if (className) element.className = className;
     return element;
   }
 
@@ -153,7 +156,7 @@ window.azhaStudio = (() => {
       const section = byId(category.id);
       if (!section) continue;
       const current = all.find(entry=>entry.id===category.id);
-      section.hidden = !current;
+      section.hidden = !current || category.id === 'ramadan';
       const heading = section.querySelector('h2,h3');
       if (heading && current) {
         heading.dataset.originalTitle ||= heading.textContent;
@@ -170,37 +173,10 @@ window.azhaStudio = (() => {
       section.append(el('h3',category.title));
       const cards = el('div');
       cards.className = 'studio-grid';
-      for (const item of items) {
-        const card = el('article');
-        card.className = 'panel studio-card';
-        const media = previewMedia(item.media,item.mediaType,item.title);
-        if (media) card.append(media);
-        else if (item.kind === 'product') {
-          const photo = el('img');
-          photo.src = byId(category.id)?.querySelector('img')?.getAttribute('src') || 'images/hero.webp';
-          photo.alt = '';
-          photo.loading = 'lazy';
-          card.append(photo);
-        }
-        card.append(el('h4',item.title));
-        if (item.description) card.append(el('p',item.description));
-        if (item.kind === 'product') {
-          const options = item.packages.length ? item.packages : [{quantity:0,ink:'',price:null}];
-          for (const line of options) {
-            const label = line.quantity
-              ? money.format(line.quantity) + ' نسخة' + ({black:' · أسود',color:' · ألوان'}[line.ink] || '')
-              : 'اطلب عرض سعر';
-            const row = el('div');
-            row.className = 'studio-package';
-            row.append(button(label,()=>choose(item,line)),packagePrice(line));
-            card.append(row);
-          }
-        }
-        cards.append(card);
-      }
+      cards.append(...items.map(item=>makeItemCard(item,category)));
       section.append(cards);
       if (category.id === 'ramadan-offset') {
-        section.append(el('p','تصميم كامل وطباعة خاصة لكميات 1,000 أو 2,000 أو 3,000 نسخة.'));
+        section.append(el('p','تصميم خاص وطباعة أوفست بكميات تبدأ من ألف نسخة ومضاعفاتها. يمكنك إرفاق أي صور أو شعار تريد إدخاله في التصميم.'));
         section.append(button('اطلب أوفست بتصميم خاص',()=>{
           clearSelection();
           byId('service').value = 'offset';
@@ -220,32 +196,208 @@ window.azhaStudio = (() => {
     byId('serviceSearch').dispatchEvent(new Event('input'));
   }
 
+  function readyPriceTable(packages) {
+    const scroll = el('div');
+    scroll.className = 'ramadan-table-wrap';
+    const table = el('table');
+    table.className = 'ramadan-prices';
+    const heading = table.createTHead().insertRow();
+    ['الكمية','طباعة البيانات بالأسود','طباعة البيانات بالألوان'].forEach(label=>{
+      const cell = el('th',label);
+      cell.scope = 'col';
+      heading.append(cell);
+    });
+    const body = table.createTBody();
+    for (const amount of [100,200,300,400,500]) {
+      const row = body.insertRow();
+      const count = el('th',money.format(amount));
+      count.scope = 'row';
+      row.append(count);
+      for (const ink of ['black','color']) {
+        const line = packages.find(entry=>entry.quantity === amount && entry.ink === ink);
+        const cell = row.insertCell();
+        cell.append(line ? packagePrice(line) : el('span','—'));
+      }
+    }
+    scroll.append(table);
+    return scroll;
+  }
+
+  function readyCardActions(card,item) {
+    const lines = item.packages;
+    const initial = el('div');
+    const hundred = lines.filter(line=>line.quantity === 100);
+    initial.append(el('strong','سعر 100 نسخة'));
+    for (const line of hundred) {
+      const price = el('p',line.ink === 'black' ? 'بيانات بالأسود ' : 'بيانات بالألوان ');
+      price.append(packagePrice(line));
+      initial.append(price);
+    }
+    if (!hundred.length) initial.append(el('p','السعر غير متاح حاليًا.'));
+    initial.append(el('p','لو أردت أكثر من 100 نسخة، تجد الأسعار في الجدول.'));
+    const table = el('details');
+    table.append(el('summary','جدول الأسعار'),readyPriceTable(lines));
+    const actions = el('div');
+    actions.className = 'ramadan-card-actions';
+    const prices = button('عرض جدول الأسعار',()=>{
+      table.open = !table.open;
+      if (table.open) table.querySelector('summary').focus();
+    });
+    prices.setAttribute('aria-expanded','false');
+    table.addEventListener('toggle',()=>prices.setAttribute('aria-expanded',String(table.open)));
+    const book = button('طلب الحجز',()=>window.azhaRamadan.choose(item,lines));
+    book.disabled = !lines.length;
+    actions.append(prices,book);
+    card.append(initial,actions,table);
+  }
+
+  function makeItemCard(item,category) {
+    const card = el('article');
+    card.className = 'panel studio-card';
+    const media = previewMedia(item.media,item.mediaType,item.title);
+    if (media) {
+      const mediaWrap = el('div');
+      mediaWrap.className = 'studio-media-wrap';
+      mediaWrap.append(media);
+      const discounts = (item.packages || []).filter(line=>line.price != null && line.old > line.price)
+        .map(line=>Math.round((1-line.price/line.old)*100)).filter(value=>value>0);
+      if (discounts.length) mediaWrap.append(el('span','خصم يصل إلى ' + Math.max(...discounts) + '٪','studio-discount-badge'));
+      card.append(mediaWrap);
+    } else if (item.kind === 'product') {
+      const mediaWrap = el('div');
+      mediaWrap.className = 'studio-media-wrap';
+      const photo = el('img');
+      photo.src = byId(category.id)?.querySelector('img')?.getAttribute('src') || 'images/hero.webp';
+      photo.alt = item.title;
+      photo.loading = 'lazy';
+      mediaWrap.append(photo);
+      const discounts = (item.packages || []).filter(line=>line.price != null && line.old > line.price)
+        .map(line=>Math.round((1-line.price/line.old)*100)).filter(value=>value>0);
+      if (discounts.length) mediaWrap.append(el('span','خصم يصل إلى ' + Math.max(...discounts) + '٪','studio-discount-badge'));
+      card.append(mediaWrap);
+    }
+    card.append(el('h4',item.title));
+    if (item.description) card.append(el('p',item.description));
+    if (item.kind === 'product' && category.id === 'ramadan') readyCardActions(card,item);
+    else if (item.kind === 'product') {
+      const options = item.packages.length ? item.packages : [{quantity:0,ink:'',price:null}];
+      for (const line of options) {
+        const label = line.quantity
+          ? money.format(line.quantity) + ' نسخة' + ({black:' · أسود',color:' · ألوان'}[line.ink] || '')
+          : 'اطلب عرض سعر';
+        const row = el('div');
+        row.className = 'studio-package';
+        row.append(button(label,()=>{
+          choose(item,line);
+        }),packagePrice(line));
+        card.append(row);
+      }
+    }
+    return card;
+  }
+
+  function gallerySlides(category) {
+    const custom = settings.categoryGalleries[category.id];
+    const configured = (custom?.photos || []).map(url=>publicMedia(url)).filter(Boolean);
+    const existing = settings.items.filter(item=>item.category===category.id && item.mediaType==='image')
+      .map(item=>publicMedia(item.media)).filter(Boolean);
+    const sample = byId(category.id)?.querySelector('img')?.getAttribute('src');
+    return { photos:[...new Set(configured.length ? configured : existing.length ? existing : sample ? [sample] : [])],
+      seconds:custom?.seconds || 7 };
+  }
+
   function drawCategoryLinks() {
     const list = document.querySelector('.services');
     const menu = byId('storeMenuCategories');
-    const active = storeCategories();
+    for (const timer of cardTimers.splice(0)) clearInterval(timer);
     menu.replaceChildren();
-    list.querySelectorAll('[data-studio-link]').forEach(link=>link.remove());
-    for (const card of list.querySelectorAll('a')) {
-      const category = active.find(entry=>entry.id===card.hash.slice(1));
-      card.dataset.removed = String(!category);
-      card.hidden = !category;
-      if (category) card.querySelector('strong').textContent = category.title;
-    }
-    for (const category of active) {
-      const target = byId(category.id) || byId('studio-' + category.id);
-      if (!target) continue;
+    list.replaceChildren();
+    for (const category of storeCategories()) {
+      const href = category.id==='ramadan' ? '#ramadan' : '#gallery-' + category.id;
       const menuLink = el('a',category.title);
-      menuLink.href = '#' + target.id;
+      menuLink.href = href;
       menu.append(menuLink);
-      if (byId(category.id)) continue;
-      const link = el('a',category.title);
-      link.className = 'service';
-      link.dataset.studioLink = 'true';
-      link.href = menuLink.getAttribute('href');
-      list.append(link);
+      const card = el('a');
+      card.href = href;
+      card.dataset.category = category.id;
+      card.className = 'service gallery-card';
+      const title = el('strong',category.title);
+      title.className = 'gallery-card-title';
+      const {photos,seconds} = gallerySlides(category);
+      if (photos.length) {
+        const image = el('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.src = photos[0];
+        card.append(image);
+        if (photos.length > 1 && !reduceMotion.matches) {
+          let index = 0;
+          cardTimers.push(setInterval(()=>{
+            if (document.hidden || card.closest('[hidden]')) return;
+            index = (index + 1) % photos.length;
+            image.src = photos[index];
+          },seconds * 1000));
+        }
+      }
+      card.append(title);
+      list.append(card);
     }
     window.dispatchEvent(new Event('azha-catalog-rendered'));
+  }
+
+  function showGallery(id) {
+    const root = byId('categoryBody');
+    const booking = byId('ramadanBooking');
+    const category = storeCategories().find(entry=>entry.id===id);
+    const heading = el('h1',category?.title || 'القسم غير متاح');
+    heading.id = 'categoryTitle';
+    root.replaceChildren(heading);
+    booking.hidden = category?.id !== 'ramadan';
+    if (!category) return;
+    if (category.id === 'ramadan') {
+      const instructions = el('p','الإمساكيات الجاهزة مطبوعة مسبقًا بأربعة ألوان. نطبع بيانات المحل أو الشركة وأرقام الهواتف في الخانة المخصصة، بالأسود أو بالألوان.');
+      root.append(instructions,el('p','اطّلع على جميع التصاميم، ثم اضغط طلب الحجز واختر الكمية ونوع الطباعة. أكمل بياناتك في النموذج أسفل المعرض لتحصل على رقم ترتيبك.'));
+      const offset = el('a','شاهد أوفست الإمساكيات بتصميم خاص');
+      offset.href = '#gallery-ramadan-offset';
+      offset.className = 'button light';
+      root.append(offset);
+      const link = el('a','انتقل إلى نموذج الحجز');
+      link.href = '#ramadan-booking';
+      link.className = 'button';
+      root.append(link);
+    } else if (category.id === 'ramadan-offset') {
+      root.append(el('p','إمساكية بتصميم خاص لك بالكامل. اختر الصور والألوان والشعار، وأرفق المواد التي تريد طباعتها. نطبع بالأوفست بدءًا من 1,000 نسخة وبمضاعفات الألف.'));
+      const ready = el('a','شاهد الإمساكيات الجاهزة من 100 إلى 500 نسخة');
+      ready.href = '#ramadan';
+      ready.className = 'button light';
+      root.append(ready);
+    }
+    const grid = el('div');
+    grid.className = 'studio-grid category-media';
+    const items = settings.items.filter(item=>item.category===id);
+    const shown = new Set(items.filter(item=>item.mediaType==='image').map(item=>publicMedia(item.media)));
+    for (const src of gallerySlides(category).photos) {
+      if (shown.has(src)) continue;
+      const card = el('article');
+      card.className = 'panel studio-card';
+      const image = el('img');
+      image.src = src;
+      image.alt = category.title;
+      image.loading = 'lazy';
+      card.append(image);
+      grid.append(card);
+    }
+    grid.append(...items.map(item=>makeItemCard(item,category)));
+    if (!items.length && !grid.children.length) {
+      grid.append(el('p',id==='ramadan' ? 'لم تُضف تصاميم الإمساكيات بعد. ستظهر هنا الصور والأسعار التي يضيفها المدير.' : 'لا توجد أعمال مضافة في هذا القسم حتى الآن.'));
+    }
+    root.append(grid);
+    if (id!=='ramadan') root.append(button('اطلب الأسعار أو المنتجات',()=>{
+      clearSelection();
+      chooseService(category.service);
+      form.elements.specs.value = category.title + ' · ';
+      jumpToOrder();
+    }));
   }
 
   function drawHero() {
@@ -254,10 +406,11 @@ window.azhaStudio = (() => {
     const banner = byId('studioWords');
     banner.replaceChildren(...words.map(word=>el('span',word)));
     banner.hidden = !words.length;
-    const slides = settings.slides.map(line=>{
+    const configuredSlides = settings.slides.map(line=>{
       const [url,seconds] = line.split(/\s+\|\s+/);
       return {url:publicMedia(url),seconds:Number(seconds) || settings.slideSeconds};
     }).filter(slide=>slide.url);
+    const slides = configuredSlides.length ? configuredSlides : [defaultSlide.url,'images/signs.webp','images/print.webp'].map(url=>({url,seconds:settings.slideSeconds}));
     slideImage.parentElement.classList.toggle('has-slides',Boolean(slides.length));
     byId('slideControls').hidden = slides.length < 2;
     let index = 0;
@@ -336,7 +489,7 @@ window.azhaStudio = (() => {
       form.elements.quoteQuantity.required = false;
     }
     selected = {productId:item.id,productTitle:item.title,service,quantity:line.quantity,
-      ink:line.ink || '',design:'',price:line.price ?? null};
+      ink:line.ink || '',design:'',price:line.price ?? null,oldPrice:line.old ?? null};
     if (!line.quantity && ['ready','offset'].includes(service)) {
       clearSelection();
       return;
@@ -390,7 +543,11 @@ window.azhaStudio = (() => {
 
   async function updateCatalog(next) {
     if (!can('catalog_manage')) throw Error('صلاحية إدارة المحتوى مطلوبة.');
-    if (api.live) revision = await api.adminRpc('azha_save_catalog',{p_revision:revision,p_content:next});
+    if (api.live) {
+      const {readyPackages,...content} = next;
+      if (readyPackages.length) content.readyPackages = readyPackages;
+      revision = await api.adminRpc('azha_save_catalog',{p_revision:revision,p_content:content});
+    }
     else localStorage.setItem('azha-studio-v1',JSON.stringify(next));
     settings = next;
     drawCatalog();
@@ -413,26 +570,52 @@ window.azhaStudio = (() => {
     });
   }
 
+  function editGallery(category) {
+    const current = settings.categoryGalleries[category.id] || {photos:[],seconds:7};
+    edit('صور قسم ' + category.title,form=>{
+      field(form,'روابط الصور، رابط في كل سطر','photos','textarea',current.photos.join('\n'));
+      const uploads = field(form,'أو ارفع صورًا من جهازك','upload','file');
+      uploads.accept = 'image/jpeg,image/png,image/webp,image/gif';
+      uploads.multiple = true;
+      const timer = field(form,'مدة عرض كل صورة بالثواني','seconds','number',current.seconds);
+      timer.required = true;
+      timer.min = 3;
+      timer.max = 300;
+    },async inputs=>{
+      const photos = inputs.photos.value.split('\n').map(line=>line.trim()).filter(Boolean);
+      if (photos.some(url=>!publicMedia(url))) throw Error('ضع رابط HTTPS مباشرًا لكل صورة.');
+      for (const file of inputs.upload.files) {
+        if (!file.type.startsWith('image/')) throw Error('سلايدر القسم يقبل الصور، وأضف الفيديو من شاشة المنتجات والأعمال.');
+        photos.push(await mediaValue({upload:{files:[file]}}));
+      }
+      const gallery = {photos:[...new Set(photos)],seconds:Number(inputs.seconds.value)};
+      return updateCatalog({...settings,categoryGalleries:{...settings.categoryGalleries,[category.id]:gallery}});
+    });
+  }
+
   function parsePackages(value,service) {
     const lines = value.split('\n').map(line=>line.trim()).filter(Boolean);
+    const western = value=>String(value ?? '').replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0))).trim();
     const packages = lines.map(line=>{
       const [count,rawInk,current,previous,...extra] = line.split(/\s*[|،,]\s*/);
-      const quantity = Number(count);
+      const quantity = Number(western(count));
       const ink = ({'أسود':'black','ألوان':'color',black:'black',color:'color','-':''})[rawInk];
-      const price = current === '-' ? null : Number(current);
-      const old = previous && previous !== '-' ? Number(previous) : null;
+      const price = current === '-' ? null : Number(western(current));
+      const old = previous && previous !== '-' ? Number(western(previous)) : null;
       if (extra.length || !Number.isInteger(quantity) || quantity<1 || quantity>100000 || ink === undefined ||
           !current || (price !== null && (!Number.isFinite(price) || price<0 || price>1000000)) ||
           (old !== null && (!Number.isFinite(old) || price === null || old<=price || old>1000000)) ||
-          (service==='ready' && !ink) || (service==='offset' && ![1000,2000,3000].includes(quantity))) {
-        throw Error('راجع الكمية واللون والسعر القديم والجديد في كل سطر.');
+          (service==='ready' && (!ink || ![100,200,300,400,500].includes(quantity))) ||
+          (service==='offset' && quantity % 1000 !== 0)) {
+        throw Error('راجع الكمية واللون والسعر الجديد والقديم. الجاهزة من 100 إلى 500 بمضاعفات المئة، والأوفست بمضاعفات الألف.');
       }
       return {quantity,ink,price,old};
     });
-    if (packages.length > 16 || new Set(packages.map(item=>item.quantity + '/' + item.ink)).size !== packages.length) {
-      throw Error('اكتب حتى 16 باقة بدون تكرار نفس الكمية واللون.');
+    const maximum = service==='ready' ? 10 : 16;
+    if (packages.length > maximum || new Set(packages.map(item=>item.quantity + '/' + item.ink)).size !== packages.length) {
+      throw Error(service==='ready' ? 'يمكن إضافة حتى 10 باقات: خمس كميات، ولكل كمية أسود وألوان، دون تكرار.' : 'اكتب حتى 16 باقة بدون تكرار نفس الكمية واللون.');
     }
-    return packages;
+    return packages.sort((a,b)=>a.quantity-b.quantity || (a.ink==='black' ? -1 : 1));
   }
 
   async function mediaValue(inputs) {
@@ -453,25 +636,80 @@ window.azhaStudio = (() => {
     return value;
   }
 
+  function categoryService(id) {
+    return storeCategories(true).find(category=>category.id===id)?.service || '';
+  }
+
+  function editReadyPackages() {
+    edit('جدول أسعار الإمساكيات الجاهزة لجميع التصاميم',form=>{
+      const stored = settings.readyPackages.length ? settings.readyPackages :
+        (settings.items.find(item=>item.category==='ramadan' && item.kind==='product')?.packages || []);
+      if (!settings.readyPackages.length && stored.length) {
+        form.append(el('p','هذه الأسعار مأخوذة من أول تصميم محفوظ. راجعها قبل اعتمادها لجميع التصاميم.'));
+      }
+      for (const quantity of [100,200,300,400,500]) {
+        for (const ink of ['black','color']) {
+          const group = el('fieldset');
+          group.append(el('legend',money.format(quantity) + ' نسخة · ' + (ink === 'black' ? 'أسود' : 'ألوان')));
+          const line = stored.find(entry=>entry.quantity === quantity && entry.ink === ink);
+          field(group,'السعر الحالي بالدينار','price-' + quantity + '-' + ink,'number',line?.price).step = '0.01';
+          field(group,'السعر القديم عند وجود تخفيض','old-' + quantity + '-' + ink,'number',line?.old).step = '0.01';
+          form.append(group);
+        }
+      }
+    },async inputs=>{
+      const values = [];
+      for (const quantity of [100,200,300,400,500]) {
+        for (const ink of ['black','color']) {
+          const price = inputs.namedItem('price-' + quantity + '-' + ink).value;
+          const old = inputs.namedItem('old-' + quantity + '-' + ink).value;
+          if (price || old) values.push([quantity,ink,price,old || '-'].join(' | '));
+        }
+      }
+      const readyPackages = parsePackages(values.join('\n'),'ready');
+      const readyProducts = settings.items.filter(item=>categoryService(item.category)==='ready' && item.kind==='product');
+      if (!readyPackages.length && readyProducts.length) throw Error('أبقِ سعرًا واحدًا على الأقل أو حوّل التصاميم إلى أعمال للعرض.');
+      const productIds = new Set(readyProducts.map(item=>item.id));
+      const items = settings.items.map(item=>productIds.has(item.id) ? {...item,packages:readyPackages} : item);
+      await updateCatalog({...settings,readyPackages,items});
+    });
+  }
+
   function editItem(existing) {
     edit(existing ? 'تعديل المنتج أو العمل' : 'إضافة منتج أو عمل',form=>{
       field(form,'الاسم','title','text',existing?.title).required = true;
       field(form,'الوصف','description','textarea',existing?.description).maxLength = 700;
-      selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category);
+      const categorySelect = selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category);
       selectField(form,'نوع العنصر','kind',[['product','منتج قابل للطلب'],['work','عمل أو إعلان للعرض']],existing?.kind);
       selectField(form,'نوع الوسائط','mediaType',[['image','صورة'],['video','فيديو MP4 أو WebM']],existing?.mediaType);
       field(form,'رابط مباشر للصورة أو الفيديو','media','text',existing?.media);
       field(form,'أو ارفع ملف وسائط','upload','file').accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm';
-      field(form,'الباقات: الكمية | أسود أو ألوان أو - | السعر الجديد أو - | السعر القديم أو -','packages','textarea',
-        existing?.packages.map(line=>[line.quantity,line.ink || '-',line.price ?? '-',line.old ?? '-'].join(' | ')).join('\n')).placeholder =
-        '100 | أسود | 45 | -\n500 | ألوان | 300 | 325\n1000 | - | 550 | 650';
+      const isReady = () => categoryService(categorySelect.value)==='ready';
+      const packageField = field(form,'الباقات: الكمية | أسود أو ألوان أو - | السعر الجديد أو - | السعر القديم أو -','packages','textarea',
+        existing?.packages.map(line=>[line.quantity,line.ink || '-',line.price ?? '-',line.old ?? '-'].join(' | ')).join('\n'));
+      packageField.rows = 12;
+      const generalPlaceholder = '100 | أسود | 45 | -\n500 | ألوان | 300 | 325\n5000 | - | 550 | 650';
+      const help = el('p','سعر هذا التصميم يأتي من جدول أسعار الإمساكيات الجاهزة في إدارة المتجر.');
+      form.append(help);
+      function updatePackageHelp() {
+        const ready = isReady();
+        packageField.parentElement.hidden = ready;
+        packageField.placeholder = generalPlaceholder;
+        help.hidden = !ready;
+      }
+      categorySelect.addEventListener('change',updatePackageHelp);
+      updatePackageHelp();
     },async inputs=>{
       const title = inputs.title.value.trim();
       if (!title || title.length>120) throw Error('اكتب اسمًا لا يزيد عن 120 حرفًا.');
       const category = storeCategories().find(item=>item.id===inputs.category.value);
       if (!category) throw Error('أضف قسمًا متاحًا للمنتج أولًا.');
       const kind = inputs.kind.value;
-      const packages = kind==='product' ? parsePackages(inputs.packages.value,category.service) : [];
+      const packages = kind !== 'product' ? [] : category.service === 'ready'
+        ? settings.readyPackages : parsePackages(inputs.packages.value,category.service);
+      if (kind === 'product' && category.service === 'ready' && !packages.length) {
+        throw Error('احفظ جدول أسعار الإمساكيات الجاهزة أولًا من إدارة المتجر.');
+      }
       if (kind==='product' && ['ready','offset'].includes(category.service) && !packages.length) throw Error('أضف باقة واحدة على الأقل.');
       const media = await mediaValue(inputs);
       const item = {id:existing?.id || crypto.randomUUID(),category:category.id,title,description:inputs.description.value.trim(),
@@ -513,7 +751,8 @@ window.azhaStudio = (() => {
       return updateCatalog({...settings,hiddenCategories:[...settings.hiddenCategories,category.id]});
     }
     if (settings.items.some(item=>item.category===category.id)) throw Error('انقل أو احذف عناصر القسم أولًا.');
-    return updateCatalog({...settings,categories:settings.categories.filter(item=>item.id!==category.id)});
+    const { [category.id]: removed, ...categoryGalleries } = settings.categoryGalleries;
+    return updateCatalog({...settings,categoryGalleries,categories:settings.categories.filter(item=>item.id!==category.id)});
   }
 
   function safeFont(value) {
@@ -579,6 +818,7 @@ window.azhaStudio = (() => {
       queues.forEach(([label],index)=>{
         const tab = button(label,()=>{queue=index;byId('filter').value='';drawAdmin();drawOrders();});
         tab.setAttribute('aria-pressed',String(queue===index));
+        if (label === 'حجوزات الإمساكيات') tab.dataset.orderQueue = 'ramadan';
         group.append(tab);
       });
       admin.append(el('h3','قوائم الطلبات'),group);
@@ -586,7 +826,7 @@ window.azhaStudio = (() => {
     if (can('catalog_manage')) {
       const actions = el('div');
       actions.className = 'actions';
-      actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور السلايدر ومدد التبديل',editHero),button('خطوط المتجر',fontSettings));
+      actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور السلايدر ومدد التبديل',editHero),button('خطوط المتجر',fontSettings),button('جدول أسعار الإمساكيات الجاهزة',editReadyPackages));
       admin.append(el('h3','إدارة المتجر'),actions);
       const feedback = el('p');
       feedback.setAttribute('role','status');
@@ -607,7 +847,8 @@ window.azhaStudio = (() => {
             list.append(row);
             continue;
           }
-          row.append(el('strong',record.title),button('تعديل',()=>edit(record)),button('إزالة من العرض',async ()=>{
+          const gallery = edit === editCategory ? [button('صور القسم والتوقيت',()=>editGallery(record))] : [];
+          row.append(el('strong',record.title),button('تعديل',()=>edit(record)),...gallery,button('إزالة من العرض',async ()=>{
             if (!window.confirm('إزالة «' + record.title + '» من العرض؟')) return;
             try {await remove(record);} catch(error) {feedback.textContent=error.message;}
           }));
@@ -737,8 +978,8 @@ window.azhaStudio = (() => {
     }
   }
 
-  loadSettings();
-  return {clearSelection,matches:order=>queues[queue][1](order),adminChanged,showFinance,get selection() {
+  queueMicrotask(loadSettings);
+  return {showGallery,clearSelection,matches:order=>queues[queue][1](order),adminChanged,showFinance,get selection() {
     if (!selected) return null;
     return {...selected,quantity:selected.quantity || Number(form.elements.quoteQuantity.value)};
   }};

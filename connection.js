@@ -83,6 +83,11 @@ window.azhaConnection = (() => {
     await rpc('azha_submit_cart',{p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
   }
 
+  async function bookRamadan(order) {
+    const attachments = await Promise.all(order.files.map(serializeFile));
+    return rpc('azha_book_ramadan',{p_order:{id:order.id,fields:orderFields(order)},p_files:attachments});
+  }
+
   async function readAdminPages(path) {
     const size = 200;
     const rows = [];
@@ -131,6 +136,6 @@ window.azhaConnection = (() => {
       (permission === 'orders_read' && actor?.permissions.some(value=>['orders_update','finance_manage'].includes(value)))),
     staff:()=>readAdminPages('/rest/v1/azha_staff?select=user_id,username,name,active,permissions&order=username'),
     changeStaff:data=>request('/functions/v1/azha-staff',{method:'POST',data,admin:true}),
-    saveOrder,saveCart,listOrders,loadFiles,saveStatus,
+    saveOrder,saveCart,bookRamadan,listOrders,loadFiles,saveStatus,
     members:()=>adminRpc('azha_member_list',{})};
 })();

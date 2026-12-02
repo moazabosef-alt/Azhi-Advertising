@@ -14,6 +14,8 @@
   let demo = {liked:false,member:false};
   let busy = false;
   let liked = false;
+  const counterFrames = new WeakMap();
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   try {
     const previous = localStorage.getItem(key);
@@ -34,12 +36,41 @@
     area.textContent = text;
   }
 
+  function animateCounter(element, rawTarget) {
+    const target = Math.max(0, Math.trunc(Number(rawTarget) || 0));
+    const current = Math.max(0, Number(element.dataset.count) || 0);
+    const previousFrame = counterFrames.get(element);
+    if (previousFrame) cancelAnimationFrame(previousFrame);
+    if (reducedMotion || typeof requestAnimationFrame !== 'function' || current === target) {
+      element.dataset.count = String(target);
+      element.textContent = display.format(target);
+      return;
+    }
+    const duration = Math.min(1200, Math.max(420, Math.abs(target - current) * 28));
+    let started = 0;
+    const tick = now => {
+      if (!started) started = now;
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = display.format(Math.round(current + (target - current) * eased));
+      if (progress < 1) {
+        counterFrames.set(element, requestAnimationFrame(tick));
+      } else {
+        element.dataset.count = String(target);
+        element.textContent = display.format(target);
+        counterFrames.delete(element);
+      }
+    };
+    counterFrames.set(element, requestAnimationFrame(tick));
+  }
+
   function update(state) {
     liked = Boolean(state.liked);
     button.setAttribute('aria-pressed',String(liked));
     button.textContent = liked ? '♥ إزالة الإعجاب' : '♡ أعجبني الموقع';
-    get('likesCount').textContent = display.format(state.likes);
-    get('vipCount').textContent = display.format(state.vip);
+    animateCounter(get('likesCount'),state.likes);
+    animateCounter(get('vipCount'),state.vip);
+    animateCounter(get('communityTotal'),Number(state.likes || 0) + Number(state.vip || 0));
     join.textContent = state.member ? 'أنت عضو في VIP' : 'انضم إلى VIP';
     join.disabled = Boolean(state.member);
   }
@@ -76,7 +107,7 @@
     if (submit.disabled || busy) return;
     const values = new FormData(form);
     const name = String(values.get('name') || '').trim();
-    const phone = String(values.get('phone') || '').replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) % 16)).trim();
+    const phone = String(values.get('phone') || '').replace(/[٠-٩۰-۹]/g,digit => String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0))).trim();
     if (name.length < 2 || !/^[+\d\s()\-]+$/.test(phone) || !/^\d{8,15}$/.test(phone.replace(/\D/g,''))) {
       feedback('vipError','تحقّق من الاسم ورقم التواصل.');
       return;
@@ -107,6 +138,7 @@
     join.disabled = false;
     get('likesCount').textContent = '—';
     get('vipCount').textContent = '—';
+    get('communityTotal').textContent = '—';
     feedback('communityNotice','تعذّر تحميل العدادات حاليًا.');
   }).finally(() => {busy=false;button.disabled=false;});
 })();

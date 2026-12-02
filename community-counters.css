@@ -1,0 +1,83 @@
+/* Large live community counters: likes and VIP members */
+.community-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+.community-actions .community-stat {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 172px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+  padding: 18px 12px;
+  border: 1px solid #d8ad5e99;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #382327, #171416 78%);
+  box-shadow: inset 0 1px 0 #fff2d51c, 0 10px 24px #0003;
+}
+.community-actions .community-stat::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto -24px -68px;
+  height: 125px;
+  content: "";
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #d5a34b26, transparent 70%);
+  pointer-events: none;
+}
+.community-actions .community-stat .stat-icon {
+  color: #f0c56e;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.community-actions .community-stat strong {
+  display: block;
+  min-height: 1em;
+  color: #f4cc85;
+  font-size: clamp(2.8rem, 6.2vw, 4.6rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 18px #edbf6752;
+}
+.community-actions .community-stat > span:last-child {
+  color: #fff5e7;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.community-actions .community-stat-likes {
+  border-color: #a846508c;
+  background: linear-gradient(145deg, #3b1d24, #171416 78%);
+}
+.community-actions .community-stat-likes .stat-icon { color: #ff7c87; }
+.community-actions .like {
+  min-height: 54px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+@media (max-width: 420px) {
+  .community-actions { gap: 8px; }
+  .community-actions .community-stat { min-height: 145px; padding: 13px 7px; }
+  .community-actions .community-stat strong { font-size: clamp(2.25rem, 11vw, 3.2rem); }
+  .community-actions .community-stat > span:last-child { font-size: .88rem; }
+}
+
+.community-actions .community-total, .community-actions .like { grid-column: 1 / -1; }
+.community-actions .community-total { min-height: 132px; }
+:root[data-theme="light"] .community-actions .community-stat {
+  color: var(--ink, #28221e);
+  background: var(--paper, #fffaf2);
+  box-shadow: none;
+}
+:root[data-theme="light"] .community-actions .community-stat > span,
+:root[data-theme="light"] .community-actions .community-stat strong { color: inherit; }
+:root[data-theme="light"] .community-actions .community-stat strong { text-shadow: none; }
+.ramadan-prices { width: 100%; border-collapse: collapse; }
+.ramadan-prices th, .ramadan-prices td { text-align: start; padding: .45rem; border-bottom: 1px solid currentColor; }
+.ramadan-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ramadan-table-wrap { overflow-x: auto; }

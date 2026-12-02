@@ -37,22 +37,27 @@ window.azhaWhatsApp = (() => {
     notice.hidden = false;
   };
 
+  function addLinks(container,id,lines,live) {
+    const text = [(live ? 'مرحبًا أزهى، أرسل لكم ملخّص طلبي ' : 'مرحبًا أزهى، أريد طلب الآتي: ') + id,...lines].join('\n');
+    numbers.forEach((number,index)=>{
+      const link = document.createElement('a');
+      link.className = 'button';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = numbers.length === 1 ? 'أرسل الملخّص عبر واتساب' : 'واتساب ' + (index + 1);
+      link.href = linkTo(number,text);
+      container.append(link);
+    });
+  }
+
   return {
+    addLinks,
     showReceipt(id,lines,live) {
       reference = id;
       get('copyMessage').hidden = true;
       const links = get('receiptWhatsApp');
       links.replaceChildren();
-      const text = [(live ? 'مرحبًا أزهى، أرسل لكم ملخّص طلبي ' : 'مرحبًا أزهى، أريد طلب الآتي: ') + id,...lines].join('\n');
-      numbers.forEach((number,index)=>{
-        const link = document.createElement('a');
-        link.className = 'button';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = numbers.length === 1 ? 'أرسل الملخّص عبر واتساب' : 'واتساب ' + (index + 1);
-        link.href = linkTo(number,text);
-        links.append(link);
-      });
+      addLinks(links,id,lines,live);
       links.hidden = !numbers.length;
     },
     showCustomer(order,live) {
