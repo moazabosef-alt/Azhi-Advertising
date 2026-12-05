@@ -1,18 +1,33 @@
 {
-  "name": "شركة أزهى للدعاية والإعلان والطباعة",
+  "id": "./",
+  "name": "أزهى للدعاية والإعلان",
   "short_name": "أزهى",
-  "lang": "ar",
+  "description": "خدمات أزهى للدعاية والتصميم والمطبوعات واللافتات والأوفست والأشغال اليدوية.",
+  "lang": "ar-LY",
   "dir": "rtl",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#11111c",
-  "theme_color": "#171426",
+  "theme_color": "#24211f",
+  "background_color": "#faf8ef",
   "icons": [
     {
-      "src": "assets/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icons/azha-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/azha-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/azha-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,5 +1,18 @@
-const CACHE='azha-site-v1';
-const FILES=['./','./index.html','./style.css','./app.js','./config.js','./manifest.webmanifest','./assets/logo.svg','./assets/hero.svg','./assets/print.svg','./assets/offset.svg','./assets/vinyl.svg','./assets/clothes.svg','./assets/signs.svg','./assets/handmade.svg','./assets/design.svg','./assets/packaging.svg'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(url.origin===location.origin&&event.request.method==='GET'){event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request).then(response=>{const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));return response})))}});
+'use strict';
+
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
+  // Keep the site's sign-in and live page checks on the network.
+  event.respondWith(fetch(event.request).catch(() => new Response(
+    '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>أزهى | الاتصال بالإنترنت</title>' +
+    '<body style="font:1rem/1.7 system-ui;padding:2rem;background:#faf8ef;color:#14332d">' +
+    '<h1>أزهى للدعاية والإعلان</h1><p>اتصل بالإنترنت لفتح الموقع ومتابعة طلبك.</p>' +
+    '<button onclick="location.reload()">إعادة المحاولة</button></body></html>',
+    {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
+  )));
+});
