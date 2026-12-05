@@ -380,6 +380,7 @@ get('confirm').onclick = async () => {
   button.disabled = true;
   message('saveError');
   const {orders,manual,requestLabel} = pendingOrder;
+  if(orders.some(o=>o.productId&&!window.azhaStudio.available(o.productId))){message('saveError','انتهى العرض. احذف العنصر من السلة واختر عرضًا متاحًا.');button.disabled=false;return;}
   const createdAt = Date.now();
   const saved = orders.map(order=>({...order,createdAt,status:'قيد الانتظار'}));
   try {
@@ -459,6 +460,7 @@ function showOrder(order) {
   get('deleteOrder').hidden = !canDeleteOrder();
   message('orderError');
   get('orderView').showModal();
+  window.dispatchEvent(new CustomEvent("azha-order-open",{detail:order}));
 }
 
 let adminSignedIn = false;
@@ -556,6 +558,7 @@ get('manual').onclick = () => {
 };
 function showAdmin(signedIn) {
   adminSignedIn = signedIn;
+  queueMicrotask(()=>window.dispatchEvent(new CustomEvent("azha-admin-session",{detail:signedIn})));
   get('adminLogin').hidden = signedIn;
   get('adminLogout').hidden = !signedIn;
   get('dashTools').hidden = !canAdmin('orders_read');

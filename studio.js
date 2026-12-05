@@ -31,7 +31,7 @@ window.azhaStudio = (() => {
     ['المؤرشف',order=>Boolean(order.archivedAt) || ['مؤرشف','تم التسليم'].includes(order.status)],
     ['غير المقبول',order=>order.status === 'غير مقبول']
   ];
-  const defaults = {categories:[],items:[],slides:[],words:'',slideSeconds:7,hiddenCategories:[],fonts:[],font:'system',categoryGalleries:{},readyPackages:[]};
+  const defaults = {categories:[],items:[],slides:[],words:'',slideSeconds:7,hiddenCategories:[],fonts:[],font:'system',categoryGalleries:{},readyPackages:[],benefits:[],appearance:{}};
   const fonts = [['system','خط المتجر الحالي'],['bold','بولد'],['Cairo','القاهرة'],['Tajawal','تجوال'],
     ['Noto Sans Arabic','نوتو سانس عربي'],['Noto Kufi Arabic','نوتو كوفي عربي']];
   const slideImage = byId('storeSlide');
@@ -147,7 +147,34 @@ window.azhaStudio = (() => {
     return result;
   }
 
+  function drawBenefits() {
+    const target = byId('vipBenefits');
+    if (!target) return;
+    const values = Array.isArray(settings.benefits) ? settings.benefits.filter(x=>typeof x==='string' && x.trim()) : [];
+    const list = el('ul');
+    list.append(...values.map(value=>el('li',value)));
+    target.replaceChildren(list);
+    target.hidden = !values.length;
+  }
+
+  const offerActive = item => !item.offerEnd || Date.parse(item.offerEnd)>Date.now();
+  const available = id => {const item=settings.items.find(i=>i.id===id);return !id || Boolean(item && offerActive(item));};
+  function applyAppearance(){
+    for(const [key,css] of [['primary','--azha-primary'],['accent','--azha-accent']]){
+      const value=settings.appearance?.[key];
+      if(/^#[0-9a-f]{6}$/i.test(value||''))document.documentElement.style.setProperty(css,value);
+      else document.documentElement.style.removeProperty(css);
+    }
+  }
+  function editAppearance(){
+    edit('ألوان المتجر',form=>{
+      field(form,'لون العناوين والأزرار','primary','color',settings.appearance?.primary||'#142c45');
+      field(form,'لون التمييز','accent','color',settings.appearance?.accent||'#edbf67');
+      form.append(button('استعادة الألوان الأصلية',async()=>{try{await updateCatalog({...settings,appearance:{}});dialog.close();}catch(e){report.textContent=e.message;}}));
+    },inputs=>updateCatalog({...settings,appearance:{primary:inputs.primary.value,accent:inputs.accent.value}}));
+  }
   function drawCatalog() {
+    applyAppearance();
     const all = storeCategories();
     document.querySelectorAll('[data-studio-section]').forEach(section=>section.remove());
     const staticIds = new Set(categories.map(category=>category.id));
@@ -164,7 +191,7 @@ window.azhaStudio = (() => {
       }
     }
     for (const category of all) {
-      const items = settings.items.filter(item=>item.category === category.id);
+      const items = settings.items.filter(item=>item.category === category.id && offerActive(item));
       if (!items.length && staticIds.has(category.id) && category.id !== 'ramadan-offset') continue;
       const section = el('section');
       section.dataset.studioSection = 'true';
@@ -192,6 +219,7 @@ window.azhaStudio = (() => {
     }
     drawCategoryLinks();
     drawHero();
+    drawBenefits();
     drawFont();
     byId('serviceSearch').dispatchEvent(new Event('input'));
   }
@@ -251,9 +279,12 @@ window.azhaStudio = (() => {
     card.append(initial,actions,table);
   }
 
+  function updateClock(clock){const ms=Date.parse(clock.dataset.end)-Date.now();if(ms<=0){clock.closest('article').hidden=true;return;}const n=Math.ceil(ms/1000);clock.textContent=`ينتهي العرض خلال ${Math.floor(n/86400)} يوم · ${Math.floor(n%86400/3600)} ساعة · ${Math.floor(n%3600/60)} دقيقة · ${n%60} ثانية`;}
+  setInterval(()=>document.querySelectorAll('.azha-offer-clock').forEach(updateClock),1000);
   function makeItemCard(item,category) {
     const card = el('article');
     card.className = 'panel studio-card';
+    if(item.offerEnd){const clock=el('p','','azha-offer-clock');clock.dataset.end=item.offerEnd;card.dataset.offerId=item.id;card.append(clock);updateClock(clock);}
     const media = previewMedia(item.media,item.mediaType,item.title);
     if (media) {
       const mediaWrap = el('div');
@@ -374,12 +405,13 @@ window.azhaStudio = (() => {
     }
     const grid = el('div');
     grid.className = 'studio-grid category-media';
-    const items = settings.items.filter(item=>item.category===id);
+    const items = settings.items.filter(item=>item.category===id && offerActive(item));
     const shown = new Set(items.filter(item=>item.mediaType==='image').map(item=>publicMedia(item.media)));
     for (const src of gallerySlides(category).photos) {
       if (shown.has(src)) continue;
       const card = el('article');
       card.className = 'panel studio-card';
+
       const image = el('img');
       image.src = src;
       image.alt = category.title;
@@ -474,7 +506,7 @@ window.azhaStudio = (() => {
   function choose(item,line) {
     const category = family(item);
     const service = category.service;
-    if (!catalogReady) return;
+    if (!catalogReady || !offerActive(item)) return;
     clearSelection();
     byId('service').value = service;
     changeService();
@@ -679,8 +711,10 @@ window.azhaStudio = (() => {
     edit(existing ? 'تعديل المنتج أو العمل' : 'إضافة منتج أو عمل',form=>{
       field(form,'الاسم','title','text',existing?.title).required = true;
       field(form,'الوصف','description','textarea',existing?.description).maxLength = 700;
+      const end=existing?.offerEnd?new Date(Date.parse(existing.offerEnd)-new Date(existing.offerEnd).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+      field(form,'نهاية العرض (اختياري، توقيت جهازك؛ يختفي العنصر عند الانتهاء)','offerEnd','datetime-local',end);
       const categorySelect = selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category);
-      selectField(form,'نوع العنصر','kind',[['product','منتج قابل للطلب'],['work','عمل أو إعلان للعرض']],existing?.kind);
+      selectField(form,'نوع العنصر','kind',[['product','منتج أو عمل مخفّض قابل للطلب'],['work','عمل أو إعلان للعرض فقط']],existing?.kind);
       selectField(form,'نوع الوسائط','mediaType',[['image','صورة'],['video','فيديو MP4 أو WebM']],existing?.mediaType);
       field(form,'رابط مباشر للصورة أو الفيديو','media','text',existing?.media);
       field(form,'أو ارفع ملف وسائط','upload','file').accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm';
@@ -714,8 +748,22 @@ window.azhaStudio = (() => {
       const media = await mediaValue(inputs);
       const item = {id:existing?.id || crypto.randomUUID(),category:category.id,title,description:inputs.description.value.trim(),
         kind,mediaType:inputs.mediaType.value,media,packages};
+      if(inputs.offerEnd.value)item.offerEnd=new Date(inputs.offerEnd.value).toISOString();
       const items = existing ? settings.items.map(value=>value.id===item.id ? item : value) : [...settings.items,item];
       await updateCatalog({...settings,items});
+    });
+  }
+
+  function editBenefits() {
+    edit('امتيازات نادي أزهى VIP',form=>{
+      const input = field(form,'كل امتياز في سطر مستقل','benefits','textarea',(settings.benefits || []).join('\n'));
+      input.rows = 8;
+      input.maxLength = 1800;
+      form.append(el('p','حتى 12 امتيازًا، بحد أقصى 140 حرفًا لكل امتياز.'));
+    },async inputs=>{
+      const benefits = inputs.benefits.value.split('\n').map(value=>value.trim()).filter(Boolean);
+      if (benefits.length>12 || benefits.some(value=>value.length>140)) throw Error('راجع عدد الامتيازات وطولها.');
+      await updateCatalog({...settings,benefits});
     });
   }
 
@@ -821,13 +869,13 @@ window.azhaStudio = (() => {
         if (label === 'حجوزات الإمساكيات') tab.dataset.orderQueue = 'ramadan';
         group.append(tab);
       });
-      admin.append(el('h3','قوائم الطلبات'),group);
+      const section = el('div'); section.className='az2-queue-section'; section.append(el('h3','قوائم الطلبات'),group); admin.append(section);
     }
     if (can('catalog_manage')) {
       const actions = el('div');
       actions.className = 'actions';
-      actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور السلايدر ومدد التبديل',editHero),button('خطوط المتجر',fontSettings),button('جدول أسعار الإمساكيات الجاهزة',editReadyPackages));
-      admin.append(el('h3','إدارة المتجر'),actions);
+      actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور الخلفيات ومدد التبديل',editHero),button('امتيازات نادي VIP',editBenefits),button('ألوان المتجر',editAppearance),button('خطوط المتجر',fontSettings),button('جدول أسعار الإمساكيات الجاهزة',editReadyPackages));
+      const catalogSection = el('div'); catalogSection.className='az2-catalog-section'; catalogSection.append(el('h3','إدارة المتجر'),actions);
       const feedback = el('p');
       feedback.setAttribute('role','status');
       const list = el('div');
@@ -855,9 +903,9 @@ window.azhaStudio = (() => {
           list.append(row);
         }
       }
-      admin.append(list,feedback);
+      catalogSection.append(list,feedback); admin.append(catalogSection);
     }
-    if (can('alerts_manage')) admin.append(button('🔔 إعداد التنبيهات',editAlerts));
+    if (can('alerts_manage')) { const section=el('div'); section.className='az2-alert-section'; section.append(button('🔔 إعداد التنبيهات',editAlerts)); admin.append(section); }
   }
 
   async function loadSettings() {
@@ -979,7 +1027,7 @@ window.azhaStudio = (() => {
   }
 
   queueMicrotask(loadSettings);
-  return {showGallery,clearSelection,matches:order=>queues[queue][1](order),adminChanged,showFinance,get selection() {
+  return {available,showGallery,clearSelection,matches:order=>queues[queue][1](order),adminChanged,showFinance,get selection() {
     if (!selected) return null;
     return {...selected,quantity:selected.quantity || Number(form.elements.quoteQuantity.value)};
   }};

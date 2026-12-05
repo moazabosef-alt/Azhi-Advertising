@@ -1,0 +1,51 @@
+'use strict';
+(() => {
+  const root=document.getElementById('azhaV2'), dash=document.getElementById('dashboard'), api=window.azhaConnection;
+  const fmt=new Intl.NumberFormat('ar-LY',{maximumFractionDigits:2});
+  const cash=n=>fmt.format(n)+' د.ل';
+  let generation=0, current='overview', records=[];
+  const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+  const btn=(txt,fn)=>{const b=el('button',txt,'button light');b.type='button';b.onclick=fn;return b;};
+  const owner=()=>api.live&&api.isOwner();
+  const permitted=p=>canAdmin(p);
+  const active=()=>adminSignedIn;
+  const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['catalog','الأقسام والمنتجات والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
+  const nav=el('nav',null,'az2-nav'), panel=el('section',null,'az2-panel');
+  root.append(nav,panel);
+  function table(headers,rows){const t=el('table'),h=el('thead'),tr=el('tr');headers.forEach(x=>tr.append(el('th',x)));h.append(tr);t.append(h);const body=el('tbody');for(const row of rows){const r=el('tr');row.forEach(x=>{const c=el('td');if(x instanceof Node)c.append(x);else c.textContent=x??'—';r.append(c);});body.append(r);}t.append(body);const wrap=el('div',null,'az2-table');wrap.append(t);return wrap;}
+  function saveJson(data){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download='azha-export-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+  async function orders(){if(!permitted('orders_read'))return [];return api.live?api.listOrders():database('readonly',s=>s.getAll());}
+  function card(label,value){const c=el('div',null,'az2-stat');c.append(el('span',label),el('strong',value));return c;}
+  async function select(id){
+    if(!active()||!sections.some(s=>s[0]===id&&s[2]()))return;
+    current=id;const token=++generation;dash.dataset.az2View=id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren();
+    if(['orders','catalog','vip','staff','alerts'].includes(id)){panel.append(el('h3',sections.find(s=>s[0]===id)[1]));if(id==='orders')panel.append(el('p','استخدم قوائم الطلبات الحالية لتغيير مراحل الإنتاج وفتح الفواتير.'));return;}
+    panel.append(el('p','جاري قراءة البيانات…'));
+    const valid=()=>active()&&token===generation;
+    try{
+      records=await orders();if(!valid())return;panel.replaceChildren(el('h3',sections.find(s=>s[0]===id)[1]));
+      if(id==='overview'){
+        const g=el('div',null,'az2-stats');if(permitted('orders_read'))g.append(card('إجمالي الطلبات',fmt.format(records.length)),card('تم التسليم',fmt.format(records.filter(o=>o.status==='تم التسليم').length)),card('قيد المتابعة',fmt.format(records.filter(o=>!['تم التسليم','مؤرشف','غير مقبول'].includes(o.status)).length)));if(owner()){const staff=await api.staff();if(!valid())return;g.append(card('الموظفون',fmt.format(staff.length)));}panel.append(g,btn('تحديث البيانات',()=>select(id)));return;
+      }
+      if(id==='crm'){
+        const map=new Map();for(const o of records){const key=String(o.whatsapp||'').replace(/\D/g,'')||'order:'+o.id;const c=map.get(key)||{name:o.customer||o.business,phone:o.whatsapp,orders:[]};c.orders.push(o);map.set(key,c);}
+        const input=el('input');input.type='search';input.placeholder='ابحث بالاسم أو رقم الهاتف';const result=el('div');const draw=()=>{const q=input.value.toLowerCase();result.replaceChildren(table(['الزبون','الهاتف','عدد الطلبات','سجل الطلبات'],[...map.values()].filter(c=>String(c.name+' '+c.phone).toLowerCase().includes(q)).map(c=>[c.name,c.phone,fmt.format(c.orders.length),btn('عرض',()=>{const d=el('dialog',null,'az2-private');d.append(el('h3',c.name),table(['رقم الطلب','الحالة','القيمة المسجلة'],c.orders.map(o=>[o.id,o.status,o.price==null?'غير محددة':cash(o.price)])),btn('إغلاق',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();})])));};input.oninput=draw;draw();panel.append(el('p','سجل مشتق من الطلبات المحفوظة، وليس دفتر زبائن مستقلًا.'),input,result);return;
+      }
+      if(id==='finance'){
+        const from=el('input'),to=el('input');from.type=to.type='date';const filter=el('div',null,'az2-stats');for(const [label,i] of [['من تاريخ',from],['إلى تاريخ',to]]){const l=el('label',label);l.append(i);filter.append(l);}const output=el('div');panel.append(filter,output);
+        let run=0;const calculate=async()=>{const seq=++run;output.replaceChildren(el('p','جاري قراءة الحسابات…'));let sale=0,cost=0,missing=0,failed=0;const rows=[];for(const o of records){if(!valid()||seq!==run)return;const date=new Date(o.createdAt);const day=Number.isFinite(date.getTime())?date.toISOString().slice(0,10):'';if((from.value&&day<from.value)||(to.value&&day>to.value))continue;try{const v=api.live?await api.adminRpc('azha_order_finance',{p_id:o.id}):JSON.parse(localStorage.getItem('azha-finance-v1')||'{}')[o.id];if(v?.cost==null||v?.sale==null){missing++;continue;}sale+=Number(v.sale);cost+=Number(v.cost);rows.push([o.id,cash(v.sale),cash(v.cost),cash(v.sale-v.cost)]);}catch{failed++;}}if(!valid()||seq!==run)return;const g=el('div',null,'az2-stats');g.append(card('قيمة المبيعات المسجلة',cash(sale)),card('تكاليف الطلبات',cash(cost)),card('فرق المبيعات والتكاليف',cash(sale-cost)));output.replaceChildren(g,el('p',`طلبات بلا حسابات: ${missing} | تعذر قراءتها: ${failed}. لا يمثل هذا صافي الربح المحاسبي ولا المقبوضات الفعلية.`),table(['الطلب','المبيعات','التكلفة','الفرق'],rows));};from.onchange=to.onchange=calculate;await calculate();return;
+      }
+      if(id==='audit'){
+        const events=await api.adminRpc('azha_v2_audit',{});if(!valid())return;
+        panel.append(el('p','آخر 200 عملية تغيير حالة الطلب أو حذف الطلب أو تعديل الكتالوج والموظفين. قد لا يتوفر معرّف المنفذ في عمليات الخادم.'),table(['التاريخ','العملية','المرجع','معرّف المنفذ'],events.map(a=>[new Date(a.occurred_at).toLocaleString('ar-LY'),a.action,a.target,a.actor||'الخادم'])),btn('تحديث',()=>select(id)));return;
+      }
+      if(id==='backup'){
+        panel.append(el('p','تصدير إداري للطلبات والكتالوج والعضويات والموظفين والحسابات وسجل العمليات. لا يشمل كلمات المرور أو المرفقات أو إعدادات الخادم، ولا يُعد نسخة استعادة كاملة.'),btn('تنزيل JSON',async()=>{if(!owner()||!valid())return;if(!confirm('الملف يحتوي بيانات شخصية. احفظه في مكان آمن ولا ترفعه إلى GitHub.'))return;try{const data={version:1,exportedAt:new Date().toISOString(),orders:await api.listOrders(),catalog:await api.rpc('azha_public_catalog',{}),members:await api.members(),staff:await api.staff(),audit:await api.adminRpc('azha_v2_audit',{}),finance:[]};for(const o of data.orders){if(!owner()||!valid())return;data.finance.push({id:o.id,values:await api.adminRpc('azha_order_finance',{p_id:o.id})});}if(owner()&&valid())saveJson(data);}catch(e){if(valid())panel.append(el('p',e.message));}}));
+      }
+    }catch(e){if(valid())panel.replaceChildren(el('p','تعذّر تحميل البيانات: '+e.message));}
+  }
+  window.addEventListener('azha-admin-session',e=>{generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}select('overview');});
+  window.addEventListener('azha-order-open',e=>{const old=document.getElementById('az2Print');old?.remove();if(!permitted('orders_read'))return;const order=e.detail;const wrap=el('div',null,'actions');wrap.id='az2Print';function print(title){if(!permitted('orders_read'))return;const w=window.open('','_blank');if(!w){alert('اسمح بفتح نافذة الطباعة.');return;}const d=w.document;d.documentElement.lang='ar';d.documentElement.dir='rtl';d.title=title+' '+order.id;const style=d.createElement('style');style.textContent='body{font:16px/1.8 Arial,sans-serif;margin:35px;color:#172c45}h1{border-bottom:2px solid #172c45}dt{font-weight:bold}dd{margin:0 0 8px}img{width:80px} @media print{button{display:none}}';d.head.append(style);const logo=d.createElement('img');logo.src=new URL('icons/azha-192.png',location.href).href;d.body.append(logo);const add=(tag,t)=>{const n=d.createElement(tag);n.textContent=t;d.body.append(n);};add('h1','أزهى للدعاية والإعلان — '+title);add('p','مرجع الطلب: '+order.id);for(const [k,v] of [...summary(order),...fulfillmentRows(order.fulfillment),['الزبون',order.customer],['الهاتف',order.whatsapp]]){if(v==null||v==='')continue;add('dt',k);add('dd',String(v));}add('p','المبلغ وفق الطلب المسجل؛ لا يعد إثباتًا للسداد.');const b=d.createElement('button');b.textContent='طباعة / حفظ PDF';b.onclick=()=>w.print();d.body.append(b);w.opener=null;}
+    wrap.append(btn('طباعة ملخص فاتورة',()=>print('ملخص فاتورة')),btn('طباعة عرض سعر',()=>print('عرض سعر')));document.getElementById('orderDetails').after(wrap);
+  });
+})();

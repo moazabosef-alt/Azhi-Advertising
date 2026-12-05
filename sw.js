@@ -16,3 +16,5 @@ self.addEventListener('fetch', event => {
     {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
   )));
 });
+
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.openWindow(new URL('?admin=1#dashboard',self.registration.scope).href));});

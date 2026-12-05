@@ -173,3 +173,5 @@
 @media (prefers-reduced-motion: reduce) {
   .intro-brand, .intro-emblem::before { animation: none; }
 }
+
+footer .azha-admin-link{display:inline-block;padding:4px 10px;border:1px solid currentColor;border-radius:8px;font-weight:700} #vipBenefits ul{padding-inline-start:22px;line-height:1.8}

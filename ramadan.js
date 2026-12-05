@@ -80,7 +80,7 @@ window.azhaRamadan = (() => {
       return;
     }
     const line = currentPackage();
-    if (!selectedItem || !line) {
+    if (!selectedItem || !line || !window.azhaStudio.available(selectedItem.id)) {
       message('ramadanError','اختر تصميمًا وباقة سعر من الصور أعلاه أولًا.');
       return;
     }
