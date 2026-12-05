@@ -8,8 +8,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#24211f",
-  "background_color": "#faf8ef",
+  "theme_color": "#C4C4C4",
+  "background_color": "#E5E5E5",
   "icons": [
     {
       "src": "icons/azha-192.png",

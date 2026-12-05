@@ -131,7 +131,12 @@ window.azhaConnection = (() => {
     return request('/rest/v1/rpc/' + name,{method:'POST',data,admin:true});
   }
 
-  return {live,rpc,adminRpc,uploadMedia,signIn,signOut,isAdmin:()=>Boolean(actor),isOwner:()=>Boolean(actor?.owner),
+  function businessWrite(table,data,id) {
+    if (!actor?.owner || !['jobs','payments','expenses'].includes(table)) throw Error('صلاحية المدير مطلوبة');
+    if (id && !/^[0-9a-f-]{36}$/i.test(id)) throw Error('مرجع غير صالح');
+    return request('/rest/v1/azha_v3_'+table+(id?'?id=eq.'+encodeURIComponent(id):''),{method:id?'PATCH':'POST',data,admin:true,prefer:'return=representation'}).then(rows=>{if(!Array.isArray(rows)||rows.length!==1)throw Error('لم يتم حفظ السجل');return rows[0]});
+  }
+  return {businessWrite,live,rpc,adminRpc,uploadMedia,signIn,signOut,isAdmin:()=>Boolean(actor),isOwner:()=>Boolean(actor?.owner),
     can:permission=>Boolean(actor?.owner || actor?.permissions.includes(permission) ||
       (permission === 'orders_read' && actor?.permissions.some(value=>['orders_update','finance_manage'].includes(value)))),
     staff:()=>readAdminPages('/rest/v1/azha_staff?select=user_id,username,name,active,permissions&order=username'),

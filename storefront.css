@@ -47,3 +47,13 @@ html[data-font-weight="bold"] body { font-weight: 700; }
 .ready-prices { margin-bottom: 1rem; }
 .ready-prices ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .4rem 1.4rem; padding-inline-start: 1.2rem; }
 :is(#purchaseFields, .print-details) { display: grid; gap: .9rem; }
+
+/* AZHA V3 responsive slideshow and private business */
+.store-slider #slideControls{opacity:0;transition:opacity .2s}
+.store-slider:focus-within #slideControls{opacity:1}
+.store-slider .hero-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;max-height:480px}
+.azha-business{display:grid;gap:12px;margin-block:16px;overflow-wrap:anywhere}
+.azha-business .panel{padding:12px}.azha-business-dialog{max-height:85dvh;overflow:auto}
+@media(max-width:780px){.hero-content{grid-template-columns:minmax(0,1fr);gap:20px}.store-slider .hero-photo{max-height:60vh;aspect-ratio:4/3}.azha-business .actions{gap:6px}.azha-business .button{padding:8px 12px}}
+
+.store-slider #slideControls{display:none!important}

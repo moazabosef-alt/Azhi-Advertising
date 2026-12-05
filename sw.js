@@ -10,7 +10,7 @@ self.addEventListener('fetch', event => {
     '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>أزهى | الاتصال بالإنترنت</title>' +
-    '<body style="font:1rem/1.7 system-ui;padding:2rem;background:#faf8ef;color:#14332d">' +
+    '<body style="font:1rem/1.7 system-ui;padding:2rem;background:#E5E5E5;color:#7030A0">' +
     '<h1>أزهى للدعاية والإعلان</h1><p>اتصل بالإنترنت لفتح الموقع ومتابعة طلبك.</p>' +
     '<button onclick="location.reload()">إعادة المحاولة</button></body></html>',
     {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}

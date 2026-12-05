@@ -168,8 +168,8 @@ window.azhaStudio = (() => {
   }
   function editAppearance(){
     edit('ألوان المتجر',form=>{
-      field(form,'لون العناوين والأزرار','primary','color',settings.appearance?.primary||'#142c45');
-      field(form,'لون التمييز','accent','color',settings.appearance?.accent||'#edbf67');
+      field(form,'لون العناوين والأزرار','primary','color',settings.appearance?.primary||'#7030A0');
+      field(form,'لون التمييز','accent','color',settings.appearance?.accent||'#D60087');
       form.append(button('استعادة الألوان الأصلية',async()=>{try{await updateCatalog({...settings,appearance:{}});dialog.close();}catch(e){report.textContent=e.message;}}));
     },inputs=>updateCatalog({...settings,appearance:{primary:inputs.primary.value,accent:inputs.accent.value}}));
   }
@@ -770,7 +770,24 @@ window.azhaStudio = (() => {
   function editHero() {
     edit('خلفيات الواجهة والكلمات العائمة',form=>{
       field(form,'الكلمات العائمة، كل كلمة في سطر','words','textarea',settings.words).maxLength=300;
-      field(form,'الخلفيات: رابط HTTPS في كل سطر، ويمكن إضافة | مدة بالثواني','slides','textarea',settings.slides.join('\n'));
+      const slideInput = field(form,'الخلفيات: رابط HTTPS في كل سطر، ويمكن إضافة | مدة بالثواني','slides','textarea',settings.slides.join('\n'));
+      const list = el('div'); form.append(list);
+      const read = () => slideInput.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const render = () => {
+        list.replaceChildren();
+        read().forEach((line,i)=>{
+          const row=el('div','','panel');const url=line.split(/\s+\|\s+/)[0];
+          const image=previewMedia(url,'image','صورة العرض '+(i+1));
+          if(image){image.style.cssText='width:100%;max-height:130px;object-fit:contain';row.append(image);}
+          const change=(fn)=>{const a=read();fn(a);slideInput.value=a.join('\n');render();};
+          const actions=el('div','','actions');
+          actions.append(button('حذف الصورة',()=>{if(confirm('إزالة الصورة من العرض؟'))change(a=>a.splice(i,1));}),button('أعلى',()=>{if(i>0)change(a=>[a[i-1],a[i]]=[a[i],a[i-1]]);}),button('أسفل',()=>{if(i<read().length-1)change(a=>[a[i],a[i+1]]=[a[i+1],a[i]]);}));
+          const pick=el('input');pick.type='file';pick.accept='image/jpeg,image/png,image/webp,image/gif';pick.hidden=true;
+          const replaceButton=button('استبدال الصورة',()=>pick.click());
+          pick.onchange=async()=>{if(!pick.files.length)return;replaceButton.disabled=true;save.disabled=true;try{const newUrl=await mediaValue({upload:{files:[pick.files[0]]}});const duration=line.split(/\s+\|\s+/)[1];const a=read();if(a[i]!==line)throw Error('تغير ترتيب الصور؛ حاول مجددًا');a[i]=newUrl+(duration?' | '+duration:'');slideInput.value=a.join('\n');render();}catch(err){report.textContent=err.message;}finally{replaceButton.disabled=false;save.disabled=false;}};
+          actions.append(replaceButton,pick);row.append(actions);list.append(row);
+        });
+      };slideInput.addEventListener('change',render);render();
       const uploads = field(form,'أو أضف صورًا من جهازك','upload','file');
       uploads.accept = 'image/jpeg,image/png,image/webp,image/gif';
       uploads.multiple = true;
