@@ -173,7 +173,7 @@ function fulfillmentRows(method) {
 }
 
 function orderRows(order) {
-  return [...summary(order),...fulfillmentRows(order.fulfillment),['الزبون',order.customer],['واتساب التواصل',order.whatsapp],
+  return [...summary(order),...fulfillmentRows(order.fulfillment),['الزبون',order.customer],['الشركة أو الجهة',order.organization || ''],['الهاتف الشخصي',order.personalPhone || ''],['واتساب التواصل',order.whatsapp],
     ['النص المطبوع',order.business],['الهواتف المطبوعة',order.printedPhones],
     ['العنوان المطبوع',order.printedAddress],['رابط الموقع المطبوع',order.printedLocation],['المواصفات',order.specs],
     ['ملاحظات',order.notes],['المرفقات',number.format(order.files.length)],

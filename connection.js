@@ -85,7 +85,7 @@ window.azhaConnection = (() => {
 
   async function bookRamadan(order) {
     const attachments = await Promise.all(order.files.map(serializeFile));
-    return rpc('azha_book_ramadan',{p_order:{id:order.id,fields:orderFields(order)},p_files:attachments});
+    return rpc('azha_book_ramadan_v2',{p_order:{id:order.id,fields:orderFields(order)},p_files:attachments});
   }
 
   async function readAdminPages(path) {

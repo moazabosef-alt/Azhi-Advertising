@@ -1,0 +1,14 @@
+#readyStockAdmin[hidden],
+#dashboard:not([data-az2-view="catalog"]) #readyStockAdmin { display: none; }
+#readyStockDialog { width: min(900px, 95vw); }
+#readyStockList { display: grid; gap: .85rem; }
+.ready-stock-card { padding: .75rem; border: 1px solid var(--line, #ccc); border-radius: .65rem; }
+.ready-stock-card summary { cursor: pointer; }
+.ready-stock-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem; align-items: end; }
+.ready-stock-fields label { display: grid; gap: .25rem; }
+.ready-stock-table { overflow-x: auto; }
+.ready-stock-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.ready-stock-table th, .ready-stock-table td { padding: .5rem; text-align: start; border-bottom: 1px solid var(--line, #ccc); }
+.ready-stock-availability { margin: .75rem 0 0; padding: .55rem .75rem; border: 1px solid var(--line, #ccc); border-inline-start: 4px solid var(--azha-primary, #7030a0); border-radius: .55rem; font-weight: 650; }
+.ready-stock-empty { border-inline-start-color: var(--azha-accent, #d60087); }
+.ready-stock-batches { margin-top: .65rem; }

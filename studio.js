@@ -176,6 +176,7 @@ window.azhaStudio = (() => {
   function drawCatalog() {
     applyAppearance();
     const all = storeCategories();
+    byId('ramadanSeason').hidden = !all.some(category=>category.id === 'ramadan');
     document.querySelectorAll('[data-studio-section]').forEach(section=>section.remove());
     const staticIds = new Set(categories.map(category=>category.id));
     byId('studioPortfolio').hidden = !all.some(category=>!staticIds.has(category.id) || !byId(category.id));
@@ -277,6 +278,7 @@ window.azhaStudio = (() => {
     book.disabled = !lines.length;
     actions.append(prices,book);
     card.append(initial,actions,table);
+    window.azhaReadyAvailability?.mount(card,item.id,book);
   }
 
   function updateClock(clock){const ms=Date.parse(clock.dataset.end)-Date.now();if(ms<=0){clock.closest('article').hidden=true;return;}const n=Math.ceil(ms/1000);clock.textContent=`ينتهي العرض خلال ${Math.floor(n/86400)} يوم · ${Math.floor(n%86400/3600)} ساعة · ${Math.floor(n%3600/60)} دقيقة · ${n%60} ثانية`;}

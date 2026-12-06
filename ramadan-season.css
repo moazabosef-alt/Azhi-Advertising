@@ -1,0 +1,10 @@
+.ramadan-season { margin-block: 1.25rem 0; }
+.ramadan-season[hidden], .ramadan-invoice[hidden] { display: none; }
+.ramadan-season-link { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: .9rem 1.05rem; border-radius: 1rem; background: linear-gradient(115deg,#432054,#6e2a7d 58%,#831154); color: #fff; text-decoration: none; }
+.ramadan-season-link:hover, .ramadan-season-link:focus-visible { background: #58236f; color: #fff; }
+.ramadan-season-link strong, .ramadan-season-link small { display: block; }
+.ramadan-season-link small { color: #f5d6e9; }
+.ramadan-season-mark { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border: 1px solid #d18abb; border-radius: 50%; font-size: 1.55rem; }
+.ramadan-season-arrow { font-size: 1.35rem; }
+.ramadan-invoice { margin-block: 1rem; padding: 1rem; border-inline-start: 4px solid var(--azha-primary,#7030a0); }
+.ramadan-invoice dd { overflow-wrap: anywhere; }

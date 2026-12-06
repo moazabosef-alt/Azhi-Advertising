@@ -1,0 +1,63 @@
+'use strict';
+
+window.azhaReadyAvailability = (() => {
+  const api = window.azhaConnection;
+  const format = new Intl.NumberFormat('ar-LY');
+  const cards = new WeakMap();
+  const labelClass = 'ready-stock-availability';
+  let balances;
+  let checkedAt = 0;
+  let pending;
+  let refreshAfterPending = false;
+
+  function draw(label) {
+    const {id, book, bookDisabled} = cards.get(label);
+    const entry = balances?.[id];
+    const quantity = entry?.available;
+    label.hidden = !Number.isSafeInteger(quantity);
+    if (label.hidden) {
+      book.disabled = bookDisabled;
+      return;
+    }
+    const prefix = entry.code ? 'إمساكية رقم ' + entry.code + ' · ' : '';
+    label.textContent = prefix + (quantity ? 'الكمية المتاحة حاليًا ' + format.format(quantity) + ' قطعة' : 'نفدت الكمية حاليًا');
+    label.classList.toggle('ready-stock-empty', quantity === 0);
+    book.disabled = bookDisabled || quantity === 0;
+  }
+
+  function refresh(force = false) {
+    if (!api?.live || !document.querySelector('.' + labelClass)) return;
+    if (pending) {
+      refreshAfterPending ||= force;
+      return;
+    }
+    if (!force && Date.now() - checkedAt < 25000) return;
+    pending = api.rpc('azha_ready_public_availability', {}).then(data => {
+      balances = data;
+      document.querySelectorAll('.' + labelClass).forEach(draw);
+    }).catch(() => {}).finally(() => {
+      checkedAt = Date.now();
+      pending = null;
+      if (refreshAfterPending) {
+        refreshAfterPending = false;
+        refresh(true);
+      }
+    });
+  }
+
+  function mount(card, id, book) {
+    if (!api?.live) return;
+    const label = document.createElement('p');
+    label.className = labelClass;
+    label.hidden = true;
+    cards.set(label, {id,book,bookDisabled:book.disabled});
+    card.append(label);
+    draw(label);
+    queueMicrotask(refresh);
+  }
+
+  window.addEventListener('focus', () => refresh());
+  window.addEventListener('azha-ready-stock-changed', () => refresh(true));
+  if (api?.live) setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+  return {mount};
+})();

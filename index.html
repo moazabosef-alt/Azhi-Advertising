@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
 <script src="appearance.js?v=colors-motion-1"></script>
-<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js" defer></script><script src="whatsapp.js" defer></script><script src="app.js" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
-<script src="storefront.js" defer></script><script src="studio.js" defer></script><script src="ramadan.js" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
+<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=season-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=season-booking-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
+<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=2" defer></script><script src="studio.js?v=season-booking-1" defer></script><script src="ramadan.js?v=season-booking-1" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
-<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script></head>
+<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script><link rel="stylesheet" href="ready-stock.css?v=2"><script src="ready-stock.js?v=2" defer></script><link rel="stylesheet" href="ramadan-season.css"></head>
 <body>
 <dialog class="intro" id="intro" aria-labelledby="introTitle">
   <div class="intro-brand">
@@ -54,6 +54,9 @@
 <button type="button" id="pauseSlides" class="button" aria-label="إيقاف تبديل الصور">إيقاف</button>
 <button type="button" id="nextSlide" class="button" aria-label="الصورة التالية">›</button>
 </div></div></div></section>
+<section class="wrap ramadan-season" id="ramadanSeason" aria-label="الخدمة الموسمية">
+<a class="ramadan-season-link" href="#ramadan"><span class="ramadan-season-mark" aria-hidden="true">☾</span><span><small>لفترة محدودة</small><strong>حجز إمساكيات شهر رمضان المبارك</strong></span><span class="ramadan-season-arrow" aria-hidden="true">←</span></a>
+</section>
 <section class="wrap section" id="services">
 <div class="heading"><h2>أقسام أزهى</h2><div class="category-tools"><button type="button" class="button light" id="categoryMotionToggle" hidden>إيقاف الحركة</button><label class="service-search">ابحث عن خدمة<input type="search" id="serviceSearch" placeholder="مثل بطاقات عمل أو توزيعات" autocomplete="off"></label></div></div>
 <div class="services">
@@ -81,17 +84,33 @@
   <section id="ramadanBooking" class="panel" hidden aria-labelledby="ramadanBookingTitle">
     <h2 id="ramadanBookingTitle">احجز إمساكيتك</h2>
     <form id="ramadanForm">
-      <fieldset><label>الاسم الكامل<input name="customer" required minlength="2" maxlength="90" autocomplete="name"></label><label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" required maxlength="24" autocomplete="tel"></label></fieldset>
-      <label>اسم النشاط أو النص المطبوع<input name="business" required minlength="2" maxlength="120"></label>
       <p id="ramadanProduct" hidden></p>
       <fieldset id="ramadanPackageFields" hidden><label>الكمية ونوع الطباعة<select name="package" required disabled></select></label></fieldset>
-      <fieldset><label>هواتف الطباعة<input name="printedPhones" maxlength="150"></label><label>العنوان المطبوع<input name="printedAddress" maxlength="200"></label></fieldset>
-      <label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label><label><input type="checkbox" name="telegramConsent"> أوافق على وصول بيانات حجزي إلى فريق أزهى عبر تليجرام.</label>
-      <label>ملاحظات الحجز<textarea name="notes" maxlength="700" rows="3"></textarea></label>
-      <label>الشعار أو المرفقات<input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <fieldset><legend>بيانات صاحب الحجز</legend>
+        <label>الاسم الشخصي<input name="customer" required minlength="2" maxlength="90" autocomplete="name"></label>
+        <label>اسم الشركة أو الجهة<input name="organization" required minlength="2" maxlength="120" autocomplete="organization"></label>
+        <label>رقم الهاتف الشخصي<input name="personalPhone" type="tel" dir="ltr" required maxlength="24" autocomplete="tel"></label>
+        <label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" required maxlength="24"></label>
+      </fieldset>
+      <fieldset><legend>البيانات المطبوعة</legend>
+        <label>الاسم المطبوع، إذا كان مختلفًا عن اسم الشركة<input name="printedName" maxlength="120"></label>
+        <label>أرقام الهواتف المطبوعة (اختياري)<input name="printedPhones" maxlength="150"></label>
+        <label>العنوان المطبوع (اختياري)<input name="printedAddress" maxlength="200"></label>
+        <label>رابط الموقع (اختياري)<input name="printedLocation" type="url" dir="ltr" maxlength="350" placeholder="https://"></label>
+      </fieldset>
+      <label>الشعار أو الصور والمرفقات، حتى 10 ملفات<input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <label>ملاحظات الحجز (اختياري)<textarea name="notes" maxlength="700" rows="3"></textarea></label>
+      <label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label>
+      <label class="consent"><input type="checkbox" name="telegramConsent"> أوافق على إرسال تفاصيل حجزي إلى فريق أزهى عبر تليجرام.</label>
       <p id="ramadanEstimate" class="muted" aria-live="polite"></p>
+      <button type="submit" class="button">مراجعة الفاتورة</button>
+      <section id="ramadanInvoice" class="panel receipt ramadan-invoice" tabindex="-1" aria-labelledby="ramadanInvoiceTitle" hidden>
+        <h3 id="ramadanInvoiceTitle">مراجعة الفاتورة</h3>
+        <dl id="ramadanInvoiceRows"></dl>
+        <p>يظهر رقم ترتيب الحجز بعد الإرسال، وتبقى حالة الحجز قيد المراجعة لدى أزهى.</p>
+        <div class="actions"><button type="button" class="button" id="ramadanSend">إرسال الحجز</button><button type="button" class="button light" id="ramadanEdit">تعديل البيانات</button></div>
+      </section>
       <p id="ramadanError" class="error" role="alert" hidden></p>
-      <button type="submit" class="button">إرسال الحجز والحصول على رقم الترتيب</button>
     </form>
     <div id="ramadanReceipt" class="panel receipt" role="status" tabindex="-1" hidden></div>
   </section>
@@ -155,7 +174,7 @@
 <div id="receipt" class="panel receipt" role="status" hidden tabindex="-1"><h3 id="receiptTitle">تسجّل طلبك التجريبي</h3><p id="receiptText"></p><dl id="receiptAmounts" hidden></dl><div class="actions"><button class="button light" type="button" id="copyOrder">نسخ رقم الطلب</button><span id="receiptWhatsApp" class="actions" hidden></span><a href="?admin=1" class="button" id="demoReceiptAdmin">شوف الطلب في اللوحة</a></div><p id="copyMessage" role="status" hidden></p></div>
 </section>
 </div>
-<section class="collection" id="dashboard" hidden><div class="wrap section"><div class="heading"><div><h2 id="dashboardTitle">لوحة الطلبات التجريبية</h2><p id="dashboardIntro">تظهر طلبات هذا المتصفح هنا. اختار الطلب لتراجع بياناته ومرفقاته وتغيّر حالته.</p></div><button class="button" type="button" id="manual" hidden>إدخال طلب يدوي</button></div><form id="adminLogin" class="panel admin-login" hidden><label>البريد الإلكتروني للمدير أو اسم المستخدم للموظف<input name="username" autocomplete="username" maxlength="90" placeholder="اسم الدخول أو بريد المدير"></label><label>كلمة مرور المدير أو الرقم السري للموظف<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><p id="adminDemo" class="muted" hidden>للتجربة فقط، اسم الدخول <bdi>demo</bdi> والرقم <bdi>246810</bdi>.</p><button class="button" type="submit">دخول الإدارة</button><p id="loginError" class="error" role="alert" hidden></p></form><button type="button" id="adminLogout" class="button light" hidden>خروج الإدارة</button><p id="adminWarning" class="error" role="alert" hidden></p><section id="azhaV2" hidden></section><div class="dash-tools" id="dashTools" hidden><label>بحث برقم الطلب أو اسم المحل<input type="search" id="search"></label><label>الحالة<select id="filter"><option value="">كل الحالات</option></select></label></div><section id="studioAdmin" class="panel" hidden></section><div id="orders" class="orders" aria-live="polite" hidden></div><section id="adminVip" class="panel admin-vip" hidden><div class="heading"><h3>أعضاء VIP</h3></div><div id="adminVipList"></div></section><section id="staffPanel" class="panel admin-vip" hidden>
+<section class="collection" id="dashboard" hidden><div class="wrap section"><div class="heading"><div><h2 id="dashboardTitle">لوحة الطلبات التجريبية</h2><p id="dashboardIntro">تظهر طلبات هذا المتصفح هنا. اختار الطلب لتراجع بياناته ومرفقاته وتغيّر حالته.</p></div><button class="button" type="button" id="manual" hidden>إدخال طلب يدوي</button></div><form id="adminLogin" class="panel admin-login" hidden><label>البريد الإلكتروني للمدير أو اسم المستخدم للموظف<input name="username" autocomplete="username" maxlength="90" placeholder="اسم الدخول أو بريد المدير"></label><label>كلمة مرور المدير أو الرقم السري للموظف<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><p id="adminDemo" class="muted" hidden>للتجربة فقط، اسم الدخول <bdi>demo</bdi> والرقم <bdi>246810</bdi>.</p><button class="button" type="submit">دخول الإدارة</button><p id="loginError" class="error" role="alert" hidden></p></form><button type="button" id="adminLogout" class="button light" hidden>خروج الإدارة</button><p id="adminWarning" class="error" role="alert" hidden></p><section id="azhaV2" hidden></section><div class="dash-tools" id="dashTools" hidden><label>بحث برقم الطلب أو اسم المحل<input type="search" id="search"></label><label>الحالة<select id="filter"><option value="">كل الحالات</option></select></label></div><section id="readyStockAdmin" class="panel" hidden><h3>مخزون الإمساكيات الجاهزة</h3><button id="readyStockOpen" type="button" class="button light">عرض المخزون والحجوزات</button></section><section id="studioAdmin" class="panel" hidden></section><div id="orders" class="orders" aria-live="polite" hidden></div><section id="adminVip" class="panel admin-vip" hidden><div class="heading"><h3>أعضاء VIP</h3></div><div id="adminVipList"></div></section><section id="staffPanel" class="panel admin-vip" hidden>
 <div class="heading"><h3>الموظفون والصلاحيات</h3><button id="staffAdd" class="button" type="button">إضافة موظف</button></div>
 <p id="staffError" class="error" role="alert" hidden></p><div id="staffList" class="orders"></div></section><p id="dashboardError" class="error" role="alert" hidden></p></div></section>
 </main>
@@ -187,4 +206,6 @@
     <p>في Chrome أو Edge، اضغط رمز التثبيت بجانب شريط العنوان إن ظهر، أو ابحث عن <strong>تثبيت هذا الموقع كتطبيق</strong> في قائمة المتصفح.</p>
   </div>
 </dialog>
-</body></html>
+<dialog id="readyStockDialog"><div class="dialog-head"><h2>مخزون الإمساكيات الجاهزة</h2><button id="readyStockClose" type="button" class="plain" aria-label="إغلاق">×</button></div>
+<p>المتاح للحجز = إجمالي المخزون المسجّل − المحجوز − المسلّم.</p>
+<p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog></body></html>
