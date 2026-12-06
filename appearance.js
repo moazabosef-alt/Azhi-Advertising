@@ -26,7 +26,7 @@
     const theme = mode === 'auto' ? (isNight ? 'dark' : 'light') : mode;
 
     root.dataset.theme = theme;
-    themeColor.content = theme === 'dark' ? '#A6A6A6' : '#C4C4C4';
+    themeColor.content = theme === 'dark' ? '#392F42' : '#E4DDE8';
     if (mode === 'auto') {
       const nextBoundary = new Date(now);
       if (hour >= 18) nextBoundary.setDate(now.getDate() + 1);

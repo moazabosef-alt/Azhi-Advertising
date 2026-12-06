@@ -2,19 +2,19 @@
 <html lang="ar-LY" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#C4C4C4"><meta name="description" content="أزهى للدعاية والإعلان. اطلب خدمات الدعاية والتصميم والمطبوعات واللافتات والأوفست والأشغال اليدوية وإمساكيات رمضان.">
+<meta name="theme-color" content="#E4DDE8"><meta name="description" content="أزهى للدعاية والإعلان. اطلب خدمات الدعاية والتصميم والمطبوعات واللافتات والأوفست والأشغال اليدوية وإمساكيات رمضان.">
 <title>أزهى للدعاية والإعلان</title>
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" type="image/png" href="icons/azha-192.png">
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
-<script src="appearance.js"></script>
+<script src="appearance.js?v=colors-motion-1"></script>
 <script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js" defer></script><script src="whatsapp.js" defer></script><script src="app.js" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
-<script src="storefront.js" defer></script><script src="studio.js" defer></script><script src="ramadan.js" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=3.1">
+<script src="storefront.js" defer></script><script src="studio.js" defer></script><script src="ramadan.js" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
-</head>
+<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script></head>
 <body>
 <dialog class="intro" id="intro" aria-labelledby="introTitle">
   <div class="intro-brand">
@@ -55,7 +55,7 @@
 <button type="button" id="nextSlide" class="button" aria-label="الصورة التالية">›</button>
 </div></div></div></section>
 <section class="wrap section" id="services">
-<div class="heading"><h2>أقسام أزهى</h2><label class="service-search">ابحث عن خدمة<input type="search" id="serviceSearch" placeholder="مثل بطاقات عمل أو توزيعات" autocomplete="off"></label></div>
+<div class="heading"><h2>أقسام أزهى</h2><div class="category-tools"><button type="button" class="button light" id="categoryMotionToggle" hidden>إيقاف الحركة</button><label class="service-search">ابحث عن خدمة<input type="search" id="serviceSearch" placeholder="مثل بطاقات عمل أو توزيعات" autocomplete="off"></label></div></div>
 <div class="services">
 <a class="service" href="#print"><span class="service-icon" aria-hidden="true">▤</span><strong>المطبوعات</strong><small>بطاقات، مطويات وملصقات.</small></a>
 <a class="service" href="#offset"><span class="service-icon" aria-hidden="true">✳</span><strong>طباعة أوفست</strong><small>اطلب تنفيذ كميات تجارية.</small></a>
@@ -64,7 +64,7 @@
 <a class="service" href="#advertising"><span class="service-icon" aria-hidden="true">◈</span><strong>التصميم والدعاية</strong><small>مواد إعلانية وتصاميم لهوية نشاطك.</small></a>
 <a class="service featured" href="#ramadan"><span class="service-icon" aria-hidden="true">☾</span><strong>إمساكيات رمضان</strong><small>تصاميم جاهزة أو تنفيذ خاص.</small></a>
 </div><p id="serviceResults" class="muted" role="status" hidden></p></section>
-<div class="wrap studio-words" id="studioWords" hidden aria-label="خدمات أزهى"></div><div class="wrap"><p class="demo" id="demoNotice">معاينة خاصة للتجربة. استخدم بيانات وهمية، فالطلبات تبقى في هذا المتصفح.</p></div>
+<div class="wrap studio-words" id="studioWords" hidden aria-label="خدمات أزهى"></div><div class="wrap"><p class="demo" id="demoNotice">الطلبات من هذا الجهاز تُحفظ في هذا المتصفح طالما أن الاتصال بقاعدة بيانات أزهى غير متاح.</p></div>
 
 <section class="wrap section" id="vip"><div class="community">
 <div><h2>نادي أزهى VIP</h2><p>سجّل مجانًا في نادي أزهى للاستفادة من عروض العضوية والنقاط والهدايا والمشاركة في السحوبات.</p><p id="vipDemo" class="muted">سجل ببيانات تجربة. العضوية تبقى في هذا المتصفح.</p><div id="vipBenefits" hidden aria-label="امتيازات نادي VIP"></div><button class="button yellow" id="vipJoin" type="button">انضم إلى VIP</button></div>

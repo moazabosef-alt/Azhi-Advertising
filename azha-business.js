@@ -13,7 +13,92 @@
  async function load(){const g=++gen;if(!allowed())return;const d=await api.adminRpc('azha_v3_read',{});if(g!==gen||!allowed())return;data=d;draw()}
  function field(f,label,key,type,val,options){const l=e('label',label),n=e(options?'select':type==='textarea'?'textarea':'input');n.name=key;if(options){for(const [k,v] of Object.entries(options))n.add(new Option(v,k))}else if(type!=='textarea')n.type=type;if(type==='number'){n.min='0';n.step='0.001'}n.value=val??'';l.append(n);f.append(l);return n}
  function modal(title,fill,save){const d=e('dialog');d.className='azha-business-dialog';const f=e('form');d.append(e('h3',title),f);fill(f);const ok=e('button','حفظ');ok.className='button';ok.type='submit';f.append(ok,b('إلغاء',()=>d.close()));f.onsubmit=async ev=>{ev.preventDefault();ok.disabled=true;try{if(!allowed())throw Error('انتهت الجلسة');await save(f.elements);d.close();await load()}catch(err){alert(err.message)}finally{ok.disabled=false}};d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
- function job(j={}){modal(j.id?'تعديل الشغل':'إضافة شغل',f=>{field(f,'اسم الشغل','title','text',j.title).required=true;for(const [k,l] of [['customer','الزبون'],['phone','الهاتف'],['category','نوع الشغل']])field(f,l,k,'text',j[k]);field(f,'الكمية','quantity','number',j.quantity??1).step='1';field(f,'التكلفة','cost','number',j.cost??0);field(f,'البيع','sale','number',j.sale??0);field(f,'الحالة','status','text',j.status??'new',statuses);field(f,'تاريخ الطلب','job_date','date',j.job_date??day()).required=true;field(f,'موعد التسليم','due_date','date',j.due_date);field(f,'تاريخ التسليم الفعلي','delivered_date','date',j.delivered_date);field(f,'ملاحظات','notes','textarea',j.notes)},async f=>{const o={};for(const k of ['title','customer','phone','category','status','job_date','notes'])o[k]=f[k].value;for(const k of ['quantity','cost','sale'])o[k]=Number(f[k].value);for(const k of ['due_date','delivered_date'])o[k]=f[k].value||null;if(o.status==='done'&&!o.delivered_date)o.delivered_date=day();if(o.status!=='done')o.delivered_date=null;await write('jobs',o,j.id)})}
+ function jobPrice(quantity, amount, mode) {
+   const thousandths = Math.round(amount * 1000);
+   const total = mode === 'unit' ? thousandths * quantity : thousandths;
+   if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(total) || amount < 0) {
+     throw Error('راجع الكمية والمبالغ المدخلة.');
+   }
+   return {total:total / 1000, unit:mode === 'unit' ? thousandths / 1000 : total / 1000 / quantity};
+ }
+ function jobPriceField(form, key, title, unitLabel, initial, refresh) {
+   const mode = field(form,'طريقة إدخال ' + title,key + '_mode','text','total',{
+     total:'المبلغ الإجمالي',
+     unit:'مبلغ القطعة الواحدة'
+   });
+   const amount = field(form,'إجمالي ' + title,key,'number',initial ?? '');
+   const label = amount.parentNode.firstChild;
+   const result = e('p');
+   result.setAttribute('aria-live','polite');
+   form.append(result);
+   const entered = {total:amount.value,unit:''};
+   let previous = mode.value;
+   mode.addEventListener('change', () => {
+     entered[previous] = amount.value;
+     previous = mode.value;
+     amount.value = entered[previous];
+     label.data = mode.value === 'unit' ? unitLabel : 'إجمالي ' + title;
+     refresh();
+   });
+   amount.addEventListener('input',refresh);
+   return {mode,amount,result,title,unitLabel};
+ }
+ function job(j = {}) {
+   modal(j.id ? 'تعديل الشغل' : 'إضافة شغل', f => {
+     field(f,'اسم الشغل','title','text',j.title).required = true;
+     for (const [key,label] of [['customer','الزبون'],['phone','الهاتف'],['category','نوع الشغل']]) {
+       field(f,label,key,'text',j[key]);
+     }
+     const quantity = field(f,'الكمية (عدد القطع)','quantity','number',j.quantity ?? 1);
+     quantity.min = '1';
+     quantity.step = '1';
+     quantity.required = true;
+     const inputs = [];
+     const difference = e('p');
+     difference.setAttribute('aria-live','polite');
+     const refresh = () => {
+       const count = quantity.valueAsNumber;
+       const totals = inputs.map(({mode,amount,result,title,unitLabel}) => {
+         const perUnit = mode.value === 'unit';
+         const outputLabel = perUnit ? 'إجمالي ' + title : unitLabel;
+         result.textContent = outputLabel + ' —';
+         if (!quantity.validity.valid || !amount.validity.valid || amount.value === '') return null;
+         try {
+           const value = jobPrice(count,amount.valueAsNumber,mode.value);
+           const output = perUnit ? value.total : value.unit;
+           const approx = !perUnit && Math.abs(output - Number(output.toFixed(3))) > 1e-10;
+           result.textContent = outputLabel + ' ' + (approx ? '≈ ' : '') + cash(output);
+           return value.total;
+         } catch (error) {
+           result.textContent = error.message;
+           return null;
+         }
+       });
+       difference.textContent = 'فرق البيع والتكلفة ' + (totals.includes(null) ? '—' : cash(totals[1] - totals[0]));
+     };
+     inputs.push(jobPriceField(f,'cost','التكلفة','تكلفة القطعة الواحدة',j.cost,refresh));
+     inputs.push(jobPriceField(f,'sale','البيع','سعر بيع القطعة الواحدة',j.sale,refresh));
+     f.append(difference);
+     quantity.addEventListener('input',refresh);
+     refresh();
+     field(f,'الحالة','status','text',j.status ?? 'new',statuses);
+     field(f,'تاريخ الطلب','job_date','date',j.job_date ?? day()).required = true;
+     field(f,'موعد التسليم','due_date','date',j.due_date);
+     field(f,'تاريخ التسليم الفعلي','delivered_date','date',j.delivered_date);
+     field(f,'ملاحظات','notes','textarea',j.notes);
+   }, async fields => {
+     const o = {};
+     for (const key of ['title','customer','phone','category','status','job_date','notes']) o[key] = fields[key].value;
+     o.quantity = fields.quantity.valueAsNumber;
+     for (const key of ['cost','sale']) {
+       o[key] = jobPrice(o.quantity,fields[key].valueAsNumber || 0,fields[key + '_mode'].value).total;
+     }
+     for (const key of ['due_date','delivered_date']) o[key] = fields[key].value || null;
+     if (o.status === 'done' && !o.delivered_date) o.delivered_date = day();
+     if (o.status !== 'done') o.delivered_date = null;
+     await write('jobs',o,j.id);
+   });
+ }
  function payment(j){modal('إضافة عربون / دفعة',f=>{field(f,'المبلغ','amount','number','').required=true;field(f,'التاريخ','paid_date','date',day()).required=true;field(f,'ملاحظات','notes','text','')},async f=>write('payments',{job_id:j.id,amount:Number(f.amount.value),paid_date:f.paid_date.value,notes:f.notes.value}))}
  function expense(x={}){modal('مصروف / مشتريات',f=>{field(f,'البيان','title','text',x.title).required=true;field(f,'المبلغ','amount','number',x.amount).required=true;field(f,'التاريخ','expense_date','date',x.expense_date??day()).required=true;field(f,'النوع','kind','text',x.kind??'overhead',{overhead:'مصروف عام (يخصم من الربح)',direct_purchase:'شراء خامات (لا يخصم ثانية من تكلفة الشغل)'});field(f,'ملاحظات','notes','textarea',x.notes)},async f=>write('expenses',{title:f.title.value,amount:Number(f.amount.value),expense_date:f.expense_date.value,kind:f.kind.value,notes:f.notes.value},x.id))}
  const paid=j=>sum(data.payments.filter(p=>p.job_id===j.id&&!p.voided),p=>p.amount);
