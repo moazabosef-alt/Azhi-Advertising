@@ -11,7 +11,7 @@ window.azhaReadyAvailability = (() => {
   let refreshAfterPending = false;
 
   function draw(label) {
-    const {id, book, bookDisabled} = cards.get(label);
+    const {id, book, bookDisabled, hasCode} = cards.get(label);
     const entry = balances?.[id];
     const quantity = entry?.available;
     label.hidden = !Number.isSafeInteger(quantity);
@@ -19,7 +19,7 @@ window.azhaReadyAvailability = (() => {
       book.disabled = bookDisabled;
       return;
     }
-    const prefix = entry.code ? 'إمساكية رقم ' + entry.code + ' · ' : '';
+    const prefix = entry.code && !hasCode ? 'إمساكية رقم ' + entry.code + ' · ' : '';
     label.textContent = prefix + (quantity ? 'الكمية المتاحة حاليًا ' + format.format(quantity) + ' قطعة' : 'نفدت الكمية حاليًا');
     label.classList.toggle('ready-stock-empty', quantity === 0);
     book.disabled = bookDisabled || quantity === 0;
@@ -45,12 +45,12 @@ window.azhaReadyAvailability = (() => {
     });
   }
 
-  function mount(card, id, book) {
+  function mount(card, id, book, hasCode = false) {
     if (!api?.live) return;
     const label = document.createElement('p');
     label.className = labelClass;
     label.hidden = true;
-    cards.set(label, {id,book,bookDisabled:book.disabled});
+    cards.set(label, {id,book,bookDisabled:book.disabled,hasCode});
     card.append(label);
     draw(label);
     queueMicrotask(refresh);

@@ -240,7 +240,7 @@ window.azhaStudio = (() => {
       heading.append(cell);
     });
     const body = table.createTBody();
-    for (const amount of readyQuantities.filter(quantity=>packages.some(line=>line.quantity===quantity))) {
+    for (const amount of readyQuantities.filter(quantity=>quantity<=500 || packages.some(line=>line.quantity===quantity))) {
       const row = body.insertRow();
       const count = el('th',money.format(amount));
       count.scope = 'row';
@@ -255,15 +255,45 @@ window.azhaStudio = (() => {
     return scroll;
   }
 
-  function readyCardActions(card,item) {
+  function readyCardActions(card,item,closePreview) {
     const lines = item.packages;
     const table = el('details');
     table.open = true;
-    table.append(el('summary','جدول الأسعار بالكمية'),lines.length ? readyPriceTable(lines) : el('p','الأسعار غير متاحة حاليًا.'));
-    const book = button('أضف هذا التصميم للحجز',()=>window.azhaRamadan.choose(item,lines));
+    table.append(el('summary','جدول الأسعار بالدينار الليبي'),readyPriceTable(lines));
+    const book = button('إضافة الإمساكية لطلب الحجز',()=>{
+      if (!offerActive(item)) return;
+      closePreview?.();
+      window.azhaRamadan.choose(item,lines);
+    });
     book.disabled = !lines.length;
     card.append(table,book);
-    window.azhaReadyAvailability?.mount(card,item.id,book);
+    window.azhaReadyAvailability?.mount(card,item.id,book,Boolean(item.designCode));
+  }
+
+  function showReadyDesign(item,source) {
+    const dialog=byId('readyDesignPreview');
+    const body=byId('readyDesignContents');
+    byId('readyDesignTitle').textContent=item.title;
+    body.replaceChildren();
+    if (source) {
+      const photo=el('img');
+      photo.src=source;
+      photo.alt=item.title;
+      body.append(photo);
+    }
+    if (item.designCode) body.append(el('p','رقم الإمساكية '+item.designCode,'ready-design-code'));
+    if (item.description) body.append(el('p',item.description));
+    readyCardActions(body,item,()=>dialog.close());
+    dialog.showModal();
+  }
+
+  function enableReadyPreview(media,item,wrap) {
+    if (media.tagName!=='IMG') return;
+    const open=button('',()=>showReadyDesign(item,media.src));
+    open.className='ready-design-image';
+    open.setAttribute('aria-label','عرض الإمساكية '+(item.designCode || item.title));
+    open.append(media);
+    wrap.append(open);
   }
 
   function updateClock(clock){const ms=Date.parse(clock.dataset.end)-Date.now();if(ms<=0){clock.closest('article').hidden=true;return;}const n=Math.ceil(ms/1000);clock.textContent=`ينتهي العرض خلال ${Math.floor(n/86400)} يوم · ${Math.floor(n%86400/3600)} ساعة · ${Math.floor(n%3600/60)} دقيقة · ${n%60} ثانية`;}
@@ -272,11 +302,13 @@ window.azhaStudio = (() => {
     const card = el('article');
     card.className = 'panel studio-card';
     if(item.offerEnd){const clock=el('p','','azha-offer-clock');clock.dataset.end=item.offerEnd;card.dataset.offerId=item.id;card.append(clock);updateClock(clock);}
+    const ready = item.kind==='product' && category.id==='ramadan';
     const media = previewMedia(item.media,item.mediaType,item.title);
     if (media) {
       const mediaWrap = el('div');
       mediaWrap.className = 'studio-media-wrap';
-      mediaWrap.append(media);
+      if (ready && media.tagName==='IMG') enableReadyPreview(media,item,mediaWrap);
+      else mediaWrap.append(media);
       const discounts = (item.packages || []).filter(line=>line.price != null && line.old > line.price)
         .map(line=>Math.round((1-line.price/line.old)*100)).filter(value=>value>0);
       if (discounts.length) mediaWrap.append(el('span','خصم يصل إلى ' + Math.max(...discounts) + '٪','studio-discount-badge'));
@@ -288,15 +320,17 @@ window.azhaStudio = (() => {
       photo.src = byId(category.id)?.querySelector('img')?.getAttribute('src') || 'images/hero.webp';
       photo.alt = item.title;
       photo.loading = 'lazy';
-      mediaWrap.append(photo);
+      if (ready) enableReadyPreview(photo,item,mediaWrap);
+      else mediaWrap.append(photo);
       const discounts = (item.packages || []).filter(line=>line.price != null && line.old > line.price)
         .map(line=>Math.round((1-line.price/line.old)*100)).filter(value=>value>0);
       if (discounts.length) mediaWrap.append(el('span','خصم يصل إلى ' + Math.max(...discounts) + '٪','studio-discount-badge'));
       card.append(mediaWrap);
     }
     card.append(el('h4',item.title));
+    if (ready && item.designCode) card.append(el('p','رقم الإمساكية '+item.designCode,'ready-design-code'));
     if (item.description) card.append(el('p',item.description));
-    if (item.kind === 'product' && category.id === 'ramadan') readyCardActions(card,item);
+    if (ready) readyCardActions(card,item);
     else if (item.kind === 'product') {
       const options = item.packages.length ? item.packages : [{quantity:0,ink:'',price:null}];
       for (const line of options) {
@@ -704,13 +738,16 @@ window.azhaStudio = (() => {
     });
   }
 
-  function editItem(existing) {
-    edit(existing ? 'تعديل المنتج أو العمل' : 'إضافة منتج أو عمل',form=>{
+  function editItem(existing, readyShortcut = false) {
+    edit(existing ? 'تعديل المنتج أو العمل' : readyShortcut ? 'إضافة إمساكية جاهزة' : 'إضافة منتج أو عمل',form=>{
       field(form,'الاسم','title','text',existing?.title).required = true;
+      const designCode = field(form,'رقم الإمساكية','designCode','text',existing?.designCode);
+      designCode.inputMode='numeric';
+      designCode.maxLength=24;
       field(form,'الوصف','description','textarea',existing?.description).maxLength = 700;
       const end=existing?.offerEnd?new Date(Date.parse(existing.offerEnd)-new Date(existing.offerEnd).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
       field(form,'نهاية العرض (اختياري، توقيت جهازك؛ يختفي العنصر عند الانتهاء)','offerEnd','datetime-local',end);
-      const categorySelect = selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category);
+      const categorySelect = selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category || (readyShortcut ? 'ramadan' : undefined));
       const kindSelect = selectField(form,'نوع العنصر','kind',[['product','منتج أو عمل مخفّض قابل للطلب'],['work','عمل أو إعلان للعرض فقط']],existing?.kind);
       selectField(form,'نوع الوسائط','mediaType',[['image','صورة'],['video','فيديو MP4 أو WebM']],existing?.mediaType);
       field(form,'رابط مباشر للصورة أو الفيديو','media','text',existing?.media);
@@ -723,7 +760,7 @@ window.azhaStudio = (() => {
       const stored = sharedReadyPrices();
       const initial = existing?.packages || (stored.length || settings.items.some(item=>categoryService(item.category)==='ready' && item.kind==='product') ? stored : initialReadyPrices);
       const mode = selectField(form,'أسعار التصميم','priceMode',[['shared','الأسعار الموحّدة'],['custom','أسعار خاصة بهذه الإمساكية']],
-        existing?.priceMode || (existing?.packages.length && !stored.length ? 'custom' : 'shared'));
+        existing?.priceMode || (readyShortcut || (existing?.packages.length && !stored.length) ? 'custom' : 'shared'));
       const matrix = el('div');
       form.append(matrix);
       readyPriceFields(matrix,initial);
@@ -732,6 +769,10 @@ window.azhaStudio = (() => {
         const product = kindSelect.value==='product';
         packageField.parentElement.hidden = ready || !product;
         packageField.placeholder = generalPlaceholder;
+        const showCode = categorySelect.value==='ramadan' && product;
+        designCode.parentElement.hidden = !showCode;
+        designCode.disabled = !showCode;
+        designCode.required = showCode;
         mode.parentElement.hidden = !ready || !product;
         matrix.hidden = !ready || !product || mode.value!=='custom';
         for (const input of matrix.querySelectorAll('input')) input.disabled=matrix.hidden;
@@ -746,6 +787,11 @@ window.azhaStudio = (() => {
       const kind = inputs.kind.value;
       const ready = category.service === 'ready' && kind === 'product';
       const custom = ready && inputs.priceMode.value === 'custom';
+      const code = inputs.designCode.value.trim().replace(/[٠-٩۰-۹]/g,digit=>
+        String(digit.charCodeAt(0)-(digit<='٩' ? 0x660 : 0x6f0)));
+      if (category.id==='ramadan' && kind==='product' && !/^[0-9]{1,12}$/.test(code)) {
+        throw Error('اكتب رقم الإمساكية، مثل 01.');
+      }
       const firstReady = !settings.items.some(item=>categoryService(item.category)==='ready' && item.kind==='product');
       const readyPackages = ready && !custom && firstReady && !settings.readyPackages.length ? initialReadyPrices : settings.readyPackages;
       const packages = kind !== 'product' ? [] : ready
@@ -754,6 +800,10 @@ window.azhaStudio = (() => {
       const media = await mediaValue(inputs);
       const item = {id:existing?.id || crypto.randomUUID(),category:category.id,title,description:inputs.description.value.trim(),
         kind,mediaType:inputs.mediaType.value,media,packages};
+      if (category.id==='ramadan' && kind==='product') {
+        if (!existing && (!media || item.mediaType!=='image')) throw Error('ارفع صورة الإمساكية أو أدخل رابطًا لها.');
+        item.designCode=code;
+      }
       if (custom) item.priceMode='custom';
       if(inputs.offerEnd.value)item.offerEnd=new Date(inputs.offerEnd.value).toISOString();
       const items = existing ? settings.items.map(value=>value.id===item.id ? item : value) : [...settings.items,item];
@@ -900,6 +950,11 @@ window.azhaStudio = (() => {
       actions.className = 'actions';
       actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور الخلفيات ومدد التبديل',editHero),button('امتيازات نادي VIP',editBenefits),button('ألوان المتجر',editAppearance),button('خطوط المتجر',fontSettings),button('جدول أسعار الإمساكيات الجاهزة',editReadyPackages));
       const catalogSection = el('div'); catalogSection.className='az2-catalog-section'; catalogSection.append(el('h3','إدارة المتجر'),actions);
+      if (storeCategories().some(category=>category.id==='ramadan')) {
+        const quick = button('إضافة إمساكية جاهزة',()=>editItem(undefined,true));
+        quick.className='button';
+        catalogSection.prepend(quick);
+      }
       const feedback = el('p');
       feedback.setAttribute('role','status');
       const list = el('div');

@@ -1,0 +1,25 @@
+.ready-design-image{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in}
+.ready-design-image:focus-visible{outline:3px solid var(--azha-accent,#d60087);outline-offset:-4px}
+.ready-design-image img{display:block;object-fit:contain}
+.ready-design-code{margin:.35rem 0;color:var(--ink);font-weight:700}
+#readyDesignPreview{width:min(700px,95vw);max-height:90dvh;overflow:auto}
+#readyDesignContents>img{display:block;width:100%;max-height:62dvh;object-fit:contain;margin-block-end:.85rem}
+#readyDesignContents details{margin-block:.6rem}
+
+.ramadan-steps{display:flex;flex-wrap:wrap;gap:.35rem 1.8rem;margin:.5rem 0 1rem;padding-inline-start:1.3rem}
+.ramadan-steps [aria-current="step"]{font-weight:750;text-decoration:underline;text-underline-offset:.25em}
+.ramadan-receipt-actions{margin-top:1rem}
+@media print{
+  .print-azha-receipt body>:not(#home),
+  .print-azha-receipt #home>:not(#categoryView),
+  .print-azha-receipt #categoryView>:not(#ramadanBooking),
+  .print-azha-receipt #ramadanBooking>:not(#ramadanReceipt),
+  .print-azha-receipt #ramadanReceipt>.ramadan-receipt-actions,
+  .print-azha-receipt #ramadanReceipt>[role="status"]{display:none!important}
+  .print-azha-receipt body,
+  .print-azha-receipt #ramadanBooking,
+  .print-azha-receipt #ramadanReceipt{background:white!important;color:black!important;border:0;box-shadow:none}
+  .print-azha-receipt #categoryView,
+  .print-azha-receipt #ramadanBooking,
+  .print-azha-receipt #ramadanReceipt{max-width:none;width:100%;margin:0;padding:0}
+}

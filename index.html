@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
 <script src="appearance.js?v=colors-motion-1"></script>
-<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=multi-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=multi-booking-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
-<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=2" defer></script><script src="studio.js?v=multi-booking-1" defer></script><script src="ramadan.js?v=multi-booking-1" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
+<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=multi-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=booking-receipt-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
+<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=ready-cards-1" defer></script><script src="studio.js?v=ready-cards-1" defer></script><script src="ramadan.js?v=booking-receipt-1" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
-<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script><link rel="stylesheet" href="ready-stock.css?v=2"><script src="ready-stock.js?v=2" defer></script><link rel="stylesheet" href="ramadan-season.css"></head>
+<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script><link rel="stylesheet" href="ready-stock.css?v=2"><script src="ready-stock.js?v=2" defer></script><link rel="stylesheet" href="ramadan-season.css"><link rel="stylesheet" href="ramadan-cards.css?v=booking-receipt-1"></head>
 <body>
 <dialog class="intro" id="intro" aria-labelledby="introTitle">
   <div class="intro-brand">
@@ -83,6 +83,10 @@
   <div id="categoryBody"></div>
   <section id="ramadanBooking" class="panel" hidden aria-labelledby="ramadanBookingTitle">
     <h2 id="ramadanBookingTitle">احجز إمساكيتك</h2>
+    <ol class="ramadan-steps" aria-label="خطوات الحجز">
+      <li aria-current="step">اختر التصاميم والكمية</li><li>راجع بياناتك والفاتورة</li><li>أرسل واحفظ الإيصال</li>
+    </ol>
+    <p id="ramadanSelectionCount" role="status" hidden></p>
     <form id="ramadanForm">
       <div id="ramadanProduct"></div>
 
@@ -112,7 +116,7 @@
       </section>
       <p id="ramadanError" class="error" role="alert" hidden></p>
     </form>
-    <div id="ramadanReceipt" class="panel receipt" role="status" tabindex="-1" hidden></div>
+    <div id="ramadanReceipt" class="panel receipt" aria-labelledby="ramadanReceiptTitle" tabindex="-1" hidden></div>
   </section>
 </section>
 <div id="purchases" hidden>
@@ -181,7 +185,7 @@
 <footer><div class="wrap bar"><strong>أزهى للدعاية والإعلان</strong><nav aria-label="روابط أزهى"><a href="#services">الخدمات</a> · <a href="#vip">VIP</a> · <a class="azha-admin-link" href="?admin=1#dashboard">⚙ الإدارة</a><a id="contactWhatsApp" class="footer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع أزهى</a></nav></div></footer>
 <dialog id="review"><div class="dialog-head"><h2 id="reviewTitle">راجع السلة قبل الإرسال</h2><button type="button" class="plain" data-close="review" aria-label="إغلاق">×</button></div><ul id="reviewCart" hidden></ul><dl id="details"></dl><p id="saveError" class="error" role="alert" hidden></p><div class="actions"><button class="button" id="confirm" type="button">تأكيد وإرسال الطلب التجريبي</button><button class="button light" type="button" data-close="review">تعديل البيانات</button></div></dialog>
 <dialog id="preview"><div class="dialog-head"><h2 id="previewTitle">عرض التصميم</h2><button type="button" class="plain" data-close="preview" aria-label="إغلاق">×</button></div><div id="previewArt"></div><button type="button" class="button" id="bookPreview">احجز هذا التصميم</button></dialog>
-<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
+<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="ramadanConfirmHelp" class="muted" hidden>لتأكيد هذا التصميم، اختَر «مقبول» ثم اضغط «حفظ الحالة».</p><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
 <dialog id="vipDialog" aria-labelledby="vipTitle"><div class="dialog-head"><h2 id="vipTitle">عضوية أزهى VIP</h2><button class="plain" type="button" data-close="vipDialog" aria-label="إغلاق">×</button></div><form id="vipForm"><label>الاسم<input name="name" minlength="2" maxlength="90" required></label><label>رقم واتساب<input name="phone" type="tel" dir="ltr" maxlength="24" required></label><label class="consent"><input name="consent" type="checkbox" required> أوافق على حفظ بيانات العضوية والتواصل معي بخصوص عروض أزهى.</label><p id="vipError" class="error" role="alert" hidden></p><button class="button" type="submit">تأكيد العضوية</button></form></dialog>
 <dialog id="adminSecurity" aria-labelledby="adminSecurityTitle"><h2 id="adminSecurityTitle">تنبيه أمني</h2><p>تم إدخال بيانات دخول غير صحيحة مرتين. راجع البيانات وحاول من جديد.</p><form method="dialog"><button class="button">حسنًا</button></form></dialog>
 <dialog id="staffDialog" aria-labelledby="staffTitle">
@@ -208,4 +212,8 @@
 </dialog>
 <dialog id="readyStockDialog"><div class="dialog-head"><h2>مخزون الإمساكيات الجاهزة</h2><button id="readyStockClose" type="button" class="plain" aria-label="إغلاق">×</button></div>
 <p>المتاح للحجز = إجمالي المخزون المسجّل − المحجوز − المسلّم.</p>
-<p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog></body></html>
+<p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog><dialog id="readyDesignPreview" aria-labelledby="readyDesignTitle">
+  <div class="dialog-head"><h2 id="readyDesignTitle"></h2><form method="dialog"><button type="submit" class="plain" aria-label="إغلاق">×</button></form></div>
+  <div id="readyDesignContents"></div>
+</dialog>
+</body></html>

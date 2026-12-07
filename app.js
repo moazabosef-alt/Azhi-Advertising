@@ -445,7 +445,10 @@ function download(file) {
 function showOrder(order) {
   viewedOrder = order;
   window.azhaStudio?.showFinance(order);
-  get('orderTitle').textContent = 'طلب ' + order.id;
+  get('orderTitle').textContent = order.ramadanQueue
+    ? 'حجز إمساكيات رقم ' + number.format(order.ramadanQueue) : 'طلب ' + order.id;
+  get('ramadanConfirmHelp').hidden = !order.ramadanQueue || !canAdmin('orders_update')
+    || !['جديد','قيد الانتظار'].includes(order.status);
   rows(get('orderDetails'),orderRows(order));
   get('attachments').replaceChildren(...order.files.map((file,index) => {
     const button = node('button','تنزيل ' + file.name + (index === order.logoIndex ? ' · الشعار' : ''),'button light');

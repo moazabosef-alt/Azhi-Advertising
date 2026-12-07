@@ -10,8 +10,16 @@ window.azhaRamadan = (() => {
   const edit = get('ramadanEdit');
   const review = form.querySelector('button[type="submit"]');
   const selections = new Map();
+  const steps = [...document.querySelectorAll('.ramadan-steps li')];
   let reviewed;
   let previousAttempt;
+
+  function showStep(step) {
+    steps.forEach((entry,index)=>{
+      if (step===index) entry.setAttribute('aria-current','step');
+      else entry.removeAttribute('aria-current');
+    });
+  }
 
   function selectedOrders() {
     return Array.from(selections.values(), entry=>({item:entry.item,line:entry.lines[entry.select.selectedIndex]}));
@@ -37,6 +45,7 @@ window.azhaRamadan = (() => {
   function invalidate() {
     reviewed = null;
     invoice.hidden = true;
+    showStep(0);
   }
 
   function jump() {
@@ -46,6 +55,10 @@ window.azhaRamadan = (() => {
 
   function drawSelection() {
     details.replaceChildren();
+    const count = get('ramadanSelectionCount');
+    count.hidden = !selections.size;
+    count.textContent = 'التصاميم في الحجز: ' + number.format(selections.size);
+    review.disabled = !selections.size;
     for (const [id,entry] of selections) {
       const item = node('div',undefined,'panel');
       const label = node('label','الكمية ونوع الطباعة — ' + entry.item.title);
@@ -61,8 +74,10 @@ window.azhaRamadan = (() => {
       item.append(label,remove);
       details.append(item);
     }
+    for (const entry of selections.values()) entry.select.disabled = send.disabled;
     const add = node('a',selections.size ? 'أضف تصميمًا آخر' : 'اختر تصاميم الإمساكيات','button light');
     add.href='#ramadan';
+    add.onclick=event=>{if(send.disabled) event.preventDefault();};
     details.append(add);
     estimate();
   }
@@ -141,12 +156,47 @@ window.azhaRamadan = (() => {
       reviewed = readOrder();
       rows(get('ramadanInvoiceRows'),invoiceRows(reviewed));
       invoice.hidden = false;
+      showStep(1);
       invoice.focus();
     } catch (error) {
       invalidate();
       message('ramadanError',error.message);
     }
   };
+
+  function showReceipt(order,result) {
+    const title = node('h3','إيصال استلام طلب حجز — أزهى');
+    title.id = 'ramadanReceiptTitle';
+    const displayNumber = number.format(result);
+    const status = node('p','وصل طلبك. الحالة: قيد المراجعة لدى أزهى.');
+    const amounts = node('dl');
+    rows(amounts,invoiceRows(order,result));
+    const controls = node('div',undefined,'actions ramadan-receipt-actions');
+    const copy = node('button','نسخ رقم الحجز','button light');
+    const print = node('button','طباعة أو حفظ PDF','button light');
+    const notice = node('p');
+    notice.setAttribute('role','status');
+    copy.type = print.type = 'button';
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(displayNumber);
+        notice.textContent = 'تم نسخ رقم الحجز.';
+      } catch {
+        notice.textContent = 'رقم الحجز: ' + displayNumber;
+      }
+    };
+    const endPrint = () => document.documentElement.classList.remove('print-azha-receipt');
+    print.onclick = () => {
+      document.documentElement.classList.add('print-azha-receipt');
+      window.addEventListener('afterprint',endPrint,{once:true});
+      try { window.print(); }
+      catch { endPrint(); notice.textContent = 'تعذّر فتح الطباعة. احتفظ برقم الحجز ' + displayNumber + '.'; }
+    };
+    controls.append(copy,print);
+    window.azhaWhatsApp.addLinks(controls,order.id,['رقم الحجز: ' + displayNumber,...order.items.map(lineLabel),
+      ...fulfillmentRows(order.items[0].fulfillment).map(([label,value])=>label + ' ' + value)],true);
+    receipt.replaceChildren(title,status,amounts,controls,notice);
+  }
 
   send.onclick = async () => {
     if (!reviewed || send.disabled) return;
@@ -161,14 +211,7 @@ window.azhaRamadan = (() => {
     try {
       const result = await connection.bookRamadan(order.items,order.id);
       if (!Number.isSafeInteger(result) || result < 1) throw Error('تعذّر قراءة ترتيب الحجز. أعد المحاولة.');
-      receipt.replaceChildren(node('h3','تم إرسال الحجز إلى أزهى'),
-        node('strong','رقمك في ترتيب حجوزات الإمساكيات ' + number.format(result)),
-        node('p','حالة الحجز حاليًا قيد المراجعة.'));
-      const amounts = node('dl');
-      rows(amounts,invoiceRows(order,result));
-      receipt.append(amounts);
-      window.azhaWhatsApp.addLinks(receipt,order.id,[...order.items.map(lineLabel),
-        ...fulfillmentRows(order.items[0].fulfillment).map(([label,value])=>label + ' ' + value)],true);
+      showReceipt(order,result);
       controls.forEach(element=>{element.disabled = false;});
       previousAttempt = null;
       form.reset();
@@ -176,6 +219,7 @@ window.azhaRamadan = (() => {
       invalidate();
       drawSelection();
       receipt.hidden = false;
+      showStep(2);
       receipt.focus();
       window.dispatchEvent(new Event('azha-ready-stock-changed'));
     } catch (error) {
@@ -189,6 +233,7 @@ window.azhaRamadan = (() => {
     choose(item,lines) {
       if (send.disabled || !lines.length) return;
       receipt.hidden = true;
+      document.documentElement.classList.remove('print-azha-receipt');
       message('ramadanError');
       if (!selections.has(item.id)) {
         if (selections.size >= 20) {
