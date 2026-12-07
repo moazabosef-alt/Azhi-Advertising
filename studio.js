@@ -18,6 +18,9 @@ window.azhaStudio = (() => {
     {id:'ramadan',title:'إمساكيات جاهزة',service:'ready'},
     {id:'ramadan-offset',title:'أوفست الإمساكيات',service:'offset'}
   ];
+  const readyQuantities = Array.from({length:10},(_,index)=>(index+1)*100);
+  const initialReadyPrices = [[100,'black',45],[100,'color',65],[500,'black',200],[500,'color',300]]
+    .map(([quantity,ink,price])=>({quantity,ink,price,old:null}));
   const pending = ['جديد','قيد الانتظار'];
   const active = ['مقبول','قيد الإنجاز','قيد التجهيز','بانتظار الموافقة على البروفة','معتمد للطباعة'];
   const done = ['تم الإنجاز','جاهز للتسليم'];
@@ -237,7 +240,7 @@ window.azhaStudio = (() => {
       heading.append(cell);
     });
     const body = table.createTBody();
-    for (const amount of [100,200,300,400,500]) {
+    for (const amount of readyQuantities.filter(quantity=>packages.some(line=>line.quantity===quantity))) {
       const row = body.insertRow();
       const count = el('th',money.format(amount));
       count.scope = 'row';
@@ -254,30 +257,12 @@ window.azhaStudio = (() => {
 
   function readyCardActions(card,item) {
     const lines = item.packages;
-    const initial = el('div');
-    const hundred = lines.filter(line=>line.quantity === 100);
-    initial.append(el('strong','سعر 100 نسخة'));
-    for (const line of hundred) {
-      const price = el('p',line.ink === 'black' ? 'بيانات بالأسود ' : 'بيانات بالألوان ');
-      price.append(packagePrice(line));
-      initial.append(price);
-    }
-    if (!hundred.length) initial.append(el('p','السعر غير متاح حاليًا.'));
-    initial.append(el('p','لو أردت أكثر من 100 نسخة، تجد الأسعار في الجدول.'));
     const table = el('details');
-    table.append(el('summary','جدول الأسعار'),readyPriceTable(lines));
-    const actions = el('div');
-    actions.className = 'ramadan-card-actions';
-    const prices = button('عرض جدول الأسعار',()=>{
-      table.open = !table.open;
-      if (table.open) table.querySelector('summary').focus();
-    });
-    prices.setAttribute('aria-expanded','false');
-    table.addEventListener('toggle',()=>prices.setAttribute('aria-expanded',String(table.open)));
-    const book = button('طلب الحجز',()=>window.azhaRamadan.choose(item,lines));
+    table.open = true;
+    table.append(el('summary','جدول الأسعار بالكمية'),lines.length ? readyPriceTable(lines) : el('p','الأسعار غير متاحة حاليًا.'));
+    const book = button('أضف هذا التصميم للحجز',()=>window.azhaRamadan.choose(item,lines));
     book.disabled = !lines.length;
-    actions.append(prices,book);
-    card.append(initial,actions,table);
+    card.append(table,book);
     window.azhaReadyAvailability?.mount(card,item.id,book);
   }
 
@@ -400,7 +385,7 @@ window.azhaStudio = (() => {
       root.append(link);
     } else if (category.id === 'ramadan-offset') {
       root.append(el('p','إمساكية بتصميم خاص لك بالكامل. اختر الصور والألوان والشعار، وأرفق المواد التي تريد طباعتها. نطبع بالأوفست بدءًا من 1,000 نسخة وبمضاعفات الألف.'));
-      const ready = el('a','شاهد الإمساكيات الجاهزة من 100 إلى 500 نسخة');
+      const ready = el('a','شاهد الإمساكيات الجاهزة من 100 إلى 1000 نسخة');
       ready.href = '#ramadan';
       ready.className = 'button light';
       root.append(ready);
@@ -579,7 +564,7 @@ window.azhaStudio = (() => {
     if (!can('catalog_manage')) throw Error('صلاحية إدارة المحتوى مطلوبة.');
     if (api.live) {
       const {readyPackages,...content} = next;
-      if (readyPackages.length) content.readyPackages = readyPackages;
+      content.readyPackages = readyPackages;
       revision = await api.adminRpc('azha_save_catalog',{p_revision:revision,p_content:content});
     }
     else localStorage.setItem('azha-studio-v1',JSON.stringify(next));
@@ -639,15 +624,15 @@ window.azhaStudio = (() => {
       if (extra.length || !Number.isInteger(quantity) || quantity<1 || quantity>100000 || ink === undefined ||
           !current || (price !== null && (!Number.isFinite(price) || price<0 || price>1000000)) ||
           (old !== null && (!Number.isFinite(old) || price === null || old<=price || old>1000000)) ||
-          (service==='ready' && (!ink || ![100,200,300,400,500].includes(quantity))) ||
+          (service==='ready' && (!ink || !readyQuantities.includes(quantity))) ||
           (service==='offset' && quantity % 1000 !== 0)) {
-        throw Error('راجع الكمية واللون والسعر الجديد والقديم. الجاهزة من 100 إلى 500 بمضاعفات المئة، والأوفست بمضاعفات الألف.');
+        throw Error('راجع الكمية واللون والسعر الجديد والقديم. الجاهزة من 100 إلى 1000 بمضاعفات المئة، والأوفست بمضاعفات الألف.');
       }
       return {quantity,ink,price,old};
     });
-    const maximum = service==='ready' ? 10 : 16;
+    const maximum = service==='ready' ? 20 : 16;
     if (packages.length > maximum || new Set(packages.map(item=>item.quantity + '/' + item.ink)).size !== packages.length) {
-      throw Error(service==='ready' ? 'يمكن إضافة حتى 10 باقات: خمس كميات، ولكل كمية أسود وألوان، دون تكرار.' : 'اكتب حتى 16 باقة بدون تكرار نفس الكمية واللون.');
+      throw Error(service==='ready' ? 'يمكن إضافة حتى 20 باقة: عشر كميات، ولكل كمية أسود وألوان، دون تكرار.' : 'اكتب حتى 16 باقة بدون تكرار نفس الكمية واللون.');
     }
     return packages.sort((a,b)=>a.quantity-b.quantity || (a.ink==='black' ? -1 : 1));
   }
@@ -674,37 +659,47 @@ window.azhaStudio = (() => {
     return storeCategories(true).find(category=>category.id===id)?.service || '';
   }
 
+  function sharedReadyPrices() {
+    return settings.readyPackages;
+  }
+
+  function readyPriceFields(form,stored) {
+    form.append(el('p','السعر بالدينار الليبي. امسح خانات أي باقة لإخفائها عن الزبون.'));
+    for (const quantity of readyQuantities) {
+      const group = el('fieldset');
+      group.append(el('legend',money.format(quantity) + ' نسخة'));
+      for (const [ink,label] of [['black','أسود'],['color','ألوان']]) {
+        const line = stored.find(entry=>entry.quantity === quantity && entry.ink === ink);
+        for (const [key,caption,value] of [['price','الحالي',line?.price],['old','القديم',line?.old]]) {
+          const input=field(group,label + ' · السعر ' + caption,key+'-'+quantity+'-'+ink,'number',value);
+          input.step='0.01';
+          input.min=0;
+        }
+      }
+      form.append(group);
+    }
+  }
+
+  function readReadyPrices(inputs) {
+    const values=[];
+    for (const quantity of readyQuantities) {
+      for (const ink of ['black','color']) {
+        const price=inputs.namedItem('price-'+quantity+'-'+ink).value;
+        const old=inputs.namedItem('old-'+quantity+'-'+ink).value;
+        if (price || old) values.push([quantity,ink,price,old || '-'].join(' | '));
+      }
+    }
+    return parsePackages(values.join('\n'),'ready');
+  }
+
   function editReadyPackages() {
     edit('جدول أسعار الإمساكيات الجاهزة لجميع التصاميم',form=>{
-      const stored = settings.readyPackages.length ? settings.readyPackages :
-        (settings.items.find(item=>item.category==='ramadan' && item.kind==='product')?.packages || []);
-      if (!settings.readyPackages.length && stored.length) {
-        form.append(el('p','هذه الأسعار مأخوذة من أول تصميم محفوظ. راجعها قبل اعتمادها لجميع التصاميم.'));
-      }
-      for (const quantity of [100,200,300,400,500]) {
-        for (const ink of ['black','color']) {
-          const group = el('fieldset');
-          group.append(el('legend',money.format(quantity) + ' نسخة · ' + (ink === 'black' ? 'أسود' : 'ألوان')));
-          const line = stored.find(entry=>entry.quantity === quantity && entry.ink === ink);
-          field(group,'السعر الحالي بالدينار','price-' + quantity + '-' + ink,'number',line?.price).step = '0.01';
-          field(group,'السعر القديم عند وجود تخفيض','old-' + quantity + '-' + ink,'number',line?.old).step = '0.01';
-          form.append(group);
-        }
-      }
+      const saved = sharedReadyPrices();
+      readyPriceFields(form,saved.length || settings.items.some(item=>categoryService(item.category)==='ready' && item.kind==='product') ? saved : initialReadyPrices);
     },async inputs=>{
-      const values = [];
-      for (const quantity of [100,200,300,400,500]) {
-        for (const ink of ['black','color']) {
-          const price = inputs.namedItem('price-' + quantity + '-' + ink).value;
-          const old = inputs.namedItem('old-' + quantity + '-' + ink).value;
-          if (price || old) values.push([quantity,ink,price,old || '-'].join(' | '));
-        }
-      }
-      const readyPackages = parsePackages(values.join('\n'),'ready');
-      const readyProducts = settings.items.filter(item=>categoryService(item.category)==='ready' && item.kind==='product');
-      if (!readyPackages.length && readyProducts.length) throw Error('أبقِ سعرًا واحدًا على الأقل أو حوّل التصاميم إلى أعمال للعرض.');
-      const productIds = new Set(readyProducts.map(item=>item.id));
-      const items = settings.items.map(item=>productIds.has(item.id) ? {...item,packages:readyPackages} : item);
+      const readyPackages = readReadyPrices(inputs);
+      const items = settings.items.map(item=>categoryService(item.category)==='ready' &&
+        item.kind==='product' && item.priceMode!=='custom' ? {...item,packages:readyPackages} : item);
       await updateCatalog({...settings,readyPackages,items});
     });
   }
@@ -716,7 +711,7 @@ window.azhaStudio = (() => {
       const end=existing?.offerEnd?new Date(Date.parse(existing.offerEnd)-new Date(existing.offerEnd).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
       field(form,'نهاية العرض (اختياري، توقيت جهازك؛ يختفي العنصر عند الانتهاء)','offerEnd','datetime-local',end);
       const categorySelect = selectField(form,'القسم','category',storeCategories().map(item=>[item.id,item.title]),existing?.category);
-      selectField(form,'نوع العنصر','kind',[['product','منتج أو عمل مخفّض قابل للطلب'],['work','عمل أو إعلان للعرض فقط']],existing?.kind);
+      const kindSelect = selectField(form,'نوع العنصر','kind',[['product','منتج أو عمل مخفّض قابل للطلب'],['work','عمل أو إعلان للعرض فقط']],existing?.kind);
       selectField(form,'نوع الوسائط','mediaType',[['image','صورة'],['video','فيديو MP4 أو WebM']],existing?.mediaType);
       field(form,'رابط مباشر للصورة أو الفيديو','media','text',existing?.media);
       field(form,'أو ارفع ملف وسائط','upload','file').accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm';
@@ -725,15 +720,23 @@ window.azhaStudio = (() => {
         existing?.packages.map(line=>[line.quantity,line.ink || '-',line.price ?? '-',line.old ?? '-'].join(' | ')).join('\n'));
       packageField.rows = 12;
       const generalPlaceholder = '100 | أسود | 45 | -\n500 | ألوان | 300 | 325\n5000 | - | 550 | 650';
-      const help = el('p','سعر هذا التصميم يأتي من جدول أسعار الإمساكيات الجاهزة في إدارة المتجر.');
-      form.append(help);
+      const stored = sharedReadyPrices();
+      const initial = existing?.packages || (stored.length || settings.items.some(item=>categoryService(item.category)==='ready' && item.kind==='product') ? stored : initialReadyPrices);
+      const mode = selectField(form,'أسعار التصميم','priceMode',[['shared','الأسعار الموحّدة'],['custom','أسعار خاصة بهذه الإمساكية']],
+        existing?.priceMode || (existing?.packages.length && !stored.length ? 'custom' : 'shared'));
+      const matrix = el('div');
+      form.append(matrix);
+      readyPriceFields(matrix,initial);
       function updatePackageHelp() {
         const ready = isReady();
-        packageField.parentElement.hidden = ready;
+        const product = kindSelect.value==='product';
+        packageField.parentElement.hidden = ready || !product;
         packageField.placeholder = generalPlaceholder;
-        help.hidden = !ready;
+        mode.parentElement.hidden = !ready || !product;
+        matrix.hidden = !ready || !product || mode.value!=='custom';
+        for (const input of matrix.querySelectorAll('input')) input.disabled=matrix.hidden;
       }
-      categorySelect.addEventListener('change',updatePackageHelp);
+      for (const input of [categorySelect,kindSelect,mode]) input.addEventListener('change',updatePackageHelp);
       updatePackageHelp();
     },async inputs=>{
       const title = inputs.title.value.trim();
@@ -741,18 +744,20 @@ window.azhaStudio = (() => {
       const category = storeCategories().find(item=>item.id===inputs.category.value);
       if (!category) throw Error('أضف قسمًا متاحًا للمنتج أولًا.');
       const kind = inputs.kind.value;
-      const packages = kind !== 'product' ? [] : category.service === 'ready'
-        ? settings.readyPackages : parsePackages(inputs.packages.value,category.service);
-      if (kind === 'product' && category.service === 'ready' && !packages.length) {
-        throw Error('احفظ جدول أسعار الإمساكيات الجاهزة أولًا من إدارة المتجر.');
-      }
-      if (kind==='product' && ['ready','offset'].includes(category.service) && !packages.length) throw Error('أضف باقة واحدة على الأقل.');
+      const ready = category.service === 'ready' && kind === 'product';
+      const custom = ready && inputs.priceMode.value === 'custom';
+      const firstReady = !settings.items.some(item=>categoryService(item.category)==='ready' && item.kind==='product');
+      const readyPackages = ready && !custom && firstReady && !settings.readyPackages.length ? initialReadyPrices : settings.readyPackages;
+      const packages = kind !== 'product' ? [] : ready
+        ? custom ? readReadyPrices(inputs) : readyPackages : parsePackages(inputs.packages.value,category.service);
+      if (kind==='product' && category.service==='offset' && !packages.length) throw Error('أضف باقة واحدة على الأقل.');
       const media = await mediaValue(inputs);
       const item = {id:existing?.id || crypto.randomUUID(),category:category.id,title,description:inputs.description.value.trim(),
         kind,mediaType:inputs.mediaType.value,media,packages};
+      if (custom) item.priceMode='custom';
       if(inputs.offerEnd.value)item.offerEnd=new Date(inputs.offerEnd.value).toISOString();
       const items = existing ? settings.items.map(value=>value.id===item.id ? item : value) : [...settings.items,item];
-      await updateCatalog({...settings,items});
+      await updateCatalog({...settings,readyPackages,items});
     });
   }
 

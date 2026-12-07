@@ -178,7 +178,7 @@ function orderRows(order) {
     ['العنوان المطبوع',order.printedAddress],['رابط الموقع المطبوع',order.printedLocation],['المواصفات',order.specs],
     ['ملاحظات',order.notes],['المرفقات',number.format(order.files.length)],
     ['الشعار المعتمد',order.logoIndex === null ? '' : order.files[order.logoIndex]?.name || ''],
-    ['مصدر الطلب',order.source],['ترتيب حجز الإمساكيات',order.ramadanQueue ? number.format(order.ramadanQueue) : '']];
+    ['مصدر الطلب',order.source],['مرجع الحجز الموحّد',order.bookingReference || ''],['ترتيب حجز الإمساكيات',order.ramadanQueue ? number.format(order.ramadanQueue) : '']];
 }
 
 function updateSummary() {
@@ -477,17 +477,26 @@ async function drawOrders() {
     const search = get('search').value.trim().toLowerCase();
     const status = get('filter').value;
     const selectedQueue = get('studioAdmin').querySelector('.studio-queues [aria-pressed="true"]')?.dataset.orderQueue;
-    const cards = all.sort((a,b) => selectedQueue === 'ramadan'
+    const bookings = new Map();
+    const visible = all.sort((a,b) => selectedQueue === 'ramadan'
       ? (a.ramadanQueue || Infinity) - (b.ramadanQueue || Infinity)
       : b.createdAt - a.createdAt).filter(order =>
       (window.azhaStudio?.matches(order) ?? true) && (!status || order.status === status) &&
-      [order.id,order.business,order.customer].some(value => value.toLowerCase().includes(search))
-    ).map(order => {
+      [order.id,order.business,order.customer,order.organization,order.bookingReference,order.ramadanQueue].some(value => String(value ?? '').toLowerCase().includes(search))
+    );
+    const cards = [];
+    for (const order of visible) {
       const card = node('article',undefined,'panel order-row');
       const text = node('div');
-      text.append(node('h3',order.business),node('p',order.id + ' · ' + (statusLabels[order.status] || order.status)),
-        node('p',(order.productTitle || services[order.service]) + ' · ' + number.format(order.quantity)));
-      if (order.ramadanQueue) text.append(node('strong','ترتيب حجز الإمساكيات: ' + number.format(order.ramadanQueue)));
+      const title = order.productTitle || services[order.service];
+      if (order.bookingReference) {
+        text.append(node('strong',title + ' · ' + number.format(order.quantity)),
+          node('p',statusLabels[order.status] || order.status));
+      } else {
+        text.append(node('h3',order.organization || order.business),node('p',order.id + ' · ' + (statusLabels[order.status] || order.status)),
+          node('p',title + ' · ' + number.format(order.quantity)));
+        if (order.ramadanQueue) text.append(node('strong','حجز رقم ' + number.format(order.ramadanQueue)),node('p','صاحب الحجز: ' + order.customer));
+      }
       const open = node('button','فتح الطلب','button light');
       open.type = 'button';
       open.onclick = async () => {
@@ -502,8 +511,19 @@ async function drawOrders() {
         }
       };
       card.append(text,open);
-      return card;
-    });
+      if (!order.bookingReference) {
+        cards.push(card);
+        continue;
+      }
+      if (!bookings.has(order.bookingReference)) {
+        const booking = node('section',undefined,'panel');
+        booking.append(node('h3','حجز رقم ' + number.format(order.ramadanQueue)),
+          node('p','صاحب الحجز: ' + order.customer + ' · الشركة: ' + (order.organization || order.business)));
+        bookings.set(order.bookingReference,booking);
+        cards.push(booking);
+      }
+      bookings.get(order.bookingReference).append(card);
+    }
     get('orders').replaceChildren(...(cards.length ? cards : [node('p','ما فيش طلبات مطابقة.','panel')]));
     message('dashboardError');
   } catch {

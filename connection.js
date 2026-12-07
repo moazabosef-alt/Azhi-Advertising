@@ -83,9 +83,9 @@ window.azhaConnection = (() => {
     await rpc('azha_submit_cart',{p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
   }
 
-  async function bookRamadan(order) {
-    const attachments = await Promise.all(order.files.map(serializeFile));
-    return rpc('azha_book_ramadan_v2',{p_order:{id:order.id,fields:orderFields(order)},p_files:attachments});
+  async function bookRamadan(orders, reference) {
+    const attachments = await Promise.all(orders[0].files.map(serializeFile));
+    return rpc('azha_book_ramadan_group',{p_reference:reference,p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
   }
 
   async function readAdminPages(path) {

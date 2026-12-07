@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
 <script src="appearance.js?v=colors-motion-1"></script>
-<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=season-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=season-booking-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
-<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=2" defer></script><script src="studio.js?v=season-booking-1" defer></script><script src="ramadan.js?v=season-booking-1" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
+<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=multi-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=multi-booking-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
+<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=2" defer></script><script src="studio.js?v=multi-booking-1" defer></script><script src="ramadan.js?v=multi-booking-1" defer></script><script src="admin-v2.js" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
@@ -84,8 +84,8 @@
   <section id="ramadanBooking" class="panel" hidden aria-labelledby="ramadanBookingTitle">
     <h2 id="ramadanBookingTitle">احجز إمساكيتك</h2>
     <form id="ramadanForm">
-      <p id="ramadanProduct" hidden></p>
-      <fieldset id="ramadanPackageFields" hidden><label>الكمية ونوع الطباعة<select name="package" required disabled></select></label></fieldset>
+      <div id="ramadanProduct"></div>
+
       <fieldset><legend>بيانات صاحب الحجز</legend>
         <label>الاسم الشخصي<input name="customer" required minlength="2" maxlength="90" autocomplete="name"></label>
         <label>اسم الشركة أو الجهة<input name="organization" required minlength="2" maxlength="120" autocomplete="organization"></label>
@@ -107,7 +107,7 @@
       <section id="ramadanInvoice" class="panel receipt ramadan-invoice" tabindex="-1" aria-labelledby="ramadanInvoiceTitle" hidden>
         <h3 id="ramadanInvoiceTitle">مراجعة الفاتورة</h3>
         <dl id="ramadanInvoiceRows"></dl>
-        <p>يظهر رقم ترتيب الحجز بعد الإرسال، وتبقى حالة الحجز قيد المراجعة لدى أزهى.</p>
+        <p>يظهر رقم واحد لكل التصاميم المختارة بعد الإرسال، وتبقى حالة الحجز قيد المراجعة لدى أزهى.</p>
         <div class="actions"><button type="button" class="button" id="ramadanSend">إرسال الحجز</button><button type="button" class="button light" id="ramadanEdit">تعديل البيانات</button></div>
       </section>
       <p id="ramadanError" class="error" role="alert" hidden></p>
