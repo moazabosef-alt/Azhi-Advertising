@@ -23,3 +23,51 @@
   .print-azha-receipt #ramadanBooking,
   .print-azha-receipt #ramadanReceipt{max-width:none;width:100%;margin:0;padding:0}
 }
+
+.ramadan-selection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));align-items:end;gap:.6rem;margin-block-end:.55rem}
+
+#ramadanForm[hidden],#ramadanDeliveryNote[hidden],#ramadanReviewHint[hidden],#ramadanForm>button[hidden]{display:none}
+.ramadan-invoice-total{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin:.8rem 0;padding-block:.8rem;border-block:1px solid var(--line,#ccc);font-weight:700}
+.ramadan-invoice-total strong{font-size:1.35rem}
+.ramadan-delivery-note{padding:.7rem;border-inline-start:4px solid var(--azha-accent,#d60087);font-weight:700}
+.ramadan-confirmation{display:grid;justify-items:center;gap:.7rem;text-align:center;padding:clamp(1.15rem,4vw,2.1rem);border-radius:1rem;background:radial-gradient(ellipse at 50% 0%,#833776 0%,#54275f 42%,#361843 100%);color:#fff;margin-bottom:1rem}
+.ramadan-confirmation img{width:80px;height:80px;object-fit:contain;border-radius:50%;background:#fff;padding:3px;border:1px solid #e3a5cc}
+.ramadan-confirmation h3{font-size:clamp(1.9rem,6vw,2.9rem);margin:0;color:#fff}
+.ramadan-confirmation p{margin:0;color:#fff}
+.ramadan-confirmation-number{display:grid;min-width:8rem;padding:.5rem 1.25rem;background:#fff;color:#4e205f;border:2px solid #e3a5cc;border-radius:.85rem;line-height:1.25}
+.ramadan-confirmation-number bdi{font-size:clamp(1.9rem,6vw,2.85rem);font-variant-numeric:tabular-nums}
+@media print{
+  .print-azha-receipt .ramadan-confirmation{background:white!important;border:1px solid #ccc;color:black!important}
+  .print-azha-receipt .ramadan-confirmation :is(h3,p,strong){color:black!important}
+}
+
+#ramadanSuccess{width:min(520px,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);padding:0;border:0;border-radius:1.25rem;overflow:auto;box-shadow:0 18px 70px #24122980}
+#ramadanSuccess::backdrop{background:#211125a8}
+#ramadanSuccess .ramadan-confirmation{margin:0;border-radius:0}
+#ramadanSuccess form{padding:1rem;display:flex;justify-content:center;background:var(--paper,#fff)}
+@media print{#ramadanSuccess{display:none!important}}
+
+.ramadan-confirmation-brand{font-weight:700}
+.ramadan-confirmation-instruction{max-width:34ch;line-height:1.65}
+.ramadan-confirmation-phones{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;width:100%;margin-top:.35rem;padding-top:.75rem;border-top:1px solid #d797c67a}
+.ramadan-confirmation-phones a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.32rem .75rem;border:1px solid #d797c6;border-radius:.65rem;background:#ffffff17;color:#fff;font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums}
+.ramadan-confirmation-phones a:hover,.ramadan-confirmation-phones a:focus-visible{background:#fff;color:#4e205f}
+@media print{
+  .print-azha-receipt .ramadan-confirmation-phones a{background:white!important;color:black!important;border-color:#aaa}
+}
+
+/* Keep the booking confirmation readable in either store theme. */
+#ramadanSuccess{background:#fff;color:#2d2441;color-scheme:light}
+#ramadanSuccess .ramadan-confirmation{background:#fff;color:#2d2441;gap:.8rem}
+#ramadanSuccess .ramadan-confirmation img{border-color:#e6d8ef;box-shadow:0 4px 18px #4a1a6730}
+#ramadanSuccess .ramadan-confirmation-brand{color:#533568}
+#ramadanSuccess .ramadan-confirmation h3{color:#38144e;font-weight:800;font-size:clamp(1.8rem,7vw,2.75rem);line-height:1.35;text-wrap:balance}
+#ramadanSuccess .ramadan-confirmation-instruction{color:#30253a}
+#ramadanSuccess .ramadan-confirmation-number{background:#f4ebfa;color:#38144e;border:2px solid #ad86c4;min-width:9rem;margin-block:.15rem}
+#ramadanSuccess .ramadan-confirmation-number span{font-weight:700}
+#ramadanSuccess .ramadan-confirmation-phones{border-color:#e7dbef}
+#ramadanSuccess .ramadan-confirmation-phones a{background:#fff;color:#46205e;border-color:#cdb1df}
+#ramadanSuccess .ramadan-confirmation-phones a:hover,#ramadanSuccess .ramadan-confirmation-phones a:focus-visible{background:#f4ebfa;color:#38144e}
+#ramadanSuccess form{background:#fff;border-top:1px solid #eee6f2}
+#ramadanSuccess .ramadan-success-actions{justify-content:center}
+#ramadanSuccess .ramadan-success-actions .button.light{color:#38144e;border-color:#cdb1df;background:#fff}

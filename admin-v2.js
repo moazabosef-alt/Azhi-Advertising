@@ -9,7 +9,7 @@
   const owner=()=>api.live&&api.isOwner();
   const permitted=p=>canAdmin(p);
   const active=()=>adminSignedIn;
-  const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['catalog','الأقسام والمنتجات والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
+  const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['ramadan','حجوزات الإمساكيات',()=>permitted('orders_read')],['catalog','الأقسام والمنتجات والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
   const nav=el('nav',null,'az2-nav'), panel=el('section',null,'az2-panel');
   root.append(nav,panel);
   function table(headers,rows){const t=el('table'),h=el('thead'),tr=el('tr');headers.forEach(x=>tr.append(el('th',x)));h.append(tr);t.append(h);const body=el('tbody');for(const row of rows){const r=el('tr');row.forEach(x=>{const c=el('td');if(x instanceof Node)c.append(x);else c.textContent=x??'—';r.append(c);});body.append(r);}t.append(body);const wrap=el('div',null,'az2-table');wrap.append(t);return wrap;}
@@ -19,7 +19,8 @@
   async function select(id){
     if(!active()||!sections.some(s=>s[0]===id&&s[2]()))return;
     current=id;const token=++generation;dash.dataset.az2View=id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren();
-    if(['orders','catalog','vip','staff','alerts'].includes(id)){panel.append(el('h3',sections.find(s=>s[0]===id)[1]));if(id==='orders')panel.append(el('p','استخدم قوائم الطلبات الحالية لتغيير مراحل الإنتاج وفتح الفواتير.'));return;}
+    window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:id}));
+    if(['orders','ramadan','catalog','vip','staff','alerts'].includes(id)){panel.append(el('h3',sections.find(s=>s[0]===id)[1]));if(id==='orders')panel.append(el('p','استخدم قوائم الطلبات الحالية لتغيير مراحل الإنتاج وفتح الفواتير.'));return;}
     panel.append(el('p','جاري قراءة البيانات…'));
     const valid=()=>active()&&token===generation;
     try{
@@ -45,6 +46,11 @@
     }catch(e){if(valid())panel.replaceChildren(el('p','تعذّر تحميل البيانات: '+e.message));}
   }
   window.addEventListener('azha-admin-session',e=>{generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}select('overview');});
+  window.addEventListener('azha-open-ramadan',()=>{
+    if(!active()||!permitted('orders_read'))return;
+    location.hash='dashboard';
+    select('ramadan');
+  });
   window.addEventListener('azha-order-open',e=>{const old=document.getElementById('az2Print');old?.remove();if(!permitted('orders_read'))return;const order=e.detail;const wrap=el('div',null,'actions');wrap.id='az2Print';function print(title){if(!permitted('orders_read'))return;const w=window.open('','_blank');if(!w){alert('اسمح بفتح نافذة الطباعة.');return;}const d=w.document;d.documentElement.lang='ar';d.documentElement.dir='rtl';d.title=title+' '+order.id;const style=d.createElement('style');style.textContent='body{font:16px/1.8 Arial,sans-serif;margin:35px;color:#172c45}h1{border-bottom:2px solid #172c45}dt{font-weight:bold}dd{margin:0 0 8px}img{width:80px} @media print{button{display:none}}';d.head.append(style);const logo=d.createElement('img');logo.src=new URL('icons/azha-192.png',location.href).href;d.body.append(logo);const add=(tag,t)=>{const n=d.createElement(tag);n.textContent=t;d.body.append(n);};add('h1','أزهى للدعاية والإعلان — '+title);add('p','مرجع الطلب: '+order.id);for(const [k,v] of [...summary(order),...fulfillmentRows(order.fulfillment),['الزبون',order.customer],['الهاتف',order.whatsapp]]){if(v==null||v==='')continue;add('dt',k);add('dd',String(v));}add('p','المبلغ وفق الطلب المسجل؛ لا يعد إثباتًا للسداد.');const b=d.createElement('button');b.textContent='طباعة / حفظ PDF';b.onclick=()=>w.print();d.body.append(b);w.opener=null;}
     wrap.append(btn('طباعة ملخص فاتورة',()=>print('ملخص فاتورة')),btn('طباعة عرض سعر',()=>print('عرض سعر')));document.getElementById('orderDetails').after(wrap);
   });

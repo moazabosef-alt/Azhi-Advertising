@@ -14,6 +14,7 @@ const inkLabels = {black:'أسود', color:'ألوان'};
 const quantities = {ready:[100,200,300,400,500]};
 const statuses = ['جديد','قيد التجهيز','بانتظار الموافقة على البروفة','معتمد للطباعة','جاهز للتسليم','تم التسليم','قيد الانتظار','مقبول','غير مقبول','قيد الإنجاز','تم الإنجاز','مؤرشف'];
 const statusLabels = {'قيد الانتظار':'قيد الإنشاء','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','تم التسليم':'تم الاستلام'};
+const ramadanStatusLabels = {'جديد':'حجز وارد','قيد الانتظار':'حجز وارد','مقبول':'تم قبول الحجز','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','جاهز للتسليم':'جاهز للتسليم','تم التسليم':'تم التسليم','مؤرشف':'مؤرشف'};
 const requestLabels = {invoice:'طلب فاتورة',pickup:'تنسيق استلام',inquiry:'مراسلة واستفسار'};
 const form = get('orderForm');
 const connection = window.azhaConnection;
@@ -457,10 +458,13 @@ function showOrder(order) {
     return button;
   }));
   window.azhaWhatsApp.showCustomer(order,connection.live);
+  for (const item of get('orderStatus').options) {
+    item.textContent = (order.ramadanQueue ? ramadanStatusLabels[item.value] : statusLabels[item.value]) || item.value;
+  }
   get('orderStatus').value = order.status;
   get('orderStatus').disabled = !canAdmin('orders_update');
   get('saveStatus').hidden = !canAdmin('orders_update');
-  get('deleteOrder').hidden = !canDeleteOrder();
+  get('deleteOrder').hidden = !canDeleteOrder() || Boolean(order.ramadanQueue && !order.archivedAt && order.status!=='مؤرشف');
   message('orderError');
   get('orderView').showModal();
   window.dispatchEvent(new CustomEvent("azha-order-open",{detail:order}));
@@ -494,7 +498,7 @@ async function drawOrders() {
       const title = order.productTitle || services[order.service];
       if (order.bookingReference) {
         text.append(node('strong',title + ' · ' + number.format(order.quantity)),
-          node('p',statusLabels[order.status] || order.status));
+          node('p',ramadanStatusLabels[order.status] || order.status));
       } else {
         text.append(node('h3',order.organization || order.business),node('p',order.id + ' · ' + (statusLabels[order.status] || order.status)),
           node('p',title + ' · ' + number.format(order.quantity)));
@@ -546,6 +550,7 @@ get('saveStatus').onclick = async () => {
     else await database('readwrite',store => store.put(updated));
     get('orderView').close();
     await drawOrders();
+    window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));
   } catch {
     message('orderError','تعذّر حفظ الحالة. حاول مرة ثانية.');
   } finally {
@@ -568,6 +573,7 @@ get('deleteOrder').onclick = async () => {
     get('orderView').close();
     viewedOrder = null;
     await drawOrders();
+    window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));
   } catch(error) { message('orderError',error.message); }
   finally { button.disabled = false; }
 };

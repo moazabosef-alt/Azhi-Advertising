@@ -4,12 +4,15 @@ window.azhaRamadan = (() => {
   const form = get('ramadanForm');
   const inputs = form.elements;
   const receipt = get('ramadanReceipt');
+  const success = get('ramadanSuccess');
+  success.addEventListener('close',()=>receipt.focus());
   const details = get('ramadanProduct');
   const invoice = get('ramadanInvoice');
   const send = get('ramadanSend');
   const edit = get('ramadanEdit');
   const review = form.querySelector('button[type="submit"]');
   const selections = new Map();
+  const quantities = [100,200,300,400,500];
   const steps = [...document.querySelectorAll('.ramadan-steps li')];
   let reviewed;
   let previousAttempt;
@@ -22,7 +25,9 @@ window.azhaRamadan = (() => {
   }
 
   function selectedOrders() {
-    return Array.from(selections.values(), entry=>({item:entry.item,line:entry.lines[entry.select.selectedIndex]}));
+    return Array.from(selections.values(), ({item,lines,quantity,ink})=>({
+      item,line:lines.find(line=>line.quantity===Number(quantity.value) && line.ink===ink.value)
+    }));
   }
 
   function totalPrice(lines) {
@@ -37,9 +42,18 @@ window.azhaRamadan = (() => {
 
   function estimate() {
     const target = get('ramadanEstimate');
-    const lines = selectedOrders().map(entry=>entry.line).filter(Boolean);
-    target.textContent = lines.length ? 'إجمالي التصاميم المختارة ' + priceLabel(totalPrice(lines)) +
-      (inputs.fulfillment.value==='delivery' ? ' دون خدمة التوصيل' : '') : 'أضف تصميمًا من القائمة للبدء.';
+    const lines = selectedOrders().map(entry=>entry.line);
+    const complete = lines.length > 0 && lines.every(Boolean) &&
+      Array.from(form.elements).every(field=>!field.required || field.disabled ||
+        (field.validity.valid && field.value.trim().length > 0));
+    review.hidden = !complete;
+    review.disabled = send.disabled || !complete;
+    get('ramadanReviewHint').hidden = complete;
+    if (!lines.length) target.textContent='أضف تصميمًا من القائمة للبدء.';
+    else if (lines.some(line=>!line)) target.textContent='اختر الكمية ونوع الطباعة لكل إمساكية لحساب الإجمالي.';
+    else target.textContent='إجمالي سعر الإمساكيات ' + priceLabel(totalPrice(lines)) +
+      (inputs.fulfillment.value==='delivery' ? ' دون خدمة التوصيل' : '');
+
   }
 
   function invalidate() {
@@ -58,11 +72,13 @@ window.azhaRamadan = (() => {
     const count = get('ramadanSelectionCount');
     count.hidden = !selections.size;
     count.textContent = 'التصاميم في الحجز: ' + number.format(selections.size);
-    review.disabled = !selections.size;
     for (const [id,entry] of selections) {
-      const item = node('div',undefined,'panel');
-      const label = node('label','الكمية ونوع الطباعة — ' + entry.item.title);
-      label.append(entry.select);
+      const item = node('div',undefined,'panel ramadan-selection');
+      const title = entry.item.designCode ? 'الإمساكية رقم '+entry.item.designCode : entry.item.title;
+      const quantityLabel = node('label','الكمية — '+title);
+      const inkLabel = node('label','نوع الطباعة — '+title);
+      quantityLabel.append(entry.quantity);
+      inkLabel.append(entry.ink);
       const remove = node('button','إزالة','button light');
       remove.type='button';
       remove.onclick=()=>{
@@ -71,10 +87,9 @@ window.azhaRamadan = (() => {
         invalidate();
         drawSelection();
       };
-      item.append(label,remove);
+      item.append(quantityLabel,inkLabel,remove);
       details.append(item);
     }
-    for (const entry of selections.values()) entry.select.disabled = send.disabled;
     const add = node('a',selections.size ? 'أضف تصميمًا آخر' : 'اختر تصاميم الإمساكيات','button light');
     add.href='#ramadan';
     add.onclick=event=>{if(send.disabled) event.preventDefault();};
@@ -122,29 +137,55 @@ window.azhaRamadan = (() => {
     if (previousAttempt?.fingerprint !== fingerprint) previousAttempt = {
       fingerprint,id:newOrderId(),lineIds:items.map(()=>newOrderId())
     };
-    return {id:previousAttempt.id,items:items.map((item,index)=>({...item,id:previousAttempt.lineIds[index],files}))};
+    return {id:previousAttempt.id,codes:chosen.map(({item})=>item.designCode),items:items.map((item,index)=>({...item,id:previousAttempt.lineIds[index],files}))};
   }
 
-  function invoiceRows(reservation, numberInQueue) {
+  function invoiceRows(reservation, numberInQueue, includeFulfillment = true) {
     const [order] = reservation.items;
     const hasDelivery = order.fulfillment === 'delivery';
     return [
       ...(numberInQueue ? [['رقم الحجز',number.format(numberInQueue)]] : []),
       ['مرجع الحجز',reservation.id], ['اسم صاحب الحجز',order.customer], ['اسم الشركة أو الجهة',order.organization],
-      ...reservation.items.flatMap(item=>[
-        ['الإمساكية',item.productTitle], ['الكمية',number.format(item.quantity) + ' قطعة'],
+      ...reservation.items.flatMap((item,index)=>[
+        ['الإمساكية',reservation.codes[index] ? 'إمساكية رقم '+reservation.codes[index] : item.productTitle], ['الكمية',number.format(item.quantity) + ' قطعة'],
         ['طباعة البيانات',inkLabels[item.ink]], ...discounts(item), ['سعر الباقة',priceLabel(item.price)]
       ]),
-      [hasDelivery ? 'الإجمالي دون خدمة التوصيل' : 'الإجمالي',priceLabel(totalPrice(reservation.items))],
-      ...fulfillmentRows(order.fulfillment), ['الهاتف الشخصي',order.personalPhone], ['واتساب',order.whatsapp],
+      ...(includeFulfillment ? [
+        ['إجمالي سعر الإمساكيات',priceLabel(totalPrice(reservation.items))],
+        ...fulfillmentRows(order.fulfillment),
+        ...(hasDelivery ? [['ملاحظة التوصيل','هذا السعر غير شامل للتوصيل.']] : [])
+      ] : []), ['الهاتف الشخصي',order.personalPhone], ['واتساب',order.whatsapp],
       ['الاسم المطبوع',order.business], ['أرقام الطباعة',order.printedPhones], ['العنوان المطبوع',order.printedAddress],
       ['رابط الموقع',order.printedLocation], ['الملاحظات',order.notes],
       ['المرفقات',order.files.map(file=>file.name).join('، ')]
     ];
   }
 
-  form.addEventListener('input', () => { invalidate(); estimate(); });
-  form.addEventListener('change', () => { invalidate(); estimate(); });
+  function renderInvoice(order) {
+    rows(get('ramadanInvoiceRows'),invoiceRows(order,undefined,false));
+    get('ramadanInvoiceTotal').textContent = priceLabel(totalPrice(order.items));
+    get('ramadanDeliveryNote').hidden = order.items[0].fulfillment !== 'delivery';
+  }
+
+  function updateReview(event) {
+    if (event.target === inputs.fulfillment) {
+      if (event.type==='change' && reviewed) {
+        try {
+          reviewed=readOrder();
+          renderInvoice(reviewed);
+        } catch (error) {
+          invalidate();
+          message('ramadanError',error.message);
+        }
+      }
+    } else {
+      invalidate();
+    }
+    estimate();
+  }
+
+  form.addEventListener('input',updateReview);
+  form.addEventListener('change',updateReview);
   edit.onclick = () => { invalidate(); inputs.customer.focus(); };
   drawSelection();
 
@@ -154,7 +195,7 @@ window.azhaRamadan = (() => {
     message('ramadanError');
     try {
       reviewed = readOrder();
-      rows(get('ramadanInvoiceRows'),invoiceRows(reviewed));
+      renderInvoice(reviewed);
       invoice.hidden = false;
       showStep(1);
       invoice.focus();
@@ -165,10 +206,26 @@ window.azhaRamadan = (() => {
   };
 
   function showReceipt(order,result) {
-    const title = node('h3','إيصال استلام طلب حجز — أزهى');
+    const title = node('h3','تم حجزك بنجاح');
     title.id = 'ramadanReceiptTitle';
     const displayNumber = number.format(result);
-    const status = node('p','وصل طلبك. الحالة: قيد المراجعة لدى أزهى.');
+    const hero = node('div',undefined,'ramadan-confirmation');
+    const logo = node('img');
+    logo.src = 'icons/azha-192.png';
+    logo.alt = 'أزهى للدعاية والإعلان';
+    logo.width = logo.height = 80;
+    const reference = node('strong',undefined,'ramadan-confirmation-number');
+    reference.append(node('span','رقم الحجز'),node('bdi',displayNumber));
+    const contacts = node('div',undefined,'ramadan-confirmation-phones');
+    for (const phone of ['0915206879','0925206879']) {
+      const link = node('a',phone);
+      link.href = 'tel:+218' + phone.slice(1);
+      link.dir = 'ltr';
+      contacts.append(link);
+    }
+    hero.append(logo,node('p','أزهى للدعاية والإعلان','ramadan-confirmation-brand'),title,reference,
+      node('p','خذ لقطة شاشة. للاستفسار عن طلبك أو موعد استلامه، أرسل لنا رقم الحجز.','ramadan-confirmation-instruction'),
+      contacts);
     const amounts = node('dl');
     rows(amounts,invoiceRows(order,result));
     const controls = node('div',undefined,'actions ramadan-receipt-actions');
@@ -177,14 +234,15 @@ window.azhaRamadan = (() => {
     const notice = node('p');
     notice.setAttribute('role','status');
     copy.type = print.type = 'button';
-    copy.onclick = async () => {
+    async function copyBookingNumber(target) {
       try {
         await navigator.clipboard.writeText(displayNumber);
-        notice.textContent = 'تم نسخ رقم الحجز.';
+        target.textContent = 'تم نسخ رقم الحجز.';
       } catch {
-        notice.textContent = 'رقم الحجز: ' + displayNumber;
+        target.textContent = 'رقم الحجز: ' + displayNumber;
       }
-    };
+    }
+    copy.onclick = ()=>copyBookingNumber(notice);
     const endPrint = () => document.documentElement.classList.remove('print-azha-receipt');
     print.onclick = () => {
       document.documentElement.classList.add('print-azha-receipt');
@@ -192,10 +250,34 @@ window.azhaRamadan = (() => {
       try { window.print(); }
       catch { endPrint(); notice.textContent = 'تعذّر فتح الطباعة. احتفظ برقم الحجز ' + displayNumber + '.'; }
     };
-    controls.append(copy,print);
+    const newBooking = node('button','حجز جديد','button light');
+    newBooking.type = 'button';
+    newBooking.onclick = () => {
+      receipt.hidden = true;
+      form.hidden = false;
+      showStep(0);
+      location.hash = 'ramadan';
+    };
+    controls.append(copy,print,newBooking);
     window.azhaWhatsApp.addLinks(controls,order.id,['رقم الحجز: ' + displayNumber,...order.items.map(lineLabel),
       ...fulfillmentRows(order.items[0].fulfillment).map(([label,value])=>label + ' ' + value)],true);
-    receipt.replaceChildren(title,status,amounts,controls,notice);
+    receipt.replaceChildren(hero,amounts,controls,notice);
+    const floating = hero.cloneNode(true);
+    floating.querySelector('h3').id = 'ramadanSuccessTitle';
+    const actions=node('div',undefined,'actions ramadan-success-actions');
+    const floatingCopy=node('button','نسخ رقم الحجز','button light');
+    const whatsapp=node('a','استفسر عبر واتساب','button');
+    const feedback=node('p');
+    feedback.setAttribute('role','status');
+    floatingCopy.type='button';
+    floatingCopy.onclick=()=>copyBookingNumber(feedback);
+    whatsapp.href='https://wa.me/218915206879?text='+encodeURIComponent(
+      'مرحبًا أزهى، نبي نستفسر عن جاهزية أو موعد استلام حجز الإمساكيات رقم '+displayNumber+'.');
+    whatsapp.target='_blank';
+    whatsapp.rel='noopener noreferrer';
+    actions.append(floatingCopy,whatsapp);
+    floating.append(actions,feedback);
+    get('ramadanSuccessCard').replaceChildren(floating);
   }
 
   send.onclick = async () => {
@@ -219,8 +301,10 @@ window.azhaRamadan = (() => {
       invalidate();
       drawSelection();
       receipt.hidden = false;
+      form.hidden = true;
       showStep(2);
       receipt.focus();
+      if (typeof success.showModal === 'function') success.showModal();
       window.dispatchEvent(new Event('azha-ready-stock-changed'));
     } catch (error) {
       message('ramadanError',error.message || 'تعذّر إرسال الحجز. حاول مرة ثانية.');
@@ -233,6 +317,7 @@ window.azhaRamadan = (() => {
     choose(item,lines) {
       if (send.disabled || !lines.length) return;
       receipt.hidden = true;
+      form.hidden = false;
       document.documentElement.classList.remove('print-azha-receipt');
       message('ramadanError');
       if (!selections.has(item.id)) {
@@ -241,16 +326,35 @@ window.azhaRamadan = (() => {
           message('ramadanError','يمكن إضافة حتى 20 تصميمًا للحجز الواحد.');
           return;
         }
-        const select = node('select');
-        select.required = true;
-        select.append(...lines.map((line,index)=>option(index,
-          number.format(line.quantity) + ' قطعة · ' + inkLabels[line.ink] + ' · ' + priceLabel(line.price))));
-        selections.set(item.id,{item,lines,select});
+        const quantity = node('select');
+        const ink = node('select');
+        quantity.required = ink.required = true;
+        const first = option('','اختر الكمية');
+        first.disabled = true;
+        quantity.append(first);
+        for (const amount of quantities) {
+          const priced = lines.some(line=>line.quantity===amount && line.price!=null);
+          const choice = option(amount,number.format(amount)+' قطعة'+(priced ? '' : ' · السعر غير محدد'));
+          choice.disabled = !priced;
+          quantity.append(choice);
+        }
+        quantity.value='';
+        const updateInk = ()=>{
+          const available = lines.filter(line=>line.quantity===Number(quantity.value) && line.price!=null);
+          const placeholder = option('','اختر نوع الطباعة');
+          placeholder.disabled = true;
+          ink.replaceChildren(placeholder,...available.map(line=>option(line.ink,inkLabels[line.ink]+' · '+priceLabel(line.price))));
+          ink.disabled = !available.length;
+          ink.value = available.length===1 ? available[0].ink : '';
+        };
+        quantity.addEventListener('change',updateInk);
+        updateInk();
+        selections.set(item.id,{item,lines,quantity,ink});
         invalidate();
       }
       drawSelection();
       jump();
-      selections.get(item.id).select.focus({preventScroll:true});
+      selections.get(item.id).quantity.focus({preventScroll:true});
     },
     pickDesign() {
       if (!send.disabled) location.hash='ramadan';
