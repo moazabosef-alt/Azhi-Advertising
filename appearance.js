@@ -119,3 +119,27 @@ const intro=document.getElementById('intro'), emblem=intro?.querySelector('.intr
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* AZHA LIVE: voluntary sharing; no access to contacts or reward writes. */
+(()=>{'use strict';
+function initShare(){
+ if(new URLSearchParams(location.search).get('admin')==='1'||document.getElementById('azhaShareDialog'))return;
+ const home=document.getElementById('homeView'), vip=document.getElementById('vip'), header=document.querySelector('.header-actions');
+ if(!home||!vip||!header)return;
+ const url=new URL('./',location.href).href;
+ const message='اكتشف خدمات أزهى للدعاية والإعلان والمطبوعات وإمساكيات رمضان';
+ const style=document.createElement('style');style.textContent=`
+ .azshare-card{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--live-line,var(--line));border-radius:20px;background:var(--live-paper,var(--azha-surface));color:var(--live-ink,var(--ink));margin:14px auto 22px}.azshare-card>div{flex:1;min-width:0}.azshare-card p{font-size:13px;color:var(--live-sub,var(--muted))}.azshare-card .azshare-icon{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#e9dcf6;color:#7030a0;flex:none}.azshare-card h3{font-size:1.1rem;margin:0 0 4px}.azshare-card button{border-radius:12px}.azshare-head{display:inline-flex;align-items:center;gap:5px}.azshare-head svg,.azshare-icon svg{width:22px;height:22px}.azshare-links{display:grid;gap:9px;margin-top:16px}.azshare-links .button{width:100%;border-radius:12px}.azshare-url{direction:ltr;font-size:12px;margin-top:12px}.azshare-status{font-size:13px;margin-top:8px}.azshare-note{font-size:13px;color:var(--muted);margin-top:12px}.azshare-card .azshare-tag{font-size:11px;color:var(--azha-highlight,#a80069);font-weight:700}@media(max-width:520px){.azshare-card{flex-wrap:wrap}.azshare-card>button{width:100%}.azshare-head svg{width:17px;height:17px}}
+ `;document.head.append(style);
+ const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>';
+ const head=document.createElement('button');head.type='button';head.className='button light compact azshare-head';head.innerHTML=icon+'<span>مشاركة</span>';header.append(head);
+ const card=document.createElement('section');card.className='wrap azshare-card';card.innerHTML='<span class="azshare-icon">'+icon+'</span><div><span class="azshare-tag">مجتمع أزهى</span><h3>شارك أزهى مع أصحابك</h3><p>ابعث رابط الشركة إلى خمسة أشخاص أو أكثر. برنامج نقاط الدعوات قيد التجهيز.</p></div><button type="button" class="button">شارك الموقع</button>';vip.before(card);
+ const dialog=document.createElement('dialog');dialog.id='azhaShareDialog';dialog.setAttribute('aria-labelledby','azshareTitle');dialog.innerHTML='<div class="dialog-head"><h2 id="azshareTitle">شارك أزهى</h2><form method="dialog"><button type="submit" class="plain" aria-label="إغلاق">×</button></form></div><p>اختار طريقة المشاركة والأشخاص اللي تبي تبعتلهم الرابط.</p><div class="azshare-links"><button type="button" class="button" data-share-native>مشاركة عبر تطبيقات الهاتف</button><a class="button light" data-share-wa target="_blank" rel="noopener noreferrer">مشاركة عبر واتساب</a><a class="button light" data-share-tg target="_blank" rel="noopener noreferrer">مشاركة عبر تيليجرام</a><button type="button" class="button light" data-share-copy>نسخ رابط الموقع</button></div><input class="azshare-url" aria-label="رابط موقع أزهى" readonly><p class="azshare-status" role="status" aria-live="polite"></p><p class="azshare-note">النقاط غير مفعّلة بعد. فتح قائمة المشاركة أو نسخ الرابط لا يُثبت وصوله إلى خمسة أشخاص.</p>';document.body.append(dialog);
+ const input=dialog.querySelector('input'), status=dialog.querySelector('[role=status]'), native=dialog.querySelector('[data-share-native]');input.value=url;dialog.querySelector('[data-share-wa]').href='https://wa.me/?text='+encodeURIComponent(message+'\n'+url);dialog.querySelector('[data-share-tg]').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(message);native.hidden=typeof navigator.share!=='function';
+ function open(){status.textContent='';if(!dialog.open)dialog.showModal();}
+ head.addEventListener('click',open);card.querySelector('button').addEventListener('click',open);
+ native.addEventListener('click',async()=>{try{await navigator.share({title:'أزهى للدعاية والإعلان',text:message,url});status.textContent='شكرًا لمشاركتك أزهى!';}catch(e){if(e.name!=='AbortError')status.textContent='تعذرت المشاركة. جرّب واتساب أو نسخ الرابط.';}});
+ dialog.querySelector('[data-share-copy]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url);status.textContent='تم نسخ الرابط.';}catch{input.focus();input.select();status.textContent='حددنا الرابط لك؛ انسخه يدويًا.';}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initShare,{once:true});else initShare();
+})();
