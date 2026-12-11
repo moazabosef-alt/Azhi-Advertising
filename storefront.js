@@ -13,12 +13,14 @@
     const requested = location.hash.slice(1);
     const id = requested || (adminEntry ? 'dashboard' : '');
     const accessAdmin = adminEntry && id === 'dashboard';
+    const appView = id === 'customer-app';
+    document.getElementById('customer-app').hidden = !appView;
     const target = document.getElementById(id);
-    const isGallery = id.startsWith('gallery-') || id === 'ramadan' || id === 'ramadan-booking';
+    const isGallery = id.startsWith('gallery-') || id === 'ramadan' || id === 'ramadan-booking' || id === 'az4-offers' || id === 'az4-works';
     const buying = !isGallery && (purchases.contains(target) || id.startsWith('studio-'));
     categoryView.hidden = !isGallery;
-    if (isGallery) window.azhaStudio?.showGallery(id === 'ramadan' || id === 'ramadan-booking' ? 'ramadan' : id.slice(8));
-    home.hidden = buying || accessAdmin || isGallery;
+    if (isGallery) { if(id.startsWith('az4-')) window.azhaStudio?.showCollection(id==='az4-offers'?'offers':'works'); else window.azhaStudio?.showGallery(id === 'ramadan' || id === 'ramadan-booking' ? 'ramadan' : id.slice(8)); }
+    home.hidden = buying || accessAdmin || isGallery || appView;
     purchases.hidden = !buying;
     dashboard.hidden = !accessAdmin;
     if (id) requestAnimationFrame(() => {
@@ -34,7 +36,7 @@
   });
   window.addEventListener('hashchange',navigate);
   window.addEventListener('azha-catalog-rendered',() => {
-    if (/^#(?:studio-|gallery-|ramadan)/.test(location.hash)) navigate();
+    if (/^#(?:studio-|gallery-|ramadan|az4-)/.test(location.hash)) navigate();
   });
   navigate();
 })();

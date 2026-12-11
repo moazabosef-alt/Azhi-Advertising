@@ -8,3 +8,5 @@
 .cart-link{white-space:nowrap}
 .cart-link span{color:inherit}
 @media(max-width:460px){.header .bar{flex-wrap:wrap;row-gap:.35rem}}
+
+.booking-group{display:grid;gap:.75rem}.booking-group-status{font-weight:800;padding:.4rem .7rem;border:1px solid currentColor;border-radius:.55rem;width:fit-content}.booking-pending{color:#9a5808;background:#fff5e0}.booking-accepted{color:#17613a;background:#e7f6eb}.booking-group-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35rem .8rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.75rem 0;margin:.5rem 0}.booking-group-summary dd{margin:0;text-align:end}.booking-group-summary dt:nth-of-type(3),.booking-group-summary dd:nth-of-type(3){font-weight:800;font-size:1.12rem;color:inherit}.order-row:has(.booking-group-summary){flex-wrap:wrap}.order-row>.booking-group-summary{flex-basis:100%}

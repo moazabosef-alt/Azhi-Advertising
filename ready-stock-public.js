@@ -35,6 +35,7 @@ window.azhaReadyAvailability = (() => {
     pending = api.rpc('azha_ready_public_availability', {}).then(data => {
       balances = data;
       document.querySelectorAll('.' + labelClass).forEach(draw);
+      window.dispatchEvent(new Event('azha-stock-balances-loaded'));
     }).catch(() => {}).finally(() => {
       checkedAt = Date.now();
       pending = null;
@@ -59,5 +60,5 @@ window.azhaReadyAvailability = (() => {
   window.addEventListener('focus', () => refresh());
   window.addEventListener('azha-ready-stock-changed', () => refresh(true));
   if (api?.live) setInterval(() => { if (!document.hidden) refresh(); }, 30000);
-  return {mount};
+  return {mount,quantity:id=>balances?.[id]?.available,refresh};
 })();

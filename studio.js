@@ -35,7 +35,7 @@ window.azhaStudio = (() => {
     ['غير المقبول',order=>order.status === 'غير مقبول']
   ];
   const ramadanStages = [
-    ['الواردة',order=>pending.includes(order.status)],
+    ['بانتظار الموافقة',order=>pending.includes(order.status)],
     ['تم قبول الحجز',order=>order.status==='مقبول'],
     ['قيد التنفيذ',order=>active.includes(order.status) && order.status!=='مقبول'],
     ['تم التنفيذ',order=>order.status==='تم الإنجاز'],
@@ -52,6 +52,13 @@ window.azhaStudio = (() => {
     byId('filter').value='';
     drawAdmin();
     drawOrders();
+  });
+  window.addEventListener('azha-booking-accepted',()=>{
+    if(!signedIn)return;
+    if(ramadanView)ramadanStage=1;
+    else if(queue===1)queue=2;
+    byId('filter').value='';
+    drawAdmin();
   });
   const defaults = {categories:[],items:[],slides:[],words:'',slideSeconds:7,hiddenCategories:[],fonts:[],font:'system',categoryGalleries:{},readyPackages:[],benefits:[],appearance:{}};
   const fonts = [['system','خط المتجر الحالي'],['bold','بولد'],['Cairo','القاهرة'],['Tajawal','تجوال'],
@@ -276,16 +283,14 @@ window.azhaStudio = (() => {
 
   function readyCardActions(card,item,closePreview) {
     const lines = item.packages.filter(line=>readyQuantities.includes(line.quantity) && line.price!=null);
-    const table = el('details');
-    table.open = true;
-    table.append(el('summary','جدول الأسعار بالدينار الليبي'),readyPriceTable(lines));
-    const book = button('إضافة الإمساكية لطلب الحجز',()=>{
+    const book = button('اختيار هذه الإمساكية',()=>{
       if (!offerActive(item)) return;
       closePreview?.();
       window.azhaRamadan.choose(item,lines);
     });
     book.disabled = !lines.length;
-    card.append(table,book);
+    card.append(book);
+    // The full price table is deliberately omitted from the customer card.
     window.azhaReadyAvailability?.mount(card,item.id,book,Boolean(item.designCode));
   }
 
@@ -346,9 +351,8 @@ window.azhaStudio = (() => {
       if (discounts.length) mediaWrap.append(el('span','خصم يصل إلى ' + Math.max(...discounts) + '٪','studio-discount-badge'));
       card.append(mediaWrap);
     }
-    card.append(el('h4',item.title));
-    if (ready && item.designCode) card.append(el('p','رقم الإمساكية '+item.designCode,'ready-design-code'));
-    if (item.description) card.append(el('p',item.description));
+    card.append(el('h4',ready && item.designCode ? 'إمساكية رقم '+item.designCode : item.title));
+    if (!ready && item.description) card.append(el('p',item.description));
     if (ready) readyCardActions(card,item);
     else if (item.kind === 'product') {
       const options = item.packages.length ? item.packages : [{quantity:0,ink:'',price:null}];
@@ -427,7 +431,7 @@ window.azhaStudio = (() => {
     if (!category) return;
     if (category.id === 'ramadan') {
       const instructions = el('p','الإمساكيات الجاهزة مطبوعة مسبقًا بأربعة ألوان. نطبع بيانات المحل أو الشركة وأرقام الهواتف في الخانة المخصصة، بالأسود أو بالألوان.');
-      root.append(instructions,el('p','اطّلع على جميع التصاميم، ثم اضغط طلب الحجز واختر الكمية ونوع الطباعة. أكمل بياناتك في النموذج أسفل المعرض لتحصل على رقم ترتيبك.'));
+      root.append(instructions,el('p','اختر رقم الإمساكية من الصور. حدد الكمية وطباعة البيانات، وسيظهر السعر مباشرة. يمكنك إضافة أكثر من موديل إلى حجز واحد.'));
       const offset = el('a','شاهد أوفست الإمساكيات بتصميم خاص');
       offset.href = '#gallery-ramadan-offset';
       offset.className = 'button light';
@@ -444,10 +448,11 @@ window.azhaStudio = (() => {
       root.append(ready);
     }
     const grid = el('div');
-    grid.className = 'studio-grid category-media';
+    grid.className = 'studio-grid category-media' + (id==='ramadan' ? ' ramadan-simple-grid' : '');
     const items = settings.items.filter(item=>item.category===id && offerActive(item));
+    if(id==='ramadan') items.sort((a,b)=>Number(a.designCode||Infinity)-Number(b.designCode||Infinity));
     const shown = new Set(items.filter(item=>item.mediaType==='image').map(item=>publicMedia(item.media)));
-    for (const src of gallerySlides(category).photos) {
+    for (const src of (id==='ramadan' ? [] : gallerySlides(category).photos)) {
       if (shown.has(src)) continue;
       const card = el('article');
       card.className = 'panel studio-card';
@@ -1164,8 +1169,38 @@ window.azhaStudio = (() => {
     }
   }
 
+  function quickTiles() {
+    const active=storeCategories();
+    const photo=id=>{const c=active.find(x=>x.id===id);return c ? gallerySlides(c).photos[0] : '';};
+    const visible=new Set(active.map(c=>c.id));
+    const offers=settings.items.filter(i=>visible.has(i.category)&&i.offerEnd && offerActive(i));
+    const works=settings.items.filter(i=>visible.has(i.category)&&i.kind==='work' && offerActive(i));
+    const cover=items=>items.filter(i=>i.mediaType==='image').map(i=>publicMedia(i.media)).find(Boolean);
+    return [...(active.some(c=>c.id==='ramadan')?[{title:'إمساكيات رمضان',href:'#ramadan',image:photo('ramadan')}]:[]),
+      {title:'المنتجات والمطبوعات',href:'#purchases',image:photo('print')||'images/print.webp'},
+      {title:'عروض الشركة',href:'#az4-offers',image:cover(offers)||'images/hero.webp'},
+      {title:'معرض أعمالنا',href:'#az4-works',image:cover(works)||'images/signs.webp'},
+      ...active.filter(c=>!['ramadan','print'].includes(c.id)).map(c=>({title:c.title,href:'#gallery-'+c.id,image:photo(c.id)||'images/hero.webp'})),
+      {title:'نادي أزهى VIP',href:'#vip',image:'images/handmade.webp'}];
+  }
+  function showCollection(kind){
+    const root=byId('categoryBody');byId('ramadanBooking').hidden=true;
+    const title=el('h1',kind==='offers'?'عروض الشركة':'معرض أعمالنا');title.id='categoryTitle';root.replaceChildren(title);
+    const back=el('a','العودة إلى واجهة الزبائن');back.href='#customer-app';back.className='button light';root.append(back);
+    const visible=new Set(storeCategories().map(c=>c.id));
+    const items=settings.items.filter(i=>visible.has(i.category)&&offerActive(i)&&(kind==='offers'?Boolean(i.offerEnd):i.kind==='work'));
+    const grid=el('div','','studio-grid');for(const i of items)grid.append(makeItemCard(i,family(i)));
+    root.append(items.length?grid:el('p','لا توجد عناصر منشورة في هذا القسم حاليًا.'));
+  }
+  function ramadanModels() {
+    if (!storeCategories().some(category=>category.id==='ramadan')) return [];
+    return settings.items.filter(item=>item.kind==='product' && item.category==='ramadan' && offerActive(item))
+      .sort((a,b)=>Number(a.designCode||Infinity)-Number(b.designCode||Infinity))
+      .map(item=>({item,lines:(item.packages||[]).filter(line=>readyQuantities.includes(line.quantity)&&line.price!=null),
+        image:item.mediaType==='image' ? publicMedia(item.media) : ''}));
+  }
   queueMicrotask(loadSettings);
-  return {available,showGallery,clearSelection,matches:order=>ramadanView ? Boolean(order.ramadanQueue) && ramadanStages[ramadanStage][1](order) : queues[queue][1](order),adminChanged,showFinance,get selection() {
+  return {quickTiles,showCollection,ramadanModels,available,showGallery,clearSelection,matches:order=>ramadanView ? Boolean(order.ramadanQueue) && ramadanStages[ramadanStage][1](order) : queues[queue][1](order),adminChanged,showFinance,get selection() {
     if (!selected) return null;
     return {...selected,quantity:selected.quantity || Number(form.elements.quoteQuantity.value)};
   }};

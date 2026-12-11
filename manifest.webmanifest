@@ -5,7 +5,7 @@
   "description": "خدمات أزهى للدعاية والتصميم والمطبوعات واللافتات والأوفست والأشغال اليدوية.",
   "lang": "ar-LY",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./#customer-app",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#C4C4C4",

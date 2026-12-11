@@ -1,5 +1,5 @@
 #readyStockAdmin[hidden],
-#dashboard:not([data-az2-view="catalog"]) #readyStockAdmin { display: none; }
+#dashboard:not([data-az2-view="catalog"]):not([data-az2-view="stock"]) #readyStockAdmin { display: none; }
 #readyStockDialog { width: min(900px, 95vw); }
 #readyStockList { display: grid; gap: .85rem; }
 .ready-stock-card { padding: .75rem; border: 1px solid var(--line, #ccc); border-radius: .65rem; }

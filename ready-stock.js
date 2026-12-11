@@ -7,6 +7,10 @@
   const dialog = byId('readyStockDialog');
   const message = byId('readyStockMessage');
   const list = byId('readyStockList');
+  const modelSelect=byId('readyStockModel');
+  let cachedDesigns=[];
+  function renderModels(id){list.replaceChildren(...cachedDesigns.filter(d=>!id||d.id===id).map(d=>designCard(d,id)));}
+  modelSelect.onchange=()=>renderModels(modelSelect.value);
   const number = new Intl.NumberFormat('ar-LY');
   let generation = 0;
   const batchAttempts = new Map();
@@ -120,6 +124,10 @@
     card.append(element('p', 'الإجمالي ' + total + ' | المحجوز ' + number.format(design.reserved) +
       ' | المسلّم ' + number.format(design.delivered) + ' | المتاح ' + available));
 
+    if (design.active && design.total !== null && design.total - design.reserved - design.delivered <= 500) {
+      const warning=element('p', 'تنبيه المخزون: المتاح 500 نسخة أو أقل. راجع الكمية قبل إعادة الطباعة.');
+      warning.className='error';card.append(warning);
+    }
     if (design.active) {
       const form = element('form');
       form.className = 'ready-stock-fields';
@@ -168,7 +176,9 @@
     try {
       const designs = await api.adminRpc('azha_ready_stock_report', {});
       if (request !== generation || !canView()) return;
-      list.replaceChildren(...designs.map(design => designCard(design, selectedId)));
+      cachedDesigns=designs.slice().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),undefined,{numeric:true}));
+      modelSelect.replaceChildren(new Option('جميع الموديلات',''),...cachedDesigns.map(d=>new Option((d.code?'إمساكية رقم '+d.code+' — ':'')+d.title,d.id)));
+      modelSelect.value=selectedId||'';renderModels(modelSelect.value);
       message.textContent = designs.length ? success :
         'أضف إمساكية جاهزة كمنتج في إدارة المتجر، ثم ارجع إلى شاشة المخزون.';
     } catch (error) {
@@ -183,7 +193,7 @@
   };
   byId('readyStockClose').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
-    generation++;
+    generation++;cachedDesigns=[];modelSelect.replaceChildren(new Option('جميع الموديلات',''));
     list.replaceChildren();
     message.textContent = '';
   });

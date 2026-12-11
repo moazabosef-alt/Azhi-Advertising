@@ -14,7 +14,7 @@ const inkLabels = {black:'أسود', color:'ألوان'};
 const quantities = {ready:[100,200,300,400,500]};
 const statuses = ['جديد','قيد التجهيز','بانتظار الموافقة على البروفة','معتمد للطباعة','جاهز للتسليم','تم التسليم','قيد الانتظار','مقبول','غير مقبول','قيد الإنجاز','تم الإنجاز','مؤرشف'];
 const statusLabels = {'قيد الانتظار':'قيد الإنشاء','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','تم التسليم':'تم الاستلام'};
-const ramadanStatusLabels = {'جديد':'حجز وارد','قيد الانتظار':'حجز وارد','مقبول':'تم قبول الحجز','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','جاهز للتسليم':'جاهز للتسليم','تم التسليم':'تم التسليم','مؤرشف':'مؤرشف'};
+const ramadanStatusLabels = {'جديد':'بانتظار الموافقة','قيد الانتظار':'بانتظار الموافقة','مقبول':'تم قبول الحجز','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','جاهز للتسليم':'جاهز للتسليم','تم التسليم':'تم التسليم','مؤرشف':'مؤرشف'};
 const requestLabels = {invoice:'طلب فاتورة',pickup:'تنسيق استلام',inquiry:'مراسلة واستفسار'};
 const form = get('orderForm');
 const connection = window.azhaConnection;
@@ -61,7 +61,7 @@ function priceFor() {
 }
 
 function priceLabel(price) {
-  return price === null ? 'عرض سعر بعد المراجعة' : number.format(price) + ' د.ل';
+  return price == null ? 'عرض سعر بعد المراجعة' : number.format(price) + ' د.ل';
 }
 
 function artwork(design) {
@@ -173,8 +173,11 @@ function fulfillmentRows(method) {
   ];
 }
 
+function deliveryAddressFromNotes(notes) {
+  return String(notes||'').replace(/^رقم الإمساكية: [^\n]+(?:\n|$)/,'').match(/^عنوان التوصيل: ([^\n]+)/)?.[1] || '';
+}
 function orderRows(order) {
-  return [...summary(order),...fulfillmentRows(order.fulfillment),['الزبون',order.customer],['الشركة أو الجهة',order.organization || ''],['الهاتف الشخصي',order.personalPhone || ''],['واتساب التواصل',order.whatsapp],
+  return [...summary(order),...fulfillmentRows(order.fulfillment),...(order.fulfillment==='delivery' && deliveryAddressFromNotes(order.notes) ? [['عنوان التوصيل',deliveryAddressFromNotes(order.notes)]] : []),['الزبون',order.customer],['الشركة أو الجهة',order.organization || ''],['الهاتف الشخصي',order.personalPhone || ''],['واتساب التواصل',order.whatsapp],
     ['النص المطبوع',order.business],['الهواتف المطبوعة',order.printedPhones],
     ['العنوان المطبوع',order.printedAddress],['رابط الموقع المطبوع',order.printedLocation],['المواصفات',order.specs],
     ['ملاحظات',order.notes],['المرفقات',number.format(order.files.length)],
@@ -443,6 +446,84 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(url),15000);
 }
 
+function bookingModel(order) {
+  const code=String(order.notes||'').match(/^رقم الإمساكية: ([0-9]+)(?:\n|$)/)?.[1];
+  return code ? 'إمساكية رقم '+code : (order.productTitle || order.design || 'إمساكية');
+}
+function bookingTotal(group) {
+  const known=group.filter(o=>o.price!=null&&String(o.price).trim()!==''&&Number.isFinite(Number(o.price)));
+  if(!known.length)return 'عرض سعر بعد المراجعة';
+  const total=priceLabel(known.reduce((a,o)=>a+Number(o.price),0));
+  return known.length===group.length?total:total+' + أسعار بانتظار المراجعة';
+}
+function bookingGroupSummary(container,group) {
+  const first=group[0];
+  const pending=group.some(bookingPending);
+  const accepted=group.every(o=>o.status==='مقبول');
+  const status=pending?'بانتظار الموافقة':accepted?'تم قبول الحجز':group.every(o=>o.status===first.status)?(ramadanStatusLabels[first.status]||first.status):'حالات تنفيذ متعددة';
+  const header=node('p',status,'booking-group-status '+(pending?'booking-pending':accepted?'booking-accepted':''));
+  header.setAttribute('role','status');
+  container.prepend(header);
+  const details=node('dl',undefined,'booking-group-summary');
+  rows(details,[['رقم واتساب الزبون',first.whatsapp||'غير مسجل'],['إجمالي عدد النسخ',number.format(group.reduce((a,o)=>a+(Number(o.quantity)||0),0))],['إجمالي سعر الإمساكيات',bookingTotal(group)],...fulfillmentRows(first.fulfillment).filter(([label])=>label!=='الدفع'),...(first.fulfillment==='delivery'&&deliveryAddressFromNotes(first.notes)?[['عنوان التوصيل',deliveryAddressFromNotes(first.notes)]]:[])]);
+  container.append(details);
+}
+function bookingWhatsApp(group) {
+  const first=group[0];
+  let phone=String(first.whatsapp||'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/\D/g,'');
+  if(phone.startsWith('00')) phone=phone.slice(2);
+  if(/^0[0-9]{9}$/.test(phone)) phone='218'+phone.slice(1);
+  if(!/^[1-9][0-9]{7,14}$/.test(phone)) return '';
+  const lines=group.map(o=>bookingModel(o)+' — '+number.format(o.quantity)+' نسخة — '+(inkLabels[o.ink]||'')+' — '+priceLabel(o.price));
+  const total=bookingTotal(group);
+  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(['مرحبًا '+(first.customer||''),'معاك شركة أزهى للدعاية والإعلان. تم قبول حجزك رقم '+first.ramadanQueue+'، وبدأت إجراءات التنفيذ. ',...lines,'إجمالي الإمساكيات: '+total,...fulfillmentRows(first.fulfillment).filter(([label])=>label!=='الدفع').map(([label,value])=>label+': '+value),...(first.fulfillment==='delivery'&&deliveryAddressFromNotes(first.notes)?['عنوان التوصيل: '+deliveryAddressFromNotes(first.notes)]:[]),first.fulfillment==='delivery'?'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك لتنسيق الاستلام والتوصيل. يتم الاتفاق على سعر التوصيل مع مندوب التوصيل. شكرًا لثقتك بأزهى.':'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك للاستلام من مقر الشركة. شكرًا لثقتك بأزهى.'].join('\n'));
+}
+const bookingPending=o=>['جديد','قيد الانتظار'].includes(o.status);
+function bookingGroupControls(container,group) {
+  if(!group.length||!canAdmin('orders_update')) return;
+  const pending=group.filter(bookingPending);
+  const valid=group.every(o=>bookingPending(o)||o.status==='مقبول');
+  const href=bookingWhatsApp(group);
+  if(!pending.length && group.every(o=>o.status==='مقبول') && href){
+    const resend=node('a','فتح رسالة القبول على واتساب','button light');resend.href=href;resend.target='_blank';resend.rel='noopener noreferrer';container.append(resend);return;
+  }
+  if(!pending.length||!valid)return;
+  const approve=node('button','الموافقة على الحجز وفتح واتساب','button');approve.type='button';
+  const feedback=node('p','','muted');feedback.setAttribute('role','status');
+  approve.onclick=async()=>{
+    if(approve.disabled||!canAdmin('orders_update'))return;
+    feedback.textContent='جارٍ حفظ الموافقة على جميع موديلات الحجز…';
+    // Open synchronously to avoid mobile popup blocking. No message is sent until the administrator taps Send.
+    const chat=href?window.open('about:blank','_blank'):null;
+    if(chat)chat.opener=null;
+    approve.disabled=true;
+    try{
+      const fetchOrders=()=>connection.live?connection.listOrders():database('readonly',s=>s.getAll());
+      const match=o=>group[0].bookingReference?o.bookingReference===group[0].bookingReference:o.id===group[0].id;
+      const current=(await fetchOrders()).filter(match);
+      if(!current.length||!current.every(o=>bookingPending(o)||o.status==='مقبول'))throw Error('تغيرت حالة الحجز. حدّث القائمة.');
+      if(!canAdmin('orders_update'))throw Error('انتهت صلاحية الجلسة.');
+      if(connection.live){
+        const count=await connection.adminRpc('azha_accept_ramadan_group',{p_id:current[0].id});
+        if(Number(count)!==current.length)throw Error('راجع عدد موديلات الحجز بعد التحديث.');
+      }else{
+        await database('readwrite',store=>{for(const o of current.filter(bookingPending))store.put({...o,status:'مقبول'});});
+      }
+      const checked=(await fetchOrders()).filter(match);
+      if(checked.length!==current.length||!checked.every(o=>o.status==='مقبول'))throw Error('لم يكتمل قبول كل الموديلات. أعد المحاولة.');
+      const url=bookingWhatsApp(checked);
+      // Switch the actual admin queue before handing off to WhatsApp.
+      window.dispatchEvent(new Event('azha-booking-accepted'));
+      await drawOrders();
+      window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));
+      if(!url){if(chat)chat.close();message('dashboardError','تم قبول الحجز، لكن رقم واتساب غير صالح. راجع بيانات الزبون.');return;}
+      // Saving succeeded: navigation failure must not be reported as a save failure.
+      try{if(chat&&!chat.closed)chat.location.href=url;else window.location.assign(url);}
+      catch{message('dashboardError','تم قبول الحجز. استخدم زر فتح رسالة القبول على واتساب من قائمة الحجوزات المقبولة.');}
+    }catch(e){if(chat)chat.close();feedback.textContent='لم يكتمل القبول أو التحقق: '+e.message+'؛ حدّث القائمة للتحقق من حالة الحجز قبل إعادة المحاولة.';approve.disabled=false;}
+  };
+  container.append(approve,feedback);
+}
 function showOrder(order) {
   viewedOrder = order;
   window.azhaStudio?.showFinance(order);
@@ -491,13 +572,15 @@ async function drawOrders() {
       (window.azhaStudio?.matches(order) ?? true) && (!status || order.status === status) &&
       [order.id,order.business,order.customer,order.organization,order.bookingReference,order.ramadanQueue].some(value => String(value ?? '').toLowerCase().includes(search))
     );
+    const matchingRefs=new Set(visible.map(o=>o.bookingReference).filter(Boolean));
+    const visibleIds=new Set(visible.map(o=>o.id));
     const cards = [];
-    for (const order of visible) {
+    for (const order of all.filter(o=>visibleIds.has(o.id)||(o.bookingReference&&matchingRefs.has(o.bookingReference)))) {
       const card = node('article',undefined,'panel order-row');
       const text = node('div');
-      const title = order.productTitle || services[order.service];
+      const title = order.ramadanQueue ? bookingModel(order) : (order.productTitle || services[order.service]);
       if (order.bookingReference) {
-        text.append(node('strong',title + ' · ' + number.format(order.quantity)),
+        text.append(node('strong',title + ' · ' + number.format(order.quantity) + ' نسخة · '+(inkLabels[order.ink]||'')+' · '+priceLabel(order.price)),
           node('p',ramadanStatusLabels[order.status] || order.status));
       } else {
         text.append(node('h3',order.organization || order.business),node('p',order.id + ' · ' + (statusLabels[order.status] || order.status)),
@@ -519,11 +602,12 @@ async function drawOrders() {
       };
       card.append(text,open);
       if (!order.bookingReference) {
+        if(order.ramadanQueue) {bookingGroupSummary(card,[order]);bookingGroupControls(card,[order]);}
         cards.push(card);
         continue;
       }
       if (!bookings.has(order.bookingReference)) {
-        const booking = node('section',undefined,'panel');
+        const booking = node('section',undefined,'panel booking-group');
         booking.append(node('h3','حجز رقم ' + number.format(order.ramadanQueue)),
           node('p','صاحب الحجز: ' + order.customer + ' · الشركة: ' + (order.organization || order.business)));
         bookings.set(order.bookingReference,booking);
@@ -531,6 +615,7 @@ async function drawOrders() {
       }
       bookings.get(order.bookingReference).append(card);
     }
+    for(const [reference,card] of bookings) {const group=all.filter(o=>o.bookingReference===reference);bookingGroupSummary(card,group);bookingGroupControls(card,group);}
     get('orders').replaceChildren(...(cards.length ? cards : [node('p','ما فيش طلبات مطابقة.','panel')]));
     message('dashboardError');
   } catch {

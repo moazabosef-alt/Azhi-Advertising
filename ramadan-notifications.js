@@ -16,6 +16,7 @@
   let soundEnabled = false;
   let nextReminder = null;
   let lastMinutes;
+  let lastUnread=null;
   let currentView = '';
   let loadedSettings = null;
 
@@ -27,7 +28,7 @@
     if (!soundEnabled) return;
     status.textContent = loadedSettings?.enabled
       ? 'الصوت مفعّل في هذه الصفحة. يرن مع وجود حجز غير مقروء كل '+countFormat.format(loadedSettings.minutes)+' دقيقة.'
-      : 'الصوت مفعّل على الجهاز. فعّل التذكير الدوري من قسم التنبيهات لتحديد موعد الرنين.';
+      : 'الصوت مفعّل للحجوزات الجديدة أثناء فتح لوحة الإدارة. يمكنك أيضًا تفعيل التذكير الدوري من قسم التنبيهات.';
   }
 
   function playTone() {
@@ -60,6 +61,8 @@
       badge.textContent = countFormat.format(unread);
       bell.setAttribute('aria-label',unread ? 'حجوزات الإمساكيات، '+countFormat.format(unread)+' غير مقروءة' : 'حجوزات الإمساكيات');
       const now = Date.now();
+      if(soundEnabled && lastUnread!==null && unread>lastUnread) playTone();
+      lastUnread=unread;
       if (!unread || !settings.enabled || !soundEnabled) nextReminder = null;
       else if (nextReminder === null || lastMinutes !== minutes) nextReminder = now + minutes * 60000;
       else if (now >= nextReminder) {
@@ -103,6 +106,7 @@
     clearInterval(timer);
     epoch++;
     nextReminder = null;
+    lastUnread=null;
     soundEnabled = false;
     loadedSettings = null;
     badge.hidden = true;

@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="icons/azha-apple-180.png">
 <meta name="apple-mobile-web-app-title" content="أزهى">
 <script src="appearance.js?v=colors-motion-1"></script>
-<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=multi-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=ramadan-admin-1" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
-<script src="storefront.js" defer></script><script src="ready-stock-public.js?v=ready-cards-1" defer></script><script src="studio.js?v=ramadan-admin-1" defer></script><script src="ramadan.js?v=ramadan-admin-1" defer></script><script src="admin-v2.js?v=ramadan-admin-1" defer></script><script src="azha-business.js?v=price-modes-2" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css?v=ramadan-admin-1"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
+<script src="install.js" defer></script><link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="connection.js?v=multi-booking-1" defer></script><script src="whatsapp.js" defer></script><script src="app.js?v=azha-42" defer></script><script src="catalog-search.js" defer></script><script src="engagement.js" defer></script><script src="vip-admin.js" defer></script><script src="staff.js" defer></script>
+<script src="storefront.js?v=4-preview-1" defer></script><script src="ready-stock-public.js?v=4-preview-1" defer></script><script src="studio.js?v=4-preview-1" defer></script><script src="ramadan.js?v=4-preview-1" defer></script><script src="admin-v2.js?v=4-preview-1" defer></script><script src="azha-finance-tools.js?v=1" defer></script><script src="azha-business.js?v=4-1" defer></script><script src="admin-alerts.js" defer></script><link rel="stylesheet" href="admin-v2.css?v=ramadan-admin-1"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="storefront.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="community-counters.css"><link rel="stylesheet" href="azha-brand.css?v=colors-motion-1">
 <style>
 .brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
-<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script><link rel="stylesheet" href="ready-stock.css?v=2"><script src="ready-stock.js?v=2" defer></script><link rel="stylesheet" href="ramadan-season.css"><link rel="stylesheet" href="ramadan-cards.css?v=ramadan-admin-1"><script src="ramadan-notifications.js" defer></script></head>
+<link rel="stylesheet" href="category-motion.css"><script src="category-motion.js" defer></script><link rel="stylesheet" href="ready-stock.css?v=4-preview-1"><script src="ready-stock.js?v=4-1" defer></script><link rel="stylesheet" href="ramadan-season.css"><link rel="stylesheet" href="ramadan-cards.css?v=azha-33"><script src="ramadan-notifications.js?v=4-preview-1" defer></script><link rel="stylesheet" href="azha-v4.css?v=1"><script src="azha-v4.js?v=1" defer></script></head>
 <body>
 <dialog class="intro" id="intro" aria-labelledby="introTitle">
   <div class="intro-brand">
@@ -27,7 +27,7 @@
   <form method="dialog"><button id="skipIntro" type="submit" autofocus>تخطّي المقدمة</button></form>
 </dialog>
 <header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><div class="header-actions">
-<a class="button light compact" href="#dashboard" id="backToAdmin" hidden>الإدارة</a>
+<a class="button light compact" href="#dashboard" id="backToAdmin" hidden>الإدارة</a><a class="button light compact" id="az4AdminEntry" href="?admin=1#dashboard">🔒 الإدارة</a>
 <a class="button light compact" href="#purchases">المشتريات</a>
 <button class="button light compact" id="ramadanBell" type="button" hidden>🔔 حجوزات الإمساكيات <strong id="ramadanUnread" hidden></strong></button>
 <button class="button compact menu-trigger" id="openStoreMenu" type="button" aria-haspopup="dialog"><span aria-hidden="true">☰</span> الأقسام</button>
@@ -55,6 +55,7 @@
 <button type="button" id="pauseSlides" class="button" aria-label="إيقاف تبديل الصور">إيقاف</button>
 <button type="button" id="nextSlide" class="button" aria-label="الصورة التالية">›</button>
 </div></div></div></section>
+<section class="wrap az4-entry"><a class="button az4-entry-link" href="#customer-app"><strong>الدخول إلى تطبيق أزهى</strong><small>واجهة الزبائن — لتسهيل تصفح خدماتنا وطلباتكم</small><span aria-hidden="true">←</span></a></section>
 <section class="wrap ramadan-season" id="ramadanSeason" aria-label="الخدمة الموسمية">
 <a class="ramadan-season-link" href="#ramadan"><span class="ramadan-season-mark" aria-hidden="true">☾</span><span><small>لفترة محدودة</small><strong>حجز إمساكيات شهر رمضان المبارك</strong></span><span class="ramadan-season-arrow" aria-hidden="true">←</span></a>
 </section>
@@ -79,6 +80,7 @@
 <button class="button like" id="likeButton" type="button" aria-pressed="false">♡ أعجبني الموقع</button></div>
 </div><p id="communityNotice" role="status" hidden></p></section>
 </div>
+<section class="wrap section" id="customer-app" hidden><div class="az4-app-hero"><img src="icons/azha-192.png" alt="" width="64" height="64"><div><h1>أزهى للدعاية والإعلان</h1><p>تصفح خدماتنا واختر ما يناسبك</p></div><a class="button light" href="#home">الموقع الرئيسي</a></div><div id="az4Tiles" class="az4-tiles"></div><div class="actions"><button type="button" class="button light" id="az4Install">تثبيت التطبيق على الهاتف</button><a class="button light" href="#cart">سلة الطلبات</a></div></section>
 <section class="wrap section category-view" id="categoryView" hidden aria-labelledby="categoryTitle">
   <a class="text-link" href="#services">كل أقسام أزهى</a>
   <div id="categoryBody"></div>
@@ -90,14 +92,21 @@
     <p id="ramadanSelectionCount" role="status" hidden></p>
     <form id="ramadanForm">
       <div id="ramadanProduct"></div>
+      <p id="ramadanEstimate" class="muted azha-live-total" aria-live="polite"></p>
+      <button type="button" class="button" id="ramadanContinue" disabled>التالي: بيانات الحجز</button>
+      <div id="ramadanCustomerStep" hidden>
 
       <fieldset><legend>بيانات صاحب الحجز</legend>
         <label>الاسم الشخصي<input name="customer" required minlength="2" maxlength="90" autocomplete="name"></label>
         <label>اسم الشركة أو الجهة<input name="organization" required minlength="2" maxlength="120" autocomplete="organization"></label>
-        <label>رقم الهاتف الشخصي<input name="personalPhone" type="tel" dir="ltr" required maxlength="24" autocomplete="tel"></label>
+        <label>رقم الهاتف الشخصي (اختياري، إن كان مختلفًا عن واتساب)<input name="personalPhone" type="tel" dir="ltr" maxlength="24" autocomplete="tel"></label>
         <label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" required maxlength="24"></label>
       </fieldset>
-      <fieldset><legend>البيانات المطبوعة</legend>
+      <fieldset class="ramadan-fulfillment"><legend>كيف تبي تستلم طلبك؟</legend>
+        <label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label>
+        <div id="ramadanDeliveryFields" hidden><label>عنوان التوصيل (المدينة، المنطقة، أقرب معلم)<textarea name="deliveryAddress" maxlength="200" rows="2" autocomplete="street-address" disabled></textarea></label><p class="ramadan-delivery-note">رسوم التوصيل غير مشمولة في سعر الإمساكيات، ويتم الاتفاق على السعر مع مندوب التوصيل.</p></div>
+      </fieldset>
+      <details class="panel"><summary>بيانات الطباعة والشعار والملاحظات (اختياري)</summary><fieldset><legend>البيانات المطبوعة</legend>
         <label>الاسم المطبوع، إذا كان مختلفًا عن اسم الشركة<input name="printedName" maxlength="120"></label>
         <label>أرقام الهواتف المطبوعة (اختياري)<input name="printedPhones" maxlength="150"></label>
         <label>العنوان المطبوع (اختياري)<input name="printedAddress" maxlength="200"></label>
@@ -105,22 +114,25 @@
       </fieldset>
       <label>الشعار أو الصور والمرفقات، حتى 10 ملفات<input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
       <label>ملاحظات الحجز (اختياري)<textarea name="notes" maxlength="700" rows="3"></textarea></label>
-      <label class="consent"><input type="checkbox" name="telegramConsent"> أوافق على إرسال تفاصيل حجزي إلى فريق أزهى عبر تليجرام.</label>
-      <p id="ramadanEstimate" class="muted" aria-live="polite"></p>
+      </details><label class="consent"><input type="checkbox" name="telegramConsent"> أوافق على إرسال تفاصيل حجزي إلى فريق أزهى عبر تليجرام.</label>
       <p id="ramadanReviewHint" class="muted">أكمل الخانات المطلوبة حتى تظهر لك الفاتورة.</p>
-      <button type="submit" class="button" hidden>عرض الفاتورة قبل الحجز والإرسال</button>
+      <button type="submit" class="button" hidden>مراجعة الحجز والسعر</button>
+      </div>
       <section id="ramadanInvoice" class="panel receipt ramadan-invoice" tabindex="-1" aria-labelledby="ramadanInvoiceTitle" hidden>
         <h3 id="ramadanInvoiceTitle">مراجعة الفاتورة</h3>
         <dl id="ramadanInvoiceRows"></dl>
         <div class="ramadan-invoice-total"><span>إجمالي الإمساكيات</span> <strong id="ramadanInvoiceTotal"></strong></div>
-      <label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label>
         <p id="ramadanDeliveryNote" class="ramadan-delivery-note" role="status" hidden>هذا السعر غير شامل للتوصيل.</p>
-        <p>لتثبيت الحجز، راجع الفاتورة ثم اضغط «إرسال الطلب».</p>
+        <p>راجع الحجز ثم أرسله. سيبقى بانتظار موافقة الشركة، ويصلك القبول على واتساب.</p>
         <div class="actions"><button type="button" class="button" id="ramadanSend">إرسال الطلب</button><button type="button" class="button light" id="ramadanEdit">تعديل البيانات</button></div>
       </section>
       <p id="ramadanError" class="error" role="alert" hidden></p>
     </form>
     <div id="ramadanReceipt" class="panel receipt" aria-labelledby="ramadanReceiptTitle" tabindex="-1" hidden></div>
+    <dialog id="ramadanModelPicker" aria-labelledby="ramadanPickerTitle">
+      <div class="ramadan-picker-head"><h3 id="ramadanPickerTitle">اختر رقم الإمساكية</h3><button type="button" class="button light" id="ramadanPickerClose">إغلاق</button></div>
+      <p class="muted">اختر أي موديل متاح لإضافته إلى السلة.</p><div id="ramadanPickerItems" class="ramadan-picker-grid"></div>
+    </dialog>
     <dialog id="ramadanSuccess" aria-labelledby="ramadanSuccessTitle">
       <div id="ramadanSuccessCard"></div>
       <form method="dialog"><button type="submit" class="button">عرض الإيصال</button></form>
@@ -195,7 +207,7 @@
 <footer><div class="wrap bar"><strong>أزهى للدعاية والإعلان</strong><nav aria-label="روابط أزهى"><a href="#services">الخدمات</a> · <a href="#vip">VIP</a> · <a class="azha-admin-link" href="?admin=1#dashboard">⚙ الإدارة</a><a id="contactWhatsApp" class="footer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع أزهى</a></nav></div></footer>
 <dialog id="review"><div class="dialog-head"><h2 id="reviewTitle">راجع السلة قبل الإرسال</h2><button type="button" class="plain" data-close="review" aria-label="إغلاق">×</button></div><ul id="reviewCart" hidden></ul><dl id="details"></dl><p id="saveError" class="error" role="alert" hidden></p><div class="actions"><button class="button" id="confirm" type="button">تأكيد وإرسال الطلب التجريبي</button><button class="button light" type="button" data-close="review">تعديل البيانات</button></div></dialog>
 <dialog id="preview"><div class="dialog-head"><h2 id="previewTitle">عرض التصميم</h2><button type="button" class="plain" data-close="preview" aria-label="إغلاق">×</button></div><div id="previewArt"></div><button type="button" class="button" id="bookPreview">احجز هذا التصميم</button></dialog>
-<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="ramadanConfirmHelp" class="muted" hidden>لتأكيد هذا التصميم، اختَر «مقبول» ثم اضغط «حفظ الحالة».</p><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
+<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="ramadanConfirmHelp" class="muted" hidden>لقبول جميع موديلات الحجز دفعة واحدة وإرسال رسالة واتساب، استخدم زر الموافقة في قائمة الحجوزات.</p><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
 <dialog id="vipDialog" aria-labelledby="vipTitle"><div class="dialog-head"><h2 id="vipTitle">عضوية أزهى VIP</h2><button class="plain" type="button" data-close="vipDialog" aria-label="إغلاق">×</button></div><form id="vipForm"><label>الاسم<input name="name" minlength="2" maxlength="90" required></label><label>رقم واتساب<input name="phone" type="tel" dir="ltr" maxlength="24" required></label><label class="consent"><input name="consent" type="checkbox" required> أوافق على حفظ بيانات العضوية والتواصل معي بخصوص عروض أزهى.</label><p id="vipError" class="error" role="alert" hidden></p><button class="button" type="submit">تأكيد العضوية</button></form></dialog>
 <dialog id="adminSecurity" aria-labelledby="adminSecurityTitle"><h2 id="adminSecurityTitle">تنبيه أمني</h2><p>تم إدخال بيانات دخول غير صحيحة مرتين. راجع البيانات وحاول من جديد.</p><form method="dialog"><button class="button">حسنًا</button></form></dialog>
 <dialog id="staffDialog" aria-labelledby="staffTitle">
@@ -222,7 +234,7 @@
 </dialog>
 <dialog id="readyStockDialog"><div class="dialog-head"><h2>مخزون الإمساكيات الجاهزة</h2><button id="readyStockClose" type="button" class="plain" aria-label="إغلاق">×</button></div>
 <p>المتاح للحجز = إجمالي المخزون المسجّل − المحجوز − المسلّم.</p>
-<p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog><dialog id="readyDesignPreview" aria-labelledby="readyDesignTitle">
+<label>اختر رقم الإمساكية <select id="readyStockModel"><option value="">جميع الموديلات</option></select></label><p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog><dialog id="readyDesignPreview" aria-labelledby="readyDesignTitle">
   <div class="dialog-head"><h2 id="readyDesignTitle"></h2><form method="dialog"><button type="submit" class="plain" aria-label="إغلاق">×</button></form></div>
   <div id="readyDesignContents"></div>
 </dialog>
