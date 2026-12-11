@@ -6,6 +6,7 @@ window.azhaReadyAvailability = (() => {
   const cards = new WeakMap();
   const labelClass = 'ready-stock-availability';
   let balances;
+  let failed = false;
   let checkedAt = 0;
   let pending;
   let refreshAfterPending = false;
@@ -14,6 +15,15 @@ window.azhaReadyAvailability = (() => {
     const {id, book, bookDisabled, hasCode} = cards.get(label);
     const entry = balances?.[id];
     const quantity = entry?.available;
+    if (failed) {
+      label.hidden = false;
+      label.textContent = 'تعذّر تحديث الكمية حاليًا؛ يتم التحقق عند الحجز.';
+      label.classList.remove('ready-stock-empty');
+      label.classList.add('ready-stock-unconfirmed');
+      book.disabled = bookDisabled || quantity === 0;
+      return;
+    }
+    label.classList.remove('ready-stock-unconfirmed');
     label.hidden = !Number.isSafeInteger(quantity);
     if (label.hidden) {
       book.disabled = bookDisabled;
@@ -33,10 +43,15 @@ window.azhaReadyAvailability = (() => {
     }
     if (!force && Date.now() - checkedAt < 25000) return;
     pending = api.rpc('azha_ready_public_availability', {}).then(data => {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid stock response');
       balances = data;
+      failed = false;
       document.querySelectorAll('.' + labelClass).forEach(draw);
       window.dispatchEvent(new Event('azha-stock-balances-loaded'));
-    }).catch(() => {}).finally(() => {
+    }).catch(() => {
+      failed = true;
+      document.querySelectorAll('.' + labelClass).forEach(draw);
+    }).finally(() => {
       checkedAt = Date.now();
       pending = null;
       if (refreshAfterPending) {

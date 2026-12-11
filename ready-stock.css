@@ -12,3 +12,5 @@
 .ready-stock-availability { margin: .75rem 0 0; padding: .55rem .75rem; border: 1px solid var(--line, #ccc); border-inline-start: 4px solid var(--azha-primary, #7030a0); border-radius: .55rem; font-weight: 650; }
 .ready-stock-empty { border-inline-start-color: var(--azha-accent, #d60087); }
 .ready-stock-batches { margin-top: .65rem; }
+
+.ready-stock-unconfirmed { border-inline-start-color: #b7791f; font-weight: 500; }

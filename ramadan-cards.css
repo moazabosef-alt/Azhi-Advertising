@@ -103,3 +103,23 @@
 .ramadan-selection-heading img{width:64px;height:54px;object-fit:contain;border-radius:.4rem}
 #ramadanDeliveryFields[hidden]{display:none!important}
 @media(max-width:370px){.ramadan-picker-grid{grid-template-columns:1fr}}
+
+/* V4.2.1: keep the Ramadan design completely visible on every screen. */
+.ramadan-simple-grid .studio-media-wrap > .studio-discount-badge {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: .3rem 0 0 auto;
+  padding: .15rem .45rem;
+  font-size: .75rem;
+  line-height: 1.4;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  border-radius: 999px;
+}
