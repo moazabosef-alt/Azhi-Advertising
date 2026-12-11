@@ -14,7 +14,7 @@ const inkLabels = {black:'أسود', color:'ألوان'};
 const quantities = {ready:[100,200,300,400,500]};
 const statuses = ['جديد','قيد التجهيز','بانتظار الموافقة على البروفة','معتمد للطباعة','جاهز للتسليم','تم التسليم','قيد الانتظار','مقبول','غير مقبول','قيد الإنجاز','تم الإنجاز','مؤرشف'];
 const statusLabels = {'قيد الانتظار':'قيد الإنشاء','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','تم التسليم':'تم الاستلام'};
-const ramadanStatusLabels = {'جديد':'بانتظار الموافقة','قيد الانتظار':'بانتظار الموافقة','مقبول':'تم قبول الحجز','قيد الإنجاز':'قيد التنفيذ','تم الإنجاز':'تم التنفيذ','جاهز للتسليم':'جاهز للتسليم','تم التسليم':'تم التسليم','مؤرشف':'مؤرشف'};
+const ramadanStatusLabels = {'جديد':'بانتظار الموافقة','قيد الانتظار':'بانتظار الموافقة','مقبول':'قيد التجهيز (تم قبول الحجز)','قيد التجهيز':'قيد التجهيز','قيد الإنجاز':'قيد التجهيز','تم الإنجاز':'تم التجهيز — جاهز للتسليم','جاهز للتسليم':'تم التجهيز — جاهز للتسليم','تم التسليم':'تم التسليم','غير مقبول':'تم إلغاء الطلبية','مؤرشف':'مؤرشف'};
 const requestLabels = {invoice:'طلب فاتورة',pickup:'تنسيق استلام',inquiry:'مراسلة واستفسار'};
 const form = get('orderForm');
 const connection = window.azhaConnection;
@@ -459,16 +459,24 @@ function bookingTotal(group) {
 function bookingGroupSummary(container,group) {
   const first=group[0];
   const pending=group.some(bookingPending);
-  const accepted=group.every(o=>o.status==='مقبول');
-  const status=pending?'بانتظار الموافقة':accepted?'تم قبول الحجز':group.every(o=>o.status===first.status)?(ramadanStatusLabels[first.status]||first.status):'حالات تنفيذ متعددة';
+  const accepted=group.every(bookingWorking);
+  const status=pending?'بانتظار الموافقة':accepted?'قيد التجهيز — تم قبول الحجز':group.every(bookingReady)?'تم التجهيز — جاهز للتسليم':group.every(o=>o.status===first.status)?(ramadanStatusLabels[first.status]||first.status):'حالات تنفيذ متعددة';
   const header=node('p',status,'booking-group-status '+(pending?'booking-pending':accepted?'booking-accepted':''));
   header.setAttribute('role','status');
   container.prepend(header);
   const details=node('dl',undefined,'booking-group-summary');
   rows(details,[['رقم واتساب الزبون',first.whatsapp||'غير مسجل'],['إجمالي عدد النسخ',number.format(group.reduce((a,o)=>a+(Number(o.quantity)||0),0))],['إجمالي سعر الإمساكيات',bookingTotal(group)],...fulfillmentRows(first.fulfillment).filter(([label])=>label!=='الدفع'),...(first.fulfillment==='delivery'&&deliveryAddressFromNotes(first.notes)?[['عنوان التوصيل',deliveryAddressFromNotes(first.notes)]]:[])]);
   container.append(details);
+  if(group.some(o=>o.bookingEditedAt)){
+    const latest=group.map(o=>o.bookingEditedAt||'').sort().pop();
+    container.append(node('p','✎ تم تعديل الطلبية — '+new Date(latest).toLocaleString('ar-LY'),'muted'));
+    const history=node('details');history.append(node('summary','سجل التعديلات السابقة'));
+    for(const o of group)for(const h of (o.bookingEditHistory||[]))history.append(node('p',bookingModel(o)+' · '+new Date(h.at).toLocaleString('ar-LY')+' · '+h.quantity+' نسخة · '+(inkLabels[h.ink]||h.ink)+' · '+priceLabel(h.price)));
+    container.append(history);
+  }
+  if(group.every(o=>o.status==='غير مقبول'))container.append(node('p','سبب الإلغاء: '+(first.cancelReason||'لم يُسجل')+(first.cancelledAt?' · '+new Date(first.cancelledAt).toLocaleString('ar-LY'):''),'muted'));
 }
-function bookingWhatsApp(group) {
+function bookingWhatsApp(group,edited=false) {
   const first=group[0];
   let phone=String(first.whatsapp||'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/\D/g,'');
   if(phone.startsWith('00')) phone=phone.slice(2);
@@ -476,61 +484,121 @@ function bookingWhatsApp(group) {
   if(!/^[1-9][0-9]{7,14}$/.test(phone)) return '';
   const lines=group.map(o=>bookingModel(o)+' — '+number.format(o.quantity)+' نسخة — '+(inkLabels[o.ink]||'')+' — '+priceLabel(o.price));
   const total=bookingTotal(group);
-  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(['مرحبًا '+(first.customer||''),'معاك شركة أزهى للدعاية والإعلان. تم قبول حجزك رقم '+first.ramadanQueue+'، وبدأت إجراءات التنفيذ. ',...lines,'إجمالي الإمساكيات: '+total,...fulfillmentRows(first.fulfillment).filter(([label])=>label!=='الدفع').map(([label,value])=>label+': '+value),...(first.fulfillment==='delivery'&&deliveryAddressFromNotes(first.notes)?['عنوان التوصيل: '+deliveryAddressFromNotes(first.notes)]:[]),first.fulfillment==='delivery'?'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك لتنسيق الاستلام والتوصيل. يتم الاتفاق على سعر التوصيل مع مندوب التوصيل. شكرًا لثقتك بأزهى.':'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك للاستلام من مقر الشركة. شكرًا لثقتك بأزهى.'].join('\n'));
+  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(['مرحبًا '+(first.customer||''),'معاك شركة أزهى للدعاية والإعلان. '+(edited?'تم تعديل حجزك رقم ':'تم قبول حجزك رقم ')+first.ramadanQueue+(edited?'، وهذه تفاصيله بعد التعديل.':'، وبدأت إجراءات التنفيذ. '),...lines,'إجمالي الإمساكيات: '+total,...fulfillmentRows(first.fulfillment).filter(([label])=>label!=='الدفع').map(([label,value])=>label+': '+value),...(first.fulfillment==='delivery'&&deliveryAddressFromNotes(first.notes)?['عنوان التوصيل: '+deliveryAddressFromNotes(first.notes)]:[]),first.fulfillment==='delivery'?'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك لتنسيق الاستلام والتوصيل. يتم الاتفاق على سعر التوصيل مع مندوب التوصيل. شكرًا لثقتك بأزهى.':'يرجى انتظار اتصال الشركة عند جاهزية طلبيتك للاستلام من مقر الشركة. شكرًا لثقتك بأزهى.'].join('\n'));
 }
 const bookingPending=o=>['جديد','قيد الانتظار'].includes(o.status);
+const bookingWorking=o=>['مقبول','قيد التجهيز','قيد الإنجاز','بانتظار الموافقة على البروفة','معتمد للطباعة'].includes(o.status);
+const bookingReady=o=>['تم الإنجاز','جاهز للتسليم'].includes(o.status);
 function bookingGroupControls(container,group) {
   if(!group.length||!canAdmin('orders_update')) return;
-  const pending=group.filter(bookingPending);
-  const valid=group.every(o=>bookingPending(o)||o.status==='مقبول');
+  const pending=group.some(bookingPending);
   const href=bookingWhatsApp(group);
-  if(!pending.length && group.every(o=>o.status==='مقبول') && href){
-    const resend=node('a','فتح رسالة القبول على واتساب','button light');resend.href=href;resend.target='_blank';resend.rel='noopener noreferrer';container.append(resend);return;
-  }
-  if(!pending.length||!valid)return;
-  const approve=node('button','الموافقة على الحجز وفتح واتساب','button');approve.type='button';
   const feedback=node('p','','muted');feedback.setAttribute('role','status');
-  approve.onclick=async()=>{
-    if(approve.disabled||!canAdmin('orders_update'))return;
-    feedback.textContent='جارٍ حفظ الموافقة على جميع موديلات الحجز…';
-    // Open synchronously to avoid mobile popup blocking. No message is sent until the administrator taps Send.
-    const chat=href?window.open('about:blank','_blank'):null;
-    if(chat)chat.opener=null;
-    approve.disabled=true;
-    try{
-      const fetchOrders=()=>connection.live?connection.listOrders():database('readonly',s=>s.getAll());
-      const match=o=>group[0].bookingReference?o.bookingReference===group[0].bookingReference:o.id===group[0].id;
-      const current=(await fetchOrders()).filter(match);
-      if(!current.length||!current.every(o=>bookingPending(o)||o.status==='مقبول'))throw Error('تغيرت حالة الحجز. حدّث القائمة.');
-      if(!canAdmin('orders_update'))throw Error('انتهت صلاحية الجلسة.');
-      if(connection.live){
-        const count=await connection.adminRpc('azha_accept_ramadan_group',{p_id:current[0].id});
-        if(Number(count)!==current.length)throw Error('راجع عدد موديلات الحجز بعد التحديث.');
-      }else{
-        await database('readwrite',store=>{for(const o of current.filter(bookingPending))store.put({...o,status:'مقبول'});});
-      }
-      const checked=(await fetchOrders()).filter(match);
-      if(checked.length!==current.length||!checked.every(o=>o.status==='مقبول'))throw Error('لم يكتمل قبول كل الموديلات. أعد المحاولة.');
-      const url=bookingWhatsApp(checked);
-      // Switch the actual admin queue before handing off to WhatsApp.
-      window.dispatchEvent(new Event('azha-booking-accepted'));
-      await drawOrders();
-      window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));
-      if(!url){if(chat)chat.close();message('dashboardError','تم قبول الحجز، لكن رقم واتساب غير صالح. راجع بيانات الزبون.');return;}
-      // Saving succeeded: navigation failure must not be reported as a save failure.
-      try{if(chat&&!chat.closed)chat.location.href=url;else window.location.assign(url);}
-      catch{message('dashboardError','تم قبول الحجز. استخدم زر فتح رسالة القبول على واتساب من قائمة الحجوزات المقبولة.');}
-    }catch(e){if(chat)chat.close();feedback.textContent='لم يكتمل القبول أو التحقق: '+e.message+'؛ حدّث القائمة للتحقق من حالة الحجز قبل إعادة المحاولة.';approve.disabled=false;}
-  };
-  container.append(approve,feedback);
+  const actions=node('div',undefined,'actions');
+  const fetchOrders=()=>connection.live?connection.listOrders():database('readonly',s=>s.getAll());
+  const match=o=>o.service==='ready'&&(group[0].bookingReference?o.bookingReference===group[0].bookingReference:o.id===group[0].id);
+  function action(label,target,allowed,{approval=false,confirmText=''}={}){
+    const b=node('button',label,'button');b.type='button';
+    b.onclick=async()=>{
+      if(b.disabled||!canAdmin('orders_update'))return;
+      if(confirmText&&!window.confirm(confirmText))return;
+      const chat=approval&&href?window.open('about:blank','_blank'):null;
+      if(chat)chat.opener=null;
+      const buttons=Array.from(actions.querySelectorAll('button'));buttons.forEach(x=>x.disabled=true);
+      feedback.textContent='جارٍ حفظ حالة الحجز بالكامل…';
+      try{
+        const current=(await fetchOrders()).filter(match);
+        if(current.length!==group.length||!current.every(allowed))throw Error('تغيرت حالة الحجز. حدّث القائمة.');
+        if(!canAdmin('orders_update'))throw Error('انتهت صلاحية الجلسة.');
+        if(connection.live){
+          const count=await connection.adminRpc('azha_ramadan_group_stage',{p_id:current[0].id,p_stage:target});
+          if(Number(count)!==current.length)throw Error('راجع عدد الموديلات بعد التحديث.');
+        }else{
+          await database('readwrite',store=>{for(const o of current)store.put({...o,status:target,archivedAt:target==='تم التسليم'?(o.archivedAt||new Date().toISOString()):null});});
+        }
+        const checked=(await fetchOrders()).filter(match);
+        if(checked.length!==current.length||!checked.every(o=>o.status===target))throw Error('لم يكتمل حفظ الحالة. حدّث القائمة.');
+        window.dispatchEvent(new CustomEvent('azha-booking-stage',{detail:target}));
+        await drawOrders();
+        window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));
+        if(approval){
+          const url=bookingWhatsApp(checked);
+          if(!url){if(chat)chat.close();message('dashboardError','تم قبول الحجز ونقله إلى قيد التجهيز، لكن رقم واتساب غير صالح.');return;}
+          try{if(chat&&!chat.closed)chat.location.href=url;else window.location.assign(url);}
+          catch{message('dashboardError','تم قبول الحجز. استخدم زر فتح رسالة القبول في قائمة قيد التجهيز.');}
+        }
+      }catch(e){if(chat)chat.close();feedback.textContent='تعذّر حفظ الحالة أو التحقق منها: '+e.message+'؛ حدّث القائمة قبل إعادة المحاولة.';buttons.forEach(x=>x.disabled=false);}
+    };
+    actions.append(b);
+  }
+  if(pending&&group.every(o=>bookingPending(o)||['مقبول','قيد التجهيز'].includes(o.status)))
+    action('الموافقة على الحجز وفتح واتساب','قيد التجهيز',o=>bookingPending(o)||['مقبول','قيد التجهيز'].includes(o.status),{approval:true});
+  else if(group.some(bookingWorking)&&group.every(o=>bookingWorking(o)||bookingReady(o)))
+    action('تم التجهيز — جاهز للتسليم','جاهز للتسليم',o=>bookingWorking(o)||bookingReady(o),{confirmText:'هل انتهى تجهيز جميع موديلات هذا الحجز؟'});
+  else if(group.some(bookingReady)&&group.every(o=>bookingReady(o)||o.status==='تم التسليم'))
+    action('تم تسليم الطلب للزبون','تم التسليم',o=>bookingReady(o)||o.status==='تم التسليم',{confirmText:'هل تم تسليم جميع موديلات الحجز فعليًا للزبون؟'});
+  if(!pending&&group.every(bookingWorking)&&href){
+    const resend=node('a','فتح رسالة القبول على واتساب','button light');resend.href=href;resend.target='_blank';resend.rel='noopener noreferrer';actions.append(resend);
+  }
+  const editAllowed=group.every(o=>bookingPending(o)||bookingWorking(o));
+  const cancelAllowed=group.every(o=>bookingPending(o)||bookingWorking(o)||bookingReady(o));
+  if(connection.live && (editAllowed||cancelAllowed)){
+    const panel=node('div',undefined,'panel');panel.hidden=true;
+    function formButton(label,show){const b=node('button',label,'button light');b.type='button';b.onclick=()=>{if(!canAdmin('orders_update'))return;panel.hidden=false;panel.replaceChildren();show(panel);};actions.append(b);}
+    function closeButton(){const b=node('button','رجوع دون حفظ','button light');b.type='button';b.onclick=()=>{panel.hidden=true;panel.replaceChildren();};return b;}
+    function lock(on){for(const b of [...actions.querySelectorAll('button'),...panel.querySelectorAll('button')])b.disabled=on;}
+    if(editAllowed)formButton('تعديل الطلبية',p=>{
+      p.append(node('h3','تعديل الطلبية — نفس رقم الحجز'),node('p','غيّر الكمية أو نوع طباعة البيانات. الباقة الجديدة بسعر الكتالوج الحالي.','muted'));
+      const models=window.azhaStudio?.ramadanModels()||[];
+      const inputs=group.map(o=>{
+        const box=node('div',undefined,'panel');box.append(node('strong',bookingModel(o)));
+        const choices=(models.find(m=>m.item.id===o.productId)?.lines||[]).filter(l=>l.price!=null);
+        const select=node('select');select.setAttribute('aria-label','الكمية ونوع الطباعة '+bookingModel(o));
+        select.append(option('keep','الحالي: '+o.quantity+' نسخة — '+(inkLabels[o.ink]||o.ink)+' — '+priceLabel(o.price)));
+        for(const l of choices)if(Number(l.quantity)!==Number(o.quantity)||l.ink!==o.ink)select.append(option(String(l.quantity)+':'+l.ink,l.quantity+' نسخة — '+(inkLabels[l.ink]||l.ink)+' — '+priceLabel(l.price)));
+        box.append(select);p.append(box);return {o,select,choices};
+      });
+      const preview=node('p');const error=node('p','','muted');error.setAttribute('role','status');
+      function values(){return inputs.map(({o,select,choices})=>{const l=choices.find(x=>String(x.quantity)+':'+x.ink===select.value);return {id:o.id,quantity:l?Number(l.quantity):Number(o.quantity),ink:l?l.ink:o.ink,previousQuantity:o.quantity,previousInk:o.ink,previousStatus:o.status,previousEditCount:o.bookingEditCount||0,previewPrice:l?l.price:o.price};});}
+      function refresh(){const v=values();preview.textContent='الإجمالي المتوقع: '+bookingTotal(v.map(x=>({price:x.previewPrice})))+' · '+number.format(v.reduce((a,x)=>a+x.quantity,0))+' نسخة';}
+      inputs.forEach(x=>x.select.onchange=refresh);refresh();
+      const save=node('button','حفظ تعديل الطلبية','button');save.type='button';save.onclick=async()=>{
+        if(save.disabled||!canAdmin('orders_update'))return;
+        const v=values();if(v.every((x,i)=>x.quantity===Number(group[i].quantity)&&x.ink===group[i].ink)){error.textContent='لم يتم تغيير أي بند.';return;}
+        if(!window.confirm('هل تعتمد الكميات والأسعار الجديدة؟ تأكد من أن النسخ التي تخفضها لم تُطبع عليها بيانات خاصة.'))return;
+        lock(true);error.textContent='جارٍ حفظ التعديل…';
+        try{await connection.adminRpc('azha_ramadan_edit',{p_id:group[0].id,p_lines:v.map(({previewPrice,...x})=>x)});await drawOrders();window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));}catch(e){error.textContent='تعذر حفظ التعديل: '+e.message;lock(false);}
+      };
+      p.append(preview,save,closeButton(),error);
+    });
+    if(cancelAllowed)formButton('إلغاء الطلبية نهائيًا',p=>{
+      p.append(node('h3','إلغاء الطلبية نهائيًا'),node('p','يبقى رقم الحجز وبياناته محفوظة في قائمة الطلبيات الملغاة. لا يمكن إعادة تشغيله من هذه القائمة.','muted'));
+      const reason=node('textarea');reason.placeholder='سبب الإلغاء (مطلوب)';reason.maxLength=300;reason.rows=2;reason.setAttribute('aria-label','سبب الإلغاء');
+      const stock=node('select');stock.setAttribute('aria-label','مصير النسخ المحجوزة');stock.append(option('','اختر مصير الكمية المحجوزة'),option('return','النسخ صالحة: إرجاع كامل الكمية للمتاح'),option('consume','النسخ غير صالحة: عدم إرجاع الكمية للمتاح'));
+      const error=node('p','','muted');error.setAttribute('role','status');
+      const save=node('button','تأكيد إلغاء الطلبية','button');save.type='button';save.onclick=async()=>{
+        if(save.disabled||!canAdmin('orders_update'))return;
+        if(!reason.value.trim()||!stock.value){error.textContent='اكتب السبب واختر مصير المخزون.';return;}
+        if(!window.confirm('تأكيد إلغاء الحجز بالكامل نهائيًا؟'))return;
+        lock(true);error.textContent='جارٍ إلغاء الطلبية…';
+        try{await connection.adminRpc('azha_ramadan_cancel',{p_id:group[0].id,p_reason:reason.value.trim(),p_return_stock:stock.value==='return'});window.dispatchEvent(new CustomEvent('azha-booking-stage',{detail:'غير مقبول'}));await drawOrders();window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));}catch(e){error.textContent='تعذر الإلغاء: '+e.message;lock(false);}
+      };p.append(reason,stock,save,closeButton(),error);
+    });
+    if(group.some(o=>o.bookingEditedAt)&&!pending&&group.every(bookingWorking)){
+      const a=node('a','فتح رسالة تعديل الطلبية على واتساب','button light');a.href=bookingWhatsApp(group,true);if(a.href&&bookingWhatsApp(group,true)){a.target='_blank';a.rel='noopener noreferrer';actions.append(a);}
+    }
+    container.append(actions,feedback,panel);return;
+  }
+  if(actions.childElementCount)container.append(actions,feedback);
 }
 function showOrder(order) {
   viewedOrder = order;
   window.azhaStudio?.showFinance(order);
   get('orderTitle').textContent = order.ramadanQueue
     ? 'حجز إمساكيات رقم ' + number.format(order.ramadanQueue) : 'طلب ' + order.id;
-  get('ramadanConfirmHelp').hidden = !order.ramadanQueue || !canAdmin('orders_update')
-    || !['جديد','قيد الانتظار'].includes(order.status);
+  const grouped=Boolean(order.ramadanQueue&&order.service==='ready');
+  get('ramadanConfirmHelp').hidden = !grouped || !canAdmin('orders_update');
+  get('ramadanConfirmHelp').textContent='لتغيير مرحلة الحجز بالكامل، استخدم الزر الموجود في بطاقة الحجز داخل القائمة. يمكنك فتح تفاصيل كل موديل هنا.';
   rows(get('orderDetails'),orderRows(order));
   get('attachments').replaceChildren(...order.files.map((file,index) => {
     const button = node('button','تنزيل ' + file.name + (index === order.logoIndex ? ' · الشعار' : ''),'button light');
@@ -543,8 +611,8 @@ function showOrder(order) {
     item.textContent = (order.ramadanQueue ? ramadanStatusLabels[item.value] : statusLabels[item.value]) || item.value;
   }
   get('orderStatus').value = order.status;
-  get('orderStatus').disabled = !canAdmin('orders_update');
-  get('saveStatus').hidden = !canAdmin('orders_update');
+  get('orderStatus').disabled = grouped || !canAdmin('orders_update');
+  get('saveStatus').hidden = grouped || !canAdmin('orders_update');
   get('deleteOrder').hidden = !canDeleteOrder() || Boolean(order.ramadanQueue && !order.archivedAt && order.status!=='مؤرشف');
   message('orderError');
   get('orderView').showModal();
@@ -626,7 +694,7 @@ async function drawOrders() {
 
 get('saveStatus').onclick = async () => {
   const button = get('saveStatus');
-  if (!viewedOrder || button.disabled || !canAdmin('orders_update')) return;
+  if (!viewedOrder || button.disabled || !canAdmin('orders_update') || (viewedOrder.ramadanQueue&&viewedOrder.service==='ready')) return;
   button.disabled = true;
   try {
     const updated = {...viewedOrder,status:get('orderStatus').value};

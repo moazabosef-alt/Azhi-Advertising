@@ -36,12 +36,11 @@ window.azhaStudio = (() => {
   ];
   const ramadanStages = [
     ['بانتظار الموافقة',order=>pending.includes(order.status)],
-    ['تم قبول الحجز',order=>order.status==='مقبول'],
-    ['قيد التنفيذ',order=>active.includes(order.status) && order.status!=='مقبول'],
-    ['تم التنفيذ',order=>order.status==='تم الإنجاز'],
-    ['جاهزة للتسليم',order=>order.status==='جاهز للتسليم'],
+    ['قيد التجهيز',order=>active.includes(order.status)],
+    ['تم التجهيز — جاهزة للتسليم',order=>done.includes(order.status)],
     ['تم التسليم',order=>order.status==='تم التسليم'],
-    ['المؤرشفة',order=>Boolean(order.archivedAt) || ['مؤرشف','تم التسليم'].includes(order.status)]
+    ['المؤرشفة',order=>order.status==='مؤرشف'],
+    ['الطلبيات الملغاة',order=>order.status==='غير مقبول']
   ];
   let ramadanView=false;
   let ramadanStage=0;
@@ -53,10 +52,11 @@ window.azhaStudio = (() => {
     drawAdmin();
     drawOrders();
   });
-  window.addEventListener('azha-booking-accepted',()=>{
+  window.addEventListener('azha-booking-stage',event=>{
     if(!signedIn)return;
-    if(ramadanView)ramadanStage=1;
-    else if(queue===1)queue=2;
+    const stage=event.detail;
+    if(ramadanView)ramadanStage=({'قيد التجهيز':1,'جاهز للتسليم':2,'تم التسليم':3,'غير مقبول':5})[stage]??0;
+    else queue=({'قيد التجهيز':2,'جاهز للتسليم':3,'تم التسليم':4,'غير مقبول':7})[stage]??queue;
     byId('filter').value='';
     drawAdmin();
   });
