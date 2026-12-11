@@ -26,21 +26,21 @@ window.azhaStudio = (() => {
   const done = ['تم الإنجاز','جاهز للتسليم'];
   const queues = [
     ['كل الطلبات',order=>!order.archivedAt && !['مؤرشف','تم التسليم'].includes(order.status)],
-    ['قيد الإنشاء',order=>pending.includes(order.status)],
-    ['قيد التنفيذ',order=>active.includes(order.status)],
+    ['قيد الإنشاء',order=>!order.archivedAt&&pending.includes(order.status)],
+    ['قيد التنفيذ',order=>!order.archivedAt&&active.includes(order.status)],
     ['تم التنفيذ',order=>done.includes(order.status) && !order.archivedAt],
     ['تم الاستلام',order=>order.status === 'تم التسليم'],
     ['حجوزات الإمساكيات',order=>Boolean(order.ramadanQueue)],
     ['المؤرشف',order=>Boolean(order.archivedAt) || ['مؤرشف','تم التسليم'].includes(order.status)],
-    ['غير المقبول',order=>order.status === 'غير مقبول']
+    ['غير المقبول',order=>!order.archivedAt&&order.status === 'غير مقبول']
   ];
   const ramadanStages = [
-    ['بانتظار الموافقة',order=>pending.includes(order.status)],
-    ['قيد التجهيز',order=>active.includes(order.status)],
-    ['تم التجهيز — جاهزة للتسليم',order=>done.includes(order.status)],
+    ['بانتظار الموافقة',order=>!order.archivedAt&&pending.includes(order.status)],
+    ['قيد التجهيز',order=>!order.archivedAt&&active.includes(order.status)],
+    ['تم التجهيز — جاهزة للتسليم',order=>!order.archivedAt&&done.includes(order.status)],
     ['تم التسليم',order=>order.status==='تم التسليم'],
-    ['المؤرشفة',order=>order.status==='مؤرشف'],
-    ['الطلبيات الملغاة',order=>order.status==='غير مقبول']
+    ['المؤرشفة',order=>Boolean(order.archivedAt)||order.status==='مؤرشف'],
+    ['الطلبيات الملغاة',order=>!order.archivedAt&&order.status==='غير مقبول']
   ];
   let ramadanView=false;
   let ramadanStage=0;
@@ -55,8 +55,8 @@ window.azhaStudio = (() => {
   window.addEventListener('azha-booking-stage',event=>{
     if(!signedIn)return;
     const stage=event.detail;
-    if(ramadanView)ramadanStage=({'قيد التجهيز':1,'جاهز للتسليم':2,'تم التسليم':3,'غير مقبول':5})[stage]??0;
-    else queue=({'قيد التجهيز':2,'جاهز للتسليم':3,'تم التسليم':4,'غير مقبول':7})[stage]??queue;
+    if(ramadanView)ramadanStage=({'قيد التجهيز':1,'جاهز للتسليم':2,'تم التسليم':3,'غير مقبول':5,'مؤرشف':4})[stage]??0;
+    else queue=({'قيد التجهيز':2,'جاهز للتسليم':3,'تم التسليم':4,'غير مقبول':7,'مؤرشف':6})[stage]??queue;
     byId('filter').value='';
     drawAdmin();
   });

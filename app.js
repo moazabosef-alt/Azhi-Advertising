@@ -540,6 +540,14 @@ function bookingGroupControls(container,group) {
   if(!pending&&group.every(bookingWorking)&&href){
     const resend=node('a','فتح رسالة القبول على واتساب','button light');resend.href=href;resend.target='_blank';resend.rel='noopener noreferrer';actions.append(resend);
   }
+  if(connection.live&&canDeleteOrder()){
+    const archived=group.every(o=>Boolean(o.archivedAt)||o.status==='مؤرشف');
+    const terminal=group.every(o=>['غير مقبول','تم التسليم'].includes(o.status));
+    const archiveAction=(label,action,promptText,reason=null)=>{const b=node('button',label,'button light');b.type='button';b.onclick=async()=>{if(!canDeleteOrder()||!window.confirm(promptText))return;b.disabled=true;try{await connection.adminRpc('azha_v47_order_archive',{p_id:group[0].id,p_action:action,p_reason:reason});if(action==='archive')window.dispatchEvent(new CustomEvent('azha-booking-stage',{detail:'مؤرشف'}));await drawOrders();window.dispatchEvent(new Event('azha-ramadan-alert-refresh'));}catch(e){feedback.textContent=e.message;b.disabled=false;}};actions.append(b);};
+    if(!archived)archiveAction('حذف / نقل للأرشيف','archive','نقل الحجز بالكامل للأرشيف مع الحفاظ على حالته والمخزون؟');
+    else{if(group.every(o=>!['تم التسليم','مؤرشف'].includes(o.status)))archiveAction('استرجاع من الأرشيف','restore','استرجاع الحجز إلى قائمته الأصلية؟');if(terminal)archiveAction('حذف نهائي','purge','حذف جميع موديلات الحجز ومرفقاته وسجله المالي نهائيًا؟ لا يمكن التراجع.');}
+    if(group.every(o=>o.status==='غير مقبول')){const edit=node('button','تعديل سبب الإلغاء','button light');edit.type='button';edit.onclick=async()=>{const reason=window.prompt('سبب الإلغاء الجديد',group[0].cancelReason||'');if(reason===null||!reason.trim())return;edit.disabled=true;try{await connection.adminRpc('azha_v47_order_archive',{p_id:group[0].id,p_action:'reason',p_reason:reason.trim()});await drawOrders();}catch(e){feedback.textContent=e.message;edit.disabled=false;}};actions.append(edit);}
+  }
   const editAllowed=group.every(o=>bookingPending(o)||bookingWorking(o));
   const cancelAllowed=group.every(o=>bookingPending(o)||bookingWorking(o)||bookingReady(o));
   if(connection.live && (editAllowed||cancelAllowed)){
@@ -613,7 +621,8 @@ function showOrder(order) {
   get('orderStatus').value = order.status;
   get('orderStatus').disabled = grouped || !canAdmin('orders_update');
   get('saveStatus').hidden = grouped || !canAdmin('orders_update');
-  get('deleteOrder').hidden = !canDeleteOrder() || Boolean(order.ramadanQueue && !order.archivedAt && order.status!=='مؤرشف');
+  get('deleteOrder').hidden = !canDeleteOrder() || Boolean(order.ramadanQueue);
+  get('deleteOrder').textContent=order.archivedAt&&['غير مقبول','تم التسليم'].includes(order.status)?'حذف نهائي':'حذف / نقل للأرشيف';
   message('orderError');
   get('orderView').showModal();
   window.dispatchEvent(new CustomEvent("azha-order-open",{detail:order}));
@@ -718,11 +727,13 @@ get('deleteOrder').onclick = async () => {
   const button = get('deleteOrder');
   if (!viewedOrder || button.disabled || !canDeleteOrder()) return;
   const id = viewedOrder.id;
-  if (!window.confirm('حذف الطلب ' + id + ' ومرفقاته نهائيًا؟')) return;
+  const purge=Boolean(viewedOrder.archivedAt&&['غير مقبول','تم التسليم'].includes(viewedOrder.status));
+  if(viewedOrder.ramadanQueue)return;
+  if (!window.confirm(purge?'حذف الطلب ومرفقاته نهائيًا؟':'نقل الطلب للأرشيف؟')) return;
   button.disabled = true;
   try {
-    if (connection.live) await connection.adminRpc('azha_delete_order',{p_id:id});
-    else await database('readwrite',store=>store.delete(id));
+    if (connection.live) await connection.adminRpc('azha_v47_order_archive',{p_id:id,p_action:purge?'purge':'archive'});
+    else await database('readwrite',store=>purge?store.delete(id):store.put({...viewedOrder,archivedAt:new Date().toISOString()}));
     get('orderView').close();
     viewedOrder = null;
     await drawOrders();
