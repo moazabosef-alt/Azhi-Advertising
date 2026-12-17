@@ -1,0 +1,46 @@
+/* AZHA — direct navigation, no page/section transition effects.
+   Preserve only ambient background beams, golden frame sweep and button glint. */
+html, body { scroll-behavior: auto !important; }
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+/* Keep the moving ambient background. */
+body.azha-luxury::before { animation: azhaAmbient 22s linear infinite !important; }
+body.azha-luxury::after { animation: azhaFlash 11s ease-in-out infinite alternate !important; }
+/* Keep the golden sweep on button faces only. */
+.azha-luxury .button::after,
+.azha-luxury button.button::after,
+.azha-luxury .luxury-button::after {
+  animation: azhaButtonSweep 4s ease-in-out infinite !important;
+}
+/* Keep the moving golden highlight on framed cards, without moving the cards. */
+.azha-luxury .panel::before,
+.azha-luxury .service-card::before,
+.azha-luxury .product-card::before,
+.azha-luxury .category-card::before {
+  animation: azhaFrameSweep 5.5s ease-in-out infinite !important;
+}
+/* Explicitly stop animated category entry/drift effects. */
+#services[data-category-motion] .gallery-card-title,
+#services[data-category-motion] .gallery-card::after,
+#services[data-category-motion] .gallery-card-title::after {
+  animation: none !important;
+  transform: none !important;
+}
+/* No fade/slide/zoom when dialogs, panels or admin views open. */
+dialog, dialog[open], #dashboard, #dashboard > *, #azhaV2,
+#services, #orders, #staffPanel, #adminVip, .az2-panel, .studio-card {
+  animation: none !important;
+  transition: none !important;
+}
+/* Keep ordinary button hover/press feedback static; only its light sweep moves. */
+.azha-luxury .button:hover,
+.azha-luxury button.button:hover,
+.azha-luxury .button:active,
+.azha-luxury button.button:active,
+.azha-luxury .azha-social-item:hover,
+.azha-luxury .azha-social-item:active {
+  transform: none !important;
+}
