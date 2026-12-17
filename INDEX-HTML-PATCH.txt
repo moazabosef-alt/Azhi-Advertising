@@ -1,0 +1,23 @@
+إصلاح ربط ملفات AZHA V5 في index.html
+====================================
+
+1) افتح index.html في مستودع GitHub على الفرع main، ثم Edit.
+
+2) داخل <head> ابحث عن هذا السطر الموجود:
+<link rel="stylesheet" href="azha-v414.css?v=azha-414-management1">
+
+أضف بعده مباشرة:
+<link rel="stylesheet" href="azha-v5-luxury.css?v=5.0">
+
+3) ابحث عن </body> في نهاية index.html، وأضف قبله مباشرة:
+<script src="azha-v5-ui.js?v=5.0" defer></script>
+
+4) اضغط Commit changes على الفرع main.
+
+5) بعد اكتمال النشر افتح الموقع وأجرِ تحديثاً كاملاً أو امسح ذاكرة الموقع المؤقتة.
+
+مهم:
+- لا تستبدل index.html كله بهذا الملف؛ هذا ملف تعليمات إدراج فقط.
+- ملف CSS وملف JS موجودان في الحزمة ويجب أن يكونا في جذر المستودع نفسه.
+- لا ترفع ملف SQL إلى جذر الموقع؛ لا يُشغّل من المتصفح.
+- لم أتمكن من تنفيذ commit مباشرة لأن تكامل GitHub أعاد 403 Resource not accessible by integration.
