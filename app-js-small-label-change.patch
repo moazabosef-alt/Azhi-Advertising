@@ -1,0 +1,9 @@
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@
+-    if(!archived)archiveAction('حذف / نقل للأرشيف','archive','نقل الحجز بالكامل للأرشيف مع الحفاظ على حالته والمخزون؟');
++    if(!archived)archiveAction('نقل إلى الأرشيف','archive','نقل الحجز بالكامل إلى الأرشيف مع الحفاظ على حالته والمخزون؟');
+@@
+-    else{if(group.every(o=>!['تم التسليم','مؤرشف'].includes(o.status)))archiveAction('استرجاع من الأرشيف','restore','استرجاع الحجز إلى قائمته الأصلية؟');if(terminal)archiveAction('حذف نهائي','purge','حذف جميع موديلات الحجز ومرفقاته وسجله المالي نهائيًا؟ لا يمكن التراجع.');}
++    else{if(group.every(o=>!['تم التسليم','مؤرشف'].includes(o.status)))archiveAction('استرجاع من الأرشيف','restore','استرجاع الحجز إلى قائمته الأصلية؟');if(terminal)archiveAction('حذف نهائي','purge','حذف جميع موديلات الحجز ومرفقاته وسجله المالي نهائيًا؟ لا يمكن التراجع.');}
