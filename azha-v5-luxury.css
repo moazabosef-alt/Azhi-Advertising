@@ -1,0 +1,71 @@
+/* AZHA V5 — Luxury visual layer. Load after style.css. */
+:root{
+ --azha-gold:#e8c46a;--azha-gold-light:#fff0b0;--azha-pink:#d90083;
+ --azha-purple:#7134a1;--azha-night:#17101e;--azha-panel:#2b1d32;
+ --azha-beam:rgba(255,239,177,.95);
+}
+body.azha-luxury{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(126,28,122,.24),transparent 38%),
+  radial-gradient(ellipse at 88% 60%,rgba(69,35,131,.22),transparent 42%),
+  linear-gradient(130deg,#17101e,#28152f 52%,#130d1a);
+ background-attachment:fixed;
+}
+body.azha-luxury:before,body.azha-luxury:after{
+ content:"";position:fixed;inset:-35%;z-index:-1;pointer-events:none;
+ background:repeating-linear-gradient(112deg,transparent 0 110px,rgba(255,255,255,.025) 113px,rgba(232,196,106,.12) 116px,transparent 122px,transparent 235px);
+ animation:azhaAmbient 22s linear infinite;
+}
+body.azha-luxury:after{
+ background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.06) 48%,rgba(232,196,106,.16) 50%,transparent 56%);
+ animation:azhaFlash 11s ease-in-out infinite alternate;
+}
+@keyframes azhaAmbient{to{transform:translate(140px,75px) rotate(4deg)}}
+@keyframes azhaFlash{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
+body.azha-luxury.azha-light{
+ background:radial-gradient(ellipse at 12% 18%,rgba(217,0,131,.09),transparent 40%),
+ radial-gradient(ellipse at 88% 60%,rgba(113,52,161,.09),transparent 42%),
+ linear-gradient(130deg,#fff,#f5edf6 56%,#fff8e9);
+ color:#302337;
+}
+body.azha-luxury.azha-light:before{opacity:.55}
+.azha-luxury .button,.azha-luxury button.button,.azha-luxury .luxury-button{
+ position:relative;isolation:isolate;overflow:hidden;color:#fff;
+ border:1px solid var(--azha-gold-light);border-radius:13px;
+ background:linear-gradient(145deg,#ef159b,#85005d);
+ box-shadow:0 5px 0 #50043b,0 11px 20px rgba(0,0,0,.23),inset 0 2px 3px rgba(255,255,255,.48);
+ transition:transform .2s,filter .2s,box-shadow .2s;
+}
+.azha-luxury .button:after,.azha-luxury button.button:after,.azha-luxury .luxury-button:after{
+ content:"";position:absolute;inset:-20% auto -20% -45%;width:30%;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);
+ transform:skewX(-20deg);animation:azhaButtonSweep 4s ease-in-out infinite;pointer-events:none;
+}
+@keyframes azhaButtonSweep{0%,25%{left:-45%}72%,100%{left:140%}}
+.azha-luxury .button:hover,.azha-luxury button.button:hover,.azha-luxury .luxury-button:hover{
+ transform:translateY(-3px);filter:brightness(1.1);
+ box-shadow:0 8px 0 #50043b,0 16px 25px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.55);
+}
+.azha-luxury .button:active,.azha-luxury button.button:active{transform:translateY(3px);box-shadow:0 2px 0 #50043b}
+.azha-luxury .button.light{background:linear-gradient(145deg,#9861c2,#48206d);box-shadow:0 5px 0 #301347,0 11px 20px rgba(0,0,0,.2),inset 0 2px 3px #ffffff77}
+.azha-luxury .panel,.azha-luxury .service-card,.azha-luxury .product-card,.azha-luxury .category-card{
+ position:relative;border:1px solid transparent;
+ background:linear-gradient(var(--surface,#fff),var(--surface,#fff)) padding-box,
+ linear-gradient(115deg,#fff0b0,#a97825,#fff4c5,#9a681d,#fff0b0) border-box;
+ box-shadow:0 10px 26px rgba(0,0,0,.13);
+}
+.azha-luxury .panel:before,.azha-luxury .service-card:before,.azha-luxury .product-card:before,.azha-luxury .category-card:before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:2;
+ background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.92) 49%,rgba(255,232,156,.18) 53%,transparent 66%);
+ transform:translateX(-130%);animation:azhaFrameSweep 5.5s ease-in-out infinite;
+}
+@keyframes azhaFrameSweep{0%,20%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
+.azha-luxury .service-card img,.azha-luxury .category-card img{border-radius:10px}
+.azha-luxury .azha-social-link{width:54px;height:54px;display:inline-grid;place-items:center;border:2px solid var(--azha-gold);border-radius:15px;background:linear-gradient(145deg,#fff,#c7b9a6);box-shadow:0 5px 0 #79571e,0 9px 15px #0003,inset 0 2px 4px #fff;transition:.2s}
+.azha-luxury .azha-social-link:hover{transform:translateY(-5px) rotate(-3deg)}
+.azha-luxury .azha-admin-group{border:1px solid rgba(207,164,76,.7);border-radius:14px;margin:10px 0;overflow:hidden;background:var(--surface,#fff)}
+.azha-luxury .azha-admin-group>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.azha-luxury .azha-admin-group>summary::-webkit-details-marker{display:none}
+.azha-luxury .azha-admin-group[open]>summary{border-bottom:1px solid rgba(207,164,76,.4)}
+.azha-luxury .azha-admin-group-body{padding:12px}
+@media(prefers-reduced-motion:reduce){body.azha-luxury:before,body.azha-luxury:after,.azha-luxury *:before,.azha-luxury *:after{animation:none!important;transition:none!important}}

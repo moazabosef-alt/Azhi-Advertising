@@ -1,0 +1,46 @@
+AZHA V5.0 — FINAL IMPLEMENTATION PACKAGE
+========================================
+
+WHAT IS INCLUDED
+- azha-v5-luxury.css: animated full-page lighting, 3D buttons, moving gold frames.
+- azha-v5-ui.js: light/dark switch and collapsible administration groups.
+- azha-v5-phone-drafts-proposal.sql: proposed partial-draft + costing migration.
+- seven supplied original department images are included if available in the package.
+- this guide and a deployment checklist.
+
+IMPORTANT STATUS
+This is a prepared implementation package, not a completed production deployment.
+The GitHub integration rejected branch creation with HTTP 403 (Resource not accessible
+by integration). No repository files were changed and no production deployment occurred.
+The SQL file is a PROPOSAL and has NOT been applied. It requires staging review because
+the current live schema and conversion workflow must be validated before migration.
+
+INSTALLATION PLAN
+1. Back up the current repository and database.
+2. Upload CSS and JS to the repository root.
+3. Add to index.html after the existing style.css:
+   <link rel="stylesheet" href="azha-v5-luxury.css?v=5.0">
+4. Add after the existing admin-v2.js and appearance.js scripts:
+   <script src="azha-v5-ui.js?v=5.0" defer></script>
+5. Review the admin navigation grouping against actual data-view IDs. Existing groups
+   are moved into collapsible details elements; test every tab and permission.
+6. Do NOT apply the SQL until tested on a staging database and verified against the
+   current azha_followup_requests constraints, staff permission whitelist, RPC signatures,
+   and order creation function.
+7. Test with non-production sample records:
+   - save only job name;
+   - reopen and complete other fields;
+   - test unit pricing and total pricing;
+   - verify computed sale total, cost total, and estimated profit;
+   - ensure finance values are not visible to unauthorized staff;
+   - convert once only, and confirm the job appears in the existing production queue;
+   - test mobile, light/dark modes, and reduced-motion settings.
+
+FEATURES STILL NEEDING VERIFIED SERVER/APP INTEGRATION
+- Fine-grained CRUD/reply/preview/delete permissions require corresponding server-side
+  authorization checks, not only hiding controls.
+- The new draft form must be connected to the new RPCs after the SQL migration is validated.
+- The current live site has existing manager-only finance/operations modules. These should
+  be grouped without changing their underlying permission model.
+- Social media URLs should only be linked once each exact URL is confirmed from the official
+  Linktree page. The supplied Linktree URL itself can be used as a general fallback.
