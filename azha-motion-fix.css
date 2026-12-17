@@ -1,0 +1,56 @@
+/* AZHA — Static background and instant page navigation.
+   Load this stylesheet AFTER azha-v5-luxury.css and all other stylesheets. */
+
+html, body {
+  scroll-behavior: auto !important;
+}
+
+/* Stop all movement and transitions throughout the site by default. */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Keep the background decorative artwork completely static. */
+body.azha-luxury::before,
+body.azha-luxury::after {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Keep the moving light beam ONLY on buttons. */
+.azha-luxury .button::after,
+.azha-luxury button.button::after,
+.azha-luxury .luxury-button::after {
+  animation: azhaButtonSweep 4s ease-in-out infinite !important;
+}
+
+/* Keep the subtle shine on section/card frames. */
+.azha-luxury .panel::before,
+.azha-luxury .service-card::before,
+.azha-luxury .product-card::before,
+.azha-luxury .category-card::before {
+  animation: azhaFrameSweep 5.5s ease-in-out infinite !important;
+}
+
+/* Keep the shine on social icons only. */
+.azha-social-item::before {
+  animation: azhaSocialIconShine 4.8s ease-in-out infinite !important;
+}
+
+/* No intro animation and no category-card movement. */
+.intro-brand,
+.intro-emblem::before,
+#services[data-category-motion] .gallery-card,
+#services[data-category-motion] .gallery-card::before,
+#services[data-category-motion] .gallery-card::after,
+#services[data-category-motion] .gallery-card-title,
+#services[data-category-motion] .gallery-card-title::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Hide the old category-motion toggle; motion is disabled by default. */
+#categoryMotionToggle {
+  display: none !important;
+}
