@@ -11,6 +11,7 @@
   let demo = {liked:false,member:false}, busy = false, liked = false, ready = false, reading = false;
   const counterFrames = new WeakMap();
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const motionAllowed = () => window.azhaMotion ? window.azhaMotion.isEnabled('decorations') : !reducedMotion;
   try {
     const previous = localStorage.getItem(key);
     if (/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(previous || '')) visitor = previous;
@@ -24,9 +25,9 @@
     const target=Math.max(0,Math.trunc(Number(rawTarget)||0));
     const current=Math.max(0,Number(element.dataset.count)||0);
     const previousFrame=counterFrames.get(element);if(previousFrame)cancelAnimationFrame(previousFrame);
-    if(reducedMotion||typeof requestAnimationFrame!=='function'||current===target){element.dataset.count=String(target);element.textContent=display.format(target);return;}
+    if(!motionAllowed()||typeof requestAnimationFrame!=='function'||current===target){element.dataset.count=String(target);element.textContent=display.format(target);return;}
     const duration=Math.min(1200,Math.max(420,Math.abs(target-current)*28));let started=0;
-    const tick=now=>{if(!started)started=now;const progress=Math.min(1,(now-started)/duration);const eased=1-Math.pow(1-progress,3);element.textContent=display.format(Math.round(current+(target-current)*eased));if(progress<1)counterFrames.set(element,requestAnimationFrame(tick));else{element.dataset.count=String(target);element.textContent=display.format(target);counterFrames.delete(element);}};
+    const tick=now=>{if(!motionAllowed()){element.dataset.count=String(target);element.textContent=display.format(target);counterFrames.delete(element);return;}if(!started)started=now;const progress=Math.min(1,(now-started)/duration);const eased=1-Math.pow(1-progress,3);element.textContent=display.format(Math.round(current+(target-current)*eased));if(progress<1)counterFrames.set(element,requestAnimationFrame(tick));else{element.dataset.count=String(target);element.textContent=display.format(target);counterFrames.delete(element);}};
     counterFrames.set(element,requestAnimationFrame(tick));
   }
   function update(state){
@@ -67,3 +68,4 @@
   button.disabled=true;join.disabled=true;refreshQuiet();
   if(api.live){setInterval(()=>{if(!document.hidden)refreshQuiet();},10000);window.addEventListener('focus',refreshQuiet);window.addEventListener('pageshow',refreshQuiet);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshQuiet();});}
 })();
+

@@ -66,6 +66,9 @@ window.azhaStudio = (() => {
   const slideImage = byId('storeSlide');
   const defaultSlide = {url:slideImage.getAttribute('src'),alt:slideImage.alt};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionEnabled = key => window.azhaMotion ? window.azhaMotion.isEnabled(key) : !reduceMotion.matches;
+  let onHeroMotionChange = null;
+  window.addEventListener('azha-motion-change', () => onHeroMotionChange?.());
   let fontRender = 0;
   const cardTimers = [];
   let fontFace;
@@ -405,10 +408,10 @@ window.azhaStudio = (() => {
         image.loading = 'lazy';
         image.src = photos[0];
         card.append(image);
-        if (photos.length > 1 && !reduceMotion.matches) {
+        if (photos.length > 1) {
           let index = 0;
           cardTimers.push(setInterval(()=>{
-            if (document.hidden || card.closest('[hidden]')) return;
+            if (!motionEnabled('cards') || document.hidden || card.closest('[hidden]')) return;
             index = (index + 1) % photos.length;
             image.src = photos[index];
           },seconds * 1000));
@@ -491,7 +494,7 @@ window.azhaStudio = (() => {
     slideImage.parentElement.classList.toggle('has-slides',Boolean(slides.length));
     byId('slideControls').hidden = slides.length < 2;
     let index = 0;
-    let paused = reduceMotion.matches;
+    let manualPaused = false;
     const pause = byId('pauseSlides');
 
     function show() {
@@ -501,9 +504,20 @@ window.azhaStudio = (() => {
       slideImage.alt = current ? 'صورة من معرض أزهى ' + (index + 1) : defaultSlide.alt;
       slideImage.classList.remove('is-changing');
       requestAnimationFrame(()=>slideImage.classList.add('is-changing'));
+      schedule();
+    }
+
+    function schedule() {
+      clearTimeout(slideTimer);
+      const allowed = motionEnabled('decorations');
+      const paused = manualPaused || !allowed;
       pause.textContent = paused ? 'تشغيل' : 'إيقاف';
       pause.setAttribute('aria-label',paused ? 'تشغيل تبديل الصور' : 'إيقاف تبديل الصور');
-      if (slides.length > 1 && !paused) slideTimer = setTimeout(()=>move(1),current.seconds*1000);
+      pause.disabled = !allowed;
+      pause.title = allowed ? '' : 'فعّل الزخارف المتحركة من إعدادات الحركات';
+      if (slides.length > 1 && !paused) slideTimer = setTimeout(()=>{
+        if (motionEnabled('decorations') && !manualPaused) move(1);
+      },(slides[index]?.seconds || settings.slideSeconds)*1000);
     }
 
     function move(offset) {
@@ -512,7 +526,8 @@ window.azhaStudio = (() => {
     }
     byId('previousSlide').onclick = ()=>move(-1);
     byId('nextSlide').onclick = ()=>move(1);
-    pause.onclick = ()=>{paused = !paused; show();};
+    pause.onclick = ()=>{if (motionEnabled('decorations')) { manualPaused = !manualPaused; schedule(); }};
+    onHeroMotionChange = schedule;
     show();
   }
 
@@ -1205,3 +1220,4 @@ window.azhaStudio = (() => {
     return {...selected,quantity:selected.quantity || Number(form.elements.quoteQuantity.value)};
   }};
 })();
+

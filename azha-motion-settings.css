@@ -1,0 +1,202 @@
+/* AZHA • Eight independent motion controls. Load after the original design.
+   Never remove a view's structural transforms, hidden state or functional timers. */
+
+/* Stop every animation, CSS transition and smooth scroll by default;
+   only explicitly selected effects below can opt back in. */
+html[data-azha-motion],
+html[data-azha-motion] *,
+html[data-azha-motion] *::before,
+html[data-azha-motion] *::after,
+html[data-azha-motion] dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 1. Buttons: only the beam, no button displacement. */
+html[data-motion-buttons="on"] body.azha-luxury :is(.button,.luxury-button)::after {
+  animation: azhaButtonSweep 4s ease-in-out infinite !important;
+}
+html[data-motion-buttons="off"] body.azha-luxury :is(.button,.luxury-button)::after {
+  visibility: hidden !important;
+}
+
+/* 2. Frames and icons: confine the glint to the border rather than crossing
+   through neighbouring content. Category text drift is controlled separately. */
+html[data-azha-motion] body.azha-luxury :is(.panel,.service-card,.product-card,.category-card)::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit;
+  padding: 1.5px; pointer-events: none; z-index: 2;
+  background: linear-gradient(105deg, transparent 25%, #ffeab1 44%, #fff8dd 50%, transparent 68%) 130% 0 / 260% 100%;
+  transform: none !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+}
+html[data-motion-frames="on"] body.azha-luxury :is(.panel,.service-card,.product-card,.category-card)::before {
+  opacity: 1;
+  animation: azhaControlledFrame 5.5s ease-in-out infinite !important;
+}
+html[data-motion-frames="on"] body .azha-social-item::before {
+  animation: azhaSocialIconShine 4.8s ease-in-out infinite !important;
+}
+html[data-motion-frames="off"] body .azha-social-item::before { visibility: hidden !important; }
+html[data-motion-frames="on"] #services .gallery-card::before {
+  animation: azhaControlledCardEdge 5.5s ease-in-out infinite !important;
+}
+@keyframes azhaControlledFrame {
+  0%,22% { background-position: 125% 0; }
+  75%,100% { background-position: -35% 0; }
+}
+@keyframes azhaControlledCardEdge {
+  0%,100% { box-shadow: inset 0 0 0 1px #e8c46a44; }
+  52% { box-shadow: inset 0 0 0 2px #fff0b0, inset 0 0 14px #e8c46a66; }
+}
+
+/* 3. Background: fixed when disabled; gentle ambient rays when enabled.
+   Animate background-position so structural layout never moves. */
+html[data-azha-motion] body.azha-luxury { background-attachment: fixed !important; }
+html[data-motion-background="on"] body.azha-luxury::before {
+  background-size: 130% 130%;
+  animation: azhaControlledAmbient 22s ease-in-out infinite alternate !important;
+}
+html[data-motion-background="on"] body.azha-luxury::after {
+  background-size: 160% 160%;
+  animation: azhaControlledAmbient 11s ease-in-out infinite alternate-reverse !important;
+}
+@keyframes azhaControlledAmbient {
+  from { background-position: 0% 20%; }
+  to { background-position: 100% 80%; }
+}
+
+/* 4. Category cards: move their labels and optionally lift on hover; category
+   shimmer ornaments are distinct and remain off unless selected. */
+html[data-motion-cards="on"] #services .gallery-card-title {
+  animation: azha-category-drift 5s ease-in-out infinite !important;
+}
+html[data-motion-cards="on"] #services .gallery-card {
+  transition: transform .22s ease, box-shadow .22s ease !important;
+}
+html[data-motion-cards="on"] #services .gallery-card:hover { transform: translateY(-3px) !important; }
+html[data-motion-cards="off"] #services .service,
+html[data-motion-cards="off"] #services .service:hover { transform: none !important; }
+
+/* 5. Decorative motion, including gallery sparkle and hero slideshow fade. */
+html[data-motion-decorations="on"] #services .gallery-card::after {
+  animation: azha-category-glimmer 5s ease-in-out infinite !important;
+}
+html[data-motion-decorations="on"] #services .gallery-card-title::after {
+  animation: azha-category-shine 8s ease-in-out infinite !important;
+}
+html[data-motion-decorations="on"] body .azlive-ticker span {
+  animation: azliveTicker 12s ease-in-out infinite alternate !important;
+}
+html[data-motion-decorations="on"] body.azlive-public #homeView .hero::after {
+  animation: azlivePulse 5s ease-in-out infinite !important;
+}
+html[data-motion-decorations="on"] body .purchase-notice a {
+  animation: purchase-glow 3s ease-in-out infinite !important;
+}
+html[data-motion-decorations="on"] body .studio-words span {
+  animation: studio-float 3.6s ease-in-out infinite !important;
+}
+html[data-motion-decorations="on"] body .store-slider.has-slides img.is-changing {
+  animation: slider-reveal .45s ease both !important;
+}
+
+/* 6. Admin, views and dialogs. The settings panel is always instant,
+   so users can stop motion even when this option is enabled. */
+html[data-motion-windows="on"] body dialog[open]:not(#azhaMotionDialog):not(.intro),
+html[data-motion-windows="on"] body .azha-motion-admin-enter,
+html[data-motion-windows="on"] #dashboard details[open] > :not(summary) {
+  animation: azhaControlledEnter .26s ease-out both !important;
+}
+html[data-motion-windows="on"] body dialog[open]:not(#azhaMotionDialog):not(.intro)::backdrop {
+  animation: azhaControlledBackdrop .22s ease both !important;
+}
+html[data-motion-windows="on"] body .intro[open] .intro-brand {
+  animation: welcome-enter .65s ease-out both !important;
+}
+html[data-motion-windows="on"] body .intro[open] .intro-emblem::before {
+  animation: welcome-halo 1.75s ease-in-out both !important;
+}
+html[data-motion-windows="on"] body .intro[open] .intro-emblem img {
+  animation: emblem-float 2.7s ease-in-out .18s both !important;
+}
+@keyframes azhaControlledEnter { from { opacity:.55; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes azhaControlledBackdrop { from { opacity:0; } to { opacity:1; } }
+
+/* 7. Smooth scrolling, independent from navigation effects. */
+html[data-motion-scroll="on"],
+html[data-motion-scroll="on"] * { scroll-behavior: smooth !important; }
+
+/* 8. Press and public navigation effects (no page scroll), independent
+   from button beam and administration/dialog entrance. */
+html[data-motion-press="on"] body .azha-motion-nav-enter {
+  animation: azhaControlledEnter .26s ease-out both !important;
+}
+html[data-motion-press="on"] body.azha-luxury :is(.button,.luxury-button,.azha-social-item,.azha-social-link),
+html[data-motion-press="on"] body .azlive-quick :is(a,button) i {
+  transition: transform .16s ease, filter .16s ease !important;
+}
+html[data-motion-press="on"] body.azha-luxury :is(.button,.luxury-button,.azha-social-item,.azha-social-link):active {
+  transform: translateY(2px) !important;
+}
+html[data-motion-press="on"] body .azlive-quick :is(a,button):active i { transform: scale(.91) !important; }
+html[data-motion-press="off"] body.azha-luxury :is(.button,.luxury-button,.azha-social-item,.azha-social-link):active,
+html[data-motion-press="off"] body .azlive-quick :is(a,button):active i { transform: none !important; }
+
+/* Replace the previous single category motion toggle, avoiding two settings
+   that contradict one another. */
+#categoryMotionToggle { display: none !important; }
+
+/* Settings dialog • existing colour scheme and gold trim. */
+#azhaMotionButton { white-space: nowrap; }
+#azhaMotionButton .azha-motion-symbol { font-size: .95em; line-height: 1; }
+#azhaMotionDialog {
+  width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 36px);
+  margin: auto; inset: 0; overflow: auto; padding: 20px;
+  border: 1px solid #cba459; border-radius: 19px;
+  color: var(--ink,#302536); background: var(--azha-surface,#fff) !important;
+  box-shadow: 0 14px 52px #130b1b52; direction: rtl;
+}
+#azhaMotionDialog .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 5px; }
+#azhaMotionDialog h2 { font-size: 1.35rem; margin:0; }
+#azhaMotionDialog .azha-motion-hint { font-size: .86rem; color: var(--muted,#594c62); margin:0 0 13px; }
+#azhaMotionOptions { display: grid; gap: 7px; }
+#azhaMotionDialog .azha-motion-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto 44px;
+  align-items:center; gap:10px; padding:11px 12px; margin:0;
+  min-height: 53px; cursor:pointer; border-radius:12px;
+  border:1px solid var(--line,#c5b6cd); background: var(--paper,#f5edf6);
+  color:var(--ink,#302536);
+}
+#azhaMotionDialog .azha-motion-name { font-size: .92rem; font-weight: 650; line-height:1.45; }
+#azhaMotionDialog .azha-motion-status { font-size:.76rem; color:var(--muted,#594c62); white-space:nowrap; }
+#azhaMotionDialog .azha-motion-row:has(input:checked) .azha-motion-status { color:var(--azha-highlight,#a80069); font-weight:750; }
+#azhaMotionDialog .azha-motion-control { display:block; width:44px; height:26px; position:relative; }
+#azhaMotionDialog .azha-motion-control input {
+  position:absolute; width:44px; height:26px; margin:0; inset:0; opacity:0; cursor:pointer; z-index:2;
+}
+#azhaMotionDialog .azha-motion-track {
+  position:absolute; inset:0; border:1px solid #93889a; background:#8f8497;
+  border-radius:40px; pointer-events:none;
+}
+#azhaMotionDialog .azha-motion-track::before {
+  content:""; position:absolute; inset-block-start:3px; inset-inline-end:3px;
+  width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0004;
+}
+#azhaMotionDialog input:checked + .azha-motion-track { background:#a80069; border-color:#e8c46a; }
+#azhaMotionDialog input:checked + .azha-motion-track::before { inset-inline-end:21px; }
+#azhaMotionDialog input:focus-visible + .azha-motion-track { outline:3px solid #e8c46a; outline-offset:3px; }
+#azhaMotionDialog .azha-motion-actions { display:flex; justify-content:space-between; flex-wrap:wrap; gap:9px; margin-top:16px; }
+#azhaMotionDialog .azha-motion-actions form { margin:0; display:block; }
+#azhaMotionDialog .azha-motion-actions .button { min-height:42px; }
+#azhaMotionDialog::backdrop { background:#170e20a6; }
+html[data-motion-press="on"] #azhaMotionDialog :is(button,input) { transform:none !important; transition:none !important; }
+@media(max-width:420px) {
+  #azhaMotionDialog { padding:14px; }
+  #azhaMotionDialog .azha-motion-row { padding:10px 8px; gap:7px; }
+  #azhaMotionDialog .azha-motion-name { font-size:.86rem; }
+}
