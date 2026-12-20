@@ -20,3 +20,13 @@
 #azhaV2 .az2-panel > button:first-child{margin-bottom:16px}
 #dashboard[data-az2-view] > .wrap > .heading{display:none}
 @media(max-width:650px){#azhaV2 .az2-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}#azhaV2 .az2-nav button{width:100%;white-space:normal}}
+
+/* صفحات الإدارة المستقلة: تنقل بين القائمة وصفحة واحدة، مع احتواء بيانات القسم داخل الصفحة الحالية. */
+#azhaV2 .az2-page-hint{margin:0 0 14px;color:var(--muted,#777);font-size:.9rem}
+#azhaV2 .az2-panel>section,#azhaV2 .az2-panel>.orders,#azhaV2 .az2-panel>.dash-tools,#azhaV2 .az2-panel>.actions{width:100%;box-sizing:border-box}
+#azhaV2 .az2-panel>.dash-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#azhaV2 .az2-panel>.orders{margin-top:12px}
+#azhaV2 .az2-nav button{min-height:52px}
+
+#azhaV2 .az2-page-content{min-width:0;width:100%;box-sizing:border-box}
+#azhaV2 .az2-panel{display:block}

@@ -7,6 +7,18 @@ window.azhaConnection = (() => {
   const live = Boolean(url || key);
   let token = '';
   let actor = null;
+  const sessionKey = 'azha-admin-session-v1';
+  function persistSession(refreshToken) {
+    try { sessionStorage.setItem(sessionKey, JSON.stringify({access_token:token,refresh_token:refreshToken||''})); } catch (_) {}
+  }
+  function clearStoredSession() { try { sessionStorage.removeItem(sessionKey); } catch (_) {} }
+  async function identifyActor() {
+    const owners = await request('/rest/v1/azha_admins?select=user_id&limit=1',{admin:true});
+    if (owners.length) { actor={owner:true,permissions:[]}; return; }
+    const [staff] = await request('/rest/v1/azha_staff?select=active,permissions&active=eq.true&limit=1',{admin:true});
+    if (!staff) throw Error('الحساب غير مفعّل.');
+    actor={owner:false,permissions:staff.permissions||[]};
+  }
 
   async function request(path,{method='GET',data,admin=false,prefer}={}) {
     if (!/^https:\/\/[a-z0-9.-]+$/i.test(url) || !key.startsWith('sb_publishable_')) {
@@ -34,24 +46,32 @@ window.azhaConnection = (() => {
       ? await request('/auth/v1/token?grant_type=password',{method:'POST',data:{email:username,password}})
       : await request('/functions/v1/azha-staff',{method:'POST',data:{action:'login',username:username || 'azha-owner',pin:password}});
     token = response.access_token;
-    try {
-      const owners = await request('/rest/v1/azha_admins?select=user_id&limit=1',{admin:true});
-      if (owners.length) actor = {owner:true,permissions:[]};
-      else {
-        const [staff] = await request('/rest/v1/azha_staff?select=active,permissions&active=eq.true&limit=1',{admin:true});
-        if (!staff) throw Error('الحساب غير مفعّل.');
-        actor = {owner:false,permissions:staff.permissions};
-      }
-    } catch (error) {
-      signOut();
-      throw error;
-    }
+    if (!token) throw Error('لم يتم استلام جلسة دخول صالحة.');
+    try { await identifyActor(); persistSession(response.refresh_token); }
+    catch (error) { signOut(); throw error; }
   }
 
-  function signOut() {
-    token = '';
-    actor = null;
+  async function restoreSession() {
+    let saved;
+    try { saved=JSON.parse(sessionStorage.getItem(sessionKey)||'null'); } catch (_) { saved=null; }
+    if (!saved?.access_token) return false;
+    token=saved.access_token;
+    try { await identifyActor(); return true; }
+    catch (firstError) {
+      if (saved.refresh_token) {
+        try {
+          const refreshed=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',data:{refresh_token:saved.refresh_token}});
+          if (!refreshed?.access_token) throw firstError;
+          token=refreshed.access_token;
+          await identifyActor();
+          persistSession(refreshed.refresh_token||saved.refresh_token);
+          return true;
+        } catch (_) {}
+      }
+      signOut(); return false;
+    }
   }
+  function signOut() { token=''; actor=null; clearStoredSession(); }
 
   function serializeFile(file) {
     return new Promise((resolve,reject) => {
@@ -136,7 +156,7 @@ window.azhaConnection = (() => {
     if (id && !/^[0-9a-f-]{36}$/i.test(id)) throw Error('مرجع غير صالح');
     return request('/rest/v1/azha_v3_'+table+(id?'?id=eq.'+encodeURIComponent(id):''),{method:id?'PATCH':'POST',data,admin:true,prefer:'return=representation'}).then(rows=>{if(!Array.isArray(rows)||rows.length!==1)throw Error('لم يتم حفظ السجل');return rows[0]});
   }
-  return {businessWrite,live,rpc,adminRpc,uploadMedia,signIn,signOut,isAdmin:()=>Boolean(actor),isOwner:()=>Boolean(actor?.owner),
+  return {businessWrite,live,rpc,adminRpc,uploadMedia,signIn,restoreSession,signOut,isAdmin:()=>Boolean(actor),isOwner:()=>Boolean(actor?.owner),
     can:permission=>Boolean(actor?.owner || actor?.permissions.includes(permission) ||
       (permission === 'orders_read' && actor?.permissions.some(value=>['orders_update','finance_manage'].includes(value)))),
     staff:()=>readAdminPages('/rest/v1/azha_staff?select=user_id,username,name,active,permissions&order=username'),

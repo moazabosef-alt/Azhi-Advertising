@@ -787,6 +787,20 @@ if (connection.live) {
   get('dashboardIntro').textContent = 'جرّب دخول الإدارة وإضافة الموظفين والطلبات داخل هذا المتصفح.';
 }
 showAdmin(false);
+if (connection.live) {
+  connection.restoreSession().then(async restored => {
+    if (!restored || !connection.isAdmin()) return;
+    showAdmin(true);
+    try {
+      await drawOrders();
+      if (!get('staffPanel').hidden) window.dispatchEvent(new Event('azha-staff-open'));
+      if (!get('adminVip').hidden) await window.azhaVipAdmin.refresh();
+    } catch (error) {
+      console.error('تعذّر استعادة لوحة الإدارة:', error);
+      showAdmin(false);
+    }
+  }).catch(error => { console.error('تعذّر استعادة جلسة الإدارة:',error); showAdmin(false); });
+}
 let failedLogins = 0;
 get('adminLogin').onsubmit = async event => {
   event.preventDefault();

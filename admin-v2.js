@@ -10,17 +10,45 @@
   const permitted=p=>canAdmin(p);
   const active=()=>adminSignedIn;
   const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['ramadan','حجوزات الإمساكيات',()=>permitted('orders_read')],['stock','مخزون الإمساكيات',()=>api.live&&permitted('catalog_manage')&&permitted('orders_read')],['jobs','الأشغال والمحاسبة',owner],['reminders','تنبيهات الأشغال',owner],['quick_tasks','الأشغال المنتظرة',()=>window.azha414?.capabilities?.admin===true],['debts','إدارة الديون',()=>Boolean(window.azha414?.capabilities?.receivable_read||window.azha414?.capabilities?.payable_read)],['personal','حساباتي الشخصية',()=>window.azha414?.capabilities?.personal===true],['invoices','صناعة الفواتير',owner],['catalog','استوديو إدارة الموقع والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
-  const nav=el('nav',null,'az2-nav'), panel=el('section',null,'az2-panel');
-  root.append(nav,panel);
+  const nav=el('nav',null,'az2-nav'), shell=el('section',null,'az2-panel'), panel=el('div',null,'az2-page-content');
+  shell.append(panel);
+  root.append(nav,shell);
   function table(headers,rows){const t=el('table'),h=el('thead'),tr=el('tr');headers.forEach(x=>tr.append(el('th',x)));h.append(tr);t.append(h);const body=el('tbody');for(const row of rows){const r=el('tr');row.forEach(x=>{const c=el('td');if(x instanceof Node)c.append(x);else c.textContent=x??'—';r.append(c);});body.append(r);}t.append(body);const wrap=el('div',null,'az2-table');wrap.append(t);return wrap;}
   function saveJson(data){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download='azha-export-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
   async function orders(){if(!permitted('orders_read'))return [];return api.live?api.listOrders():database('readonly',s=>s.getAll());}
   function card(label,value){const c=el('div',null,'az2-stat');c.append(el('span',label),el('strong',value));return c;}
   async function select(id,initial){
     if(!active()||!sections.some(s=>s[0]===id&&s[2]()))return;
-    current=id;const token=++generation;dash.dataset.az2View=id;nav.hidden=true;panel.hidden=false;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren(btn('← العودة إلى لوحة الإدارة',showMenu));
+    current=id;const token=++generation;dash.dataset.az2View=id;nav.hidden=true;shell.hidden=false;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren();shell.replaceChildren(btn('← العودة إلى لوحة الإدارة',showMenu),el('p','تُعرض بيانات هذا القسم فقط. للانتقال إلى قسم آخر ارجع إلى القائمة الرئيسية.','az2-page-hint'),panel);
     window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:id}));
-    if(['orders','ramadan','stock','jobs','catalog','vip','staff','alerts'].includes(id)){panel.append(el('h3',sections.find(s=>s[0]===id)[1]));if(id==='orders')panel.append(el('p','استخدم قوائم الطلبات الحالية لتغيير مراحل الإنتاج وفتح الفواتير.'));if(id==='stock')panel.append(btn('اختيار موديل وإدارة كمياته',()=>document.getElementById('readyStockOpen').click()));if(id==='jobs')panel.append(el('p','إدارة الأشغال الخاصة والدفعات والمصروفات والتقارير أدناه.'));return;}
+    if(['orders','ramadan','stock','jobs','catalog','vip','staff','alerts'].includes(id)){
+      panel.append(el('h3',sections.find(s=>s[0]===id)[1]));
+      const legacyBySection={
+        orders:['dashTools','ramadanAlertTools','orders','dashboardError'],
+        ramadan:['dashTools','ramadanAlertTools','orders','dashboardError'],
+        stock:['readyStockAdmin'],
+        catalog:['studioAdmin'],
+        vip:['adminVip'],
+        staff:['staffPanel'],
+        jobs:[],
+        alerts:[]
+      };
+      for(const nodeId of (legacyBySection[id]||[])){
+        const node=document.getElementById(nodeId);
+        if(node) panel.append(node);
+      }
+      // These two modules create their own real admin sections dynamically.
+      if(id==='jobs'){
+        const jobsRoot=dash.querySelector('.azha-business');
+        if(jobsRoot) panel.append(jobsRoot);
+      }
+      if(id==='alerts'){
+        const alertsRoot=dash.querySelector('.az2-alert-section');
+        if(alertsRoot) panel.append(alertsRoot);
+      }
+      if(id==='stock') document.getElementById('readyStockOpen')?.focus({preventScroll:true});
+      return;
+    }
     if(['quick_tasks','debts','personal'].includes(id)){await window.azha414.mount(panel,id);return;}
     if(id==='reminders'){window.azhaWorkReminders.mount(panel);return;}
     if(id==='invoices'){window.azhaInvoices.mount(panel,initial);return;}
@@ -51,13 +79,13 @@
   function showMenu(){
     if(!active())return;
     generation++;current='menu';delete dash.dataset.az2View;
-    panel.replaceChildren();panel.hidden=true;nav.hidden=false;
+    panel.replaceChildren();shell.hidden=true;nav.hidden=false;
     nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
     window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:'menu'}));
   }
   let az414SessionGeneration=0;
   window.azha414Navigate=id=>{if(active())return select(id)};
-  window.addEventListener('azha-admin-session',e=>{const sessionToken=++az414SessionGeneration;generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.hidden=false;panel.hidden=true;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(['quick_tasks','debts','personal'].includes(id)||!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}showMenu();if(new URLSearchParams(location.search).get('reminders')==='1'&&owner())select('reminders');queueMicrotask(async()=>{if(!window.azha414||!active())return;await window.azha414.refreshAccess();if(sessionToken!==az414SessionGeneration||!active())return;for(const [id,label,allow] of sections){if(!allow()||nav.querySelector('[data-view="'+id+'"]'))continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}});});
+  window.addEventListener('azha-admin-session',e=>{const sessionToken=++az414SessionGeneration;generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.hidden=false;shell.hidden=true;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(['quick_tasks','debts','personal'].includes(id)||!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}showMenu();if(new URLSearchParams(location.search).get('reminders')==='1'&&owner())select('reminders');queueMicrotask(async()=>{if(!window.azha414||!active())return;await window.azha414.refreshAccess();if(sessionToken!==az414SessionGeneration||!active())return;for(const [id,label,allow] of sections){if(!allow()||nav.querySelector('[data-view="'+id+'"]'))continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}});});
   window.addEventListener('azha-open-job-invoice',e=>{if(active()&&owner()&&e.detail){location.hash='dashboard';select('invoices',{invoice:e.detail});}});
   window.addEventListener('azha-open-work-reminders',()=>{if(active()&&owner()){location.hash='dashboard';select('reminders');}});
   window.addEventListener('azha-open-ramadan',()=>{
