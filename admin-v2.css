@@ -11,3 +11,12 @@
 #ramadanUnread[hidden]{display:none!important}
 #ramadanUnread{min-width:1.6em;padding:.08rem .35rem;border-radius:1rem;background:#8d2268;color:white}
 #ramadanAlertTools[hidden]{display:none}
+
+/* تنقل الإدارة: قائمة مستقلة ثم صفحة واحدة للقسم المختار */
+#azhaV2{grid-template-columns:minmax(0,1fr)}
+#azhaV2 .az2-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-content:start}
+#azhaV2 .az2-nav[hidden],#azhaV2 .az2-panel[hidden]{display:none!important}
+#azhaV2 .az2-panel{width:100%;box-sizing:border-box;min-height:55vh}
+#azhaV2 .az2-panel > button:first-child{margin-bottom:16px}
+#dashboard[data-az2-view] > .wrap > .heading{display:none}
+@media(max-width:650px){#azhaV2 .az2-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}#azhaV2 .az2-nav button{width:100%;white-space:normal}}

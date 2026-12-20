@@ -18,7 +18,7 @@
   function card(label,value){const c=el('div',null,'az2-stat');c.append(el('span',label),el('strong',value));return c;}
   async function select(id,initial){
     if(!active()||!sections.some(s=>s[0]===id&&s[2]()))return;
-    current=id;const token=++generation;dash.dataset.az2View=id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren();
+    current=id;const token=++generation;dash.dataset.az2View=id;nav.hidden=true;panel.hidden=false;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren(btn('← العودة إلى لوحة الإدارة',showMenu));
     window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:id}));
     if(['orders','ramadan','stock','jobs','catalog','vip','staff','alerts'].includes(id)){panel.append(el('h3',sections.find(s=>s[0]===id)[1]));if(id==='orders')panel.append(el('p','استخدم قوائم الطلبات الحالية لتغيير مراحل الإنتاج وفتح الفواتير.'));if(id==='stock')panel.append(btn('اختيار موديل وإدارة كمياته',()=>document.getElementById('readyStockOpen').click()));if(id==='jobs')panel.append(el('p','إدارة الأشغال الخاصة والدفعات والمصروفات والتقارير أدناه.'));return;}
     if(['quick_tasks','debts','personal'].includes(id)){await window.azha414.mount(panel,id);return;}
@@ -48,9 +48,16 @@
       }
     }catch(e){if(valid())panel.replaceChildren(el('p','تعذّر تحميل البيانات: '+e.message));}
   }
+  function showMenu(){
+    if(!active())return;
+    generation++;current='menu';delete dash.dataset.az2View;
+    panel.replaceChildren();panel.hidden=true;nav.hidden=false;
+    nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+    window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:'menu'}));
+  }
   let az414SessionGeneration=0;
   window.azha414Navigate=id=>{if(active())return select(id)};
-  window.addEventListener('azha-admin-session',e=>{const sessionToken=++az414SessionGeneration;generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(['quick_tasks','debts','personal'].includes(id)||!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}select(new URLSearchParams(location.search).get('reminders')==='1'&&owner()?'reminders':'overview');queueMicrotask(async()=>{if(!window.azha414||!active())return;await window.azha414.refreshAccess();if(sessionToken!==az414SessionGeneration||!active())return;for(const [id,label,allow] of sections){if(!allow()||nav.querySelector('[data-view="'+id+'"]'))continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}});});
+  window.addEventListener('azha-admin-session',e=>{const sessionToken=++az414SessionGeneration;generation++;records=[];document.getElementById("az2Print")?.remove();root.hidden=!e.detail;nav.hidden=false;panel.hidden=true;nav.replaceChildren();panel.replaceChildren();delete dash.dataset.az2View;document.querySelectorAll('dialog.az2-private').forEach(d=>{d.close();d.remove();});if(!e.detail)return;for(const [id,label,allow] of sections){if(['quick_tasks','debts','personal'].includes(id)||!allow())continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}showMenu();if(new URLSearchParams(location.search).get('reminders')==='1'&&owner())select('reminders');queueMicrotask(async()=>{if(!window.azha414||!active())return;await window.azha414.refreshAccess();if(sessionToken!==az414SessionGeneration||!active())return;for(const [id,label,allow] of sections){if(!allow()||nav.querySelector('[data-view="'+id+'"]'))continue;const b=btn(label,()=>select(id));b.dataset.view=id;nav.append(b);}});});
   window.addEventListener('azha-open-job-invoice',e=>{if(active()&&owner()&&e.detail){location.hash='dashboard';select('invoices',{invoice:e.detail});}});
   window.addEventListener('azha-open-work-reminders',()=>{if(active()&&owner()){location.hash='dashboard';select('reminders');}});
   window.addEventListener('azha-open-ramadan',()=>{
