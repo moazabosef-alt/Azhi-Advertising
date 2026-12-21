@@ -1,5 +1,5 @@
-ترقية الموقع الحالي فقط — لا تستبدل index.html بنسخة قديمة.
-ارفع azha-royal.css إلى جذر المستودع الحالي، ثم افتح index.html في GitHub وأضف قبل </head>:
-<link rel="stylesheet" href="azha-royal.css?v=1.1">
-احفظ التعديل. لا تحذف أي ملف. لا تغييرات على JavaScript أو قاعدة البيانات.
-لم يتم اختبار العرض في متصفح فعلي.
+ارفع azha-products.js و azha-products.css إلى جذر المستودع الحالي. أضف قبل </head>:
+<link rel="stylesheet" href="azha-products.css?v=1">
+وأضف قبل </body>:
+<script src="azha-products.js?v=1"></script>
+الجدول أنشئ في Supabase. هذه نسخة أولية: تستخدم صلاحية catalog_manage الحالية، وتعرض الأقسام في معرض موحد أسفل الرئيسية. رفع الصور يعتمد على صلاحيات azha-gallery الحالية. لا تتضمن بعد الربط بصفحات الأقسام الأصلية أو واتساب أو صلاحيات منفصلة. اختبر قبل الاعتماد.
