@@ -9,7 +9,7 @@
   const owner=()=>api.live&&api.isOwner();
   const permitted=p=>canAdmin(p);
   const active=()=>adminSignedIn;
-  const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['ramadan','حجوزات الإمساكيات',()=>permitted('orders_read')],['stock','مخزون الإمساكيات',()=>api.live&&permitted('catalog_manage')&&permitted('orders_read')],['jobs','الأشغال والمحاسبة',owner],['reminders','تنبيهات الأشغال',owner],['quick_tasks','الأشغال المنتظرة',()=>window.azha414?.capabilities?.admin===true],['debts','إدارة الديون',()=>Boolean(window.azha414?.capabilities?.receivable_read||window.azha414?.capabilities?.payable_read)],['personal','حساباتي الشخصية',()=>window.azha414?.capabilities?.personal===true],['invoices','صناعة الفواتير',owner],['catalog','استوديو إدارة الموقع والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
+  const sections=[['overview','الرئيسية',()=>true],['orders','الطلبات والإنتاج',()=>permitted('orders_read')],['ramadan','حجوزات الإمساكيات',()=>permitted('orders_read')],['stock','مخزون الإمساكيات',()=>api.live&&permitted('catalog_manage')&&permitted('orders_read')],['ramadan_products','إدارة الإمساكيات',()=>permitted('catalog_manage')],['jobs','الأشغال والمحاسبة',owner],['reminders','تنبيهات الأشغال',owner],['quick_tasks','الأشغال المنتظرة',()=>window.azha414?.capabilities?.admin===true],['debts','إدارة الديون',()=>Boolean(window.azha414?.capabilities?.receivable_read||window.azha414?.capabilities?.payable_read)],['personal','حساباتي الشخصية',()=>window.azha414?.capabilities?.personal===true],['invoices','صناعة الفواتير',owner],['catalog','استوديو إدارة الموقع والمظهر',()=>permitted('catalog_manage')],['vip','عضويات VIP',()=>permitted('vip_read')&&api.live],['staff','الموظفون والصلاحيات',()=>owner()||(!api.live&&demoActor?.owner)],['crm','سجل الزبائن',()=>permitted('orders_read')],['finance','التقارير المالية',()=>permitted('finance_manage')],['alerts','التنبيهات',()=>permitted('alerts_manage')],['backup','تصدير البيانات',owner],['audit','سجل العمليات',owner]];
   const nav=el('nav',null,'az2-nav'), shell=el('section',null,'az2-panel'), panel=el('div',null,'az2-page-content');
   shell.append(panel);
   root.append(nav,shell);
@@ -21,12 +21,13 @@
     if(!active()||!sections.some(s=>s[0]===id&&s[2]()))return;
     current=id;const token=++generation;dash.dataset.az2View=id;nav.hidden=true;shell.hidden=false;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));panel.replaceChildren();shell.replaceChildren(btn('← العودة إلى لوحة الإدارة',showMenu),el('p','تُعرض بيانات هذا القسم فقط. للانتقال إلى قسم آخر ارجع إلى القائمة الرئيسية.','az2-page-hint'),panel);
     window.dispatchEvent(new CustomEvent('azha-admin-view',{detail:id}));
-    if(['orders','ramadan','stock','jobs','catalog','vip','staff','alerts'].includes(id)){
+    if(['orders','ramadan','stock','ramadan_products','jobs','catalog','vip','staff','alerts'].includes(id)){
       panel.append(el('h3',sections.find(s=>s[0]===id)[1]));
       const legacyBySection={
         orders:['dashTools','ramadanAlertTools','orders','dashboardError'],
         ramadan:['dashTools','ramadanAlertTools','orders','dashboardError'],
         stock:['readyStockAdmin'],
+        ramadan_products:['studioAdmin'],
         catalog:['studioAdmin'],
         vip:['adminVip'],
         staff:['staffPanel'],
