@@ -1,15 +1,27 @@
 /* AZHA 2027 — campaign UI. Existing IDs, forms, permissions and routing preserved. */
 :root[data-theme=light] {
-  --az27-bg:#f6f4f1;--az27-surface:#fff;--az27-ink:#291e30;--az27-muted:#6b5d70;
-  --az27-border:#e6dce5;--az27-gold:#a9773b;--az27-gold-bright:#eac67f;
-  --az27-soft:#faf3e8;--az27-header:#fff;--az27-secondary:#5b286a;--az27-link:#722457;
-  --az27-shadow:0 12px 36px #42263a0c;--az27-input:#fff;
+  --az27-bg:#e9e9ec;--az27-surface:#ffffff;--az27-ink:#211b25;--az27-muted:#5b515e;
+  --az27-border:#d5cfd6;--az27-gold:#916219;--az27-gold-bright:#eac67f;
+  --az27-soft:#f6ede0;--az27-header:#f7f7f8;--az27-secondary:#7030a0;--az27-link:#a11d38;
+  --az27-shadow:0 8px 28px #3a233414;--az27-input:#fff;
+  --az27-primary-red:#a3213b;--az27-accent-logo:#7030a0;--az27-fuchsia:#b00070;
+  --az27-red-top:#b4213a;--az27-red-bottom:#80142b;--az27-red-edge:#5d1020;--az27-red-stroke:#d15c72;
+  --az27-silver-top:#fbfbfc;--az27-silver-bottom:#dbdbe0;--az27-silver-edge:#a8a8b1;--az27-silver-stroke:#c0bac5;
+  --az27-silver-ink:#29212d;--az27-ghost-top:#f4eaf8;--az27-ghost-bottom:#e3d5eb;--az27-ghost-edge:#b6a0c4;--az27-ghost-ink:#4b215a;
+  --az27-disabled-bg:#d7d6da;--az27-disabled-ink:#494450;--az27-disabled-line:#bbb8c1;
+  --az27-hero-top:#421323;--az27-hero-bottom:#22121e;--az27-promo-top:#9d1731;--az27-promo-bottom:#491221;
 }
 :root[data-theme=dark] {
-  --az27-bg:#161317;--az27-surface:#231d27;--az27-ink:#f7f1ec;--az27-muted:#c6b8c5;
-  --az27-border:#493b4b;--az27-gold:#eac67f;--az27-gold-bright:#f4dca5;
-  --az27-soft:#322720;--az27-header:#211923;--az27-secondary:#e8c8e7;--az27-link:#f0d29b;
-  --az27-shadow:0 12px 36px #0004;--az27-input:#211b26;
+  --az27-bg:#101012;--az27-surface:#1d1b1e;--az27-ink:#f8f4eb;--az27-muted:#d0c7c0;
+  --az27-border:#534331;--az27-gold:#e8c178;--az27-gold-bright:#f6dd9f;
+  --az27-soft:#302720;--az27-header:#151416;--az27-secondary:#eac67f;--az27-link:#f4d18b;
+  --az27-shadow:0 10px 30px #0005;--az27-input:#171518;
+  --az27-primary-red:#a51b33;--az27-accent-logo:#6f2a75;--az27-fuchsia:#c03971;
+  --az27-red-top:#b4213a;--az27-red-bottom:#80142b;--az27-red-edge:#4c0814;--az27-red-stroke:#d15c72;
+  --az27-silver-top:#39363a;--az27-silver-bottom:#222124;--az27-silver-edge:#080809;--az27-silver-stroke:#786043;
+  --az27-silver-ink:#fcf3e5;--az27-ghost-top:#363136;--az27-ghost-bottom:#201e22;--az27-ghost-edge:#09090a;--az27-ghost-ink:#fff2d7;
+  --az27-disabled-bg:#363137;--az27-disabled-ink:#cdc3c8;--az27-disabled-line:#52464d;
+  --az27-hero-top:#3b101c;--az27-hero-bottom:#110f12;--az27-promo-top:#8a172b;--az27-promo-bottom:#1c1117;
 }
 body.azha-2027 {
  --cream:var(--az27-bg);--paper:var(--az27-surface);--ink:var(--az27-ink);--muted:var(--az27-muted);
@@ -25,7 +37,7 @@ body.azha-2027 .wrap{width:min(1240px,calc(100% - 48px))}
 body.azha-2027 :is(h1,h2,h3,.brand strong){color:var(--az27-ink)}
 body.azha-2027 :is(.muted,small){color:var(--az27-muted)}
 body.azha-2027 a.text-link{color:var(--az27-link);text-underline-offset:4px}
-body.azha-2027 .header{background:var(--az27-header)!important;color:var(--az27-ink)!important;border-color:var(--az27-border)!important;box-shadow:0 4px 18px #3422300b;z-index:20}
+body.azha-2027 .header{background:var(--az27-header)!important;color:var(--az27-ink)!important;border-color:var(--az27-border)!important;box-shadow:var(--az27-shadow);z-index:20}
 body.azha-2027 .header .bar{gap:14px;min-height:78px;flex-wrap:nowrap;padding-block:10px}
 body.azha-2027 .header .brand{gap:12px;flex:none}
 body.azha-2027 .header .brand-logo{width:54px;height:54px;border-radius:12px;object-fit:contain;background:white;padding:2px}
@@ -43,7 +55,7 @@ body.azha-2027 .button.ghost{background:#ffffff0b!important;border-color:#e8cd94
 body.azha-2027 :is(.button,button.button):hover{filter:brightness(1.055);transform:none!important}
 body.azha-2027 :is(.button,button.button):disabled{opacity:.55;box-shadow:none!important}
 body.azha-2027 :focus-visible{outline:3px solid #d4a34f!important;outline-offset:3px}
-body.azha-2027 #homeView .hero{width:min(1240px,calc(100% - 48px))!important;margin:24px auto 18px!important;border:1px solid #c8a35a70;border-radius:24px!important;overflow:hidden;background:linear-gradient(115deg,#361333,#201221 68%,#271526)!important;box-shadow:0 14px 44px #2b112b25}
+body.azha-2027 #homeView .hero{width:min(1240px,calc(100% - 48px))!important;margin:24px auto 18px!important;border:1px solid #c8a35a70;border-radius:24px!important;overflow:hidden;background:linear-gradient(115deg,var(--az27-hero-top),var(--az27-hero-bottom) 68%)!important;box-shadow:0 14px 44px #2b112b25}
 body.azha-2027 #homeView .hero::after{display:none!important}
 body.azha-2027 #homeView .hero-content{width:100%!important;min-height:440px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)!important;gap:32px!important;padding:36px!important;align-items:center}
 body.azha-2027 #homeView .hero-copy{padding:12px 10px}
@@ -66,7 +78,7 @@ body.azha-2027 .az4-entry{margin-block:16px}
 body.azha-2027 .az4-entry-link{width:100%;justify-content:space-between;text-align:start;padding:12px 20px;border-radius:14px!important}
 body.azha-2027 .az4-entry-link small{color:#fff!important}
 body.azha-2027 .ramadan-season{margin-block:14px}
-body.azha-2027 .ramadan-season-link{padding:20px;background:linear-gradient(120deg,#4d2050,#321938)!important;color:white!important;border:1px solid #a77e47!important;border-radius:14px;box-shadow:var(--az27-shadow)}
+body.azha-2027 .ramadan-season-link{padding:20px;background:linear-gradient(120deg,var(--az27-promo-top),var(--az27-promo-bottom))!important;color:white!important;border:1px solid #a77e47!important;border-radius:14px;box-shadow:var(--az27-shadow)}
 body.azha-2027 .ramadan-season-link small{color:#f4dca5!important}
 body.azha-2027 .ramadan-season-link strong{color:#fff}
 body.azha-2027 .ramadan-season-mark{background:#f2d28d!important;color:#412443!important;border-radius:12px}
@@ -104,7 +116,7 @@ body.azha-2027 .ramadan-selection>button:last-child{grid-column:1/-1}
 body.azha-2027 .ramadan-picker-card{padding:12px}
 body.azha-2027 .ramadan-picker-card img{object-fit:contain;border-radius:8px}
 body.azha-2027 #ramadanEstimate{background:var(--az27-soft);padding:12px;border:1px solid var(--az27-border);border-radius:10px;margin:12px 0;color:var(--az27-ink)!important}
-body.azha-2027 .ramadan-confirmation{background:linear-gradient(145deg,#411a48,#2a1832)!important;color:#fff!important;border-radius:14px}
+body.azha-2027 .ramadan-confirmation{background:linear-gradient(145deg,var(--az27-promo-top),var(--az27-promo-bottom))!important;color:#fff!important;border-radius:14px}
 body.azha-2027 .ramadan-confirmation :is(h3,p,strong){color:white!important}
 body.azha-2027 .az27-receipt-id{font-size:clamp(1.3rem,5vw,2rem);direction:ltr;unicode-bidi:isolate;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#f1d18b!important}
 body.azha-2027 #dashboard .order,body.azha-2027 #dashboard .orders>article{border:1px solid var(--az27-border);background:var(--az27-surface);border-radius:12px}
@@ -194,7 +206,7 @@ body.azha-2027 #homeView .az27-seasonal {margin-top:17px;margin-bottom:20px}
 body.azha-2027 #homeView .az27-seasonal-link {
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;gap:20px;padding:22px 26px!important;
-  background:linear-gradient(116deg,#2b142c,#51234b 68%,#351a32)!important;
+  background:linear-gradient(116deg,var(--az27-promo-top),var(--az27-promo-bottom) 72%)!important;
   border:1px solid #c6a05e!important;border-radius:18px!important;
   box-shadow:0 10px 28px #32132920;text-decoration:none;position:relative;
   transition:border-color .15s ease,box-shadow .15s ease;
@@ -241,3 +253,218 @@ body.azha-2027 #homeView .az27-seasonal-link:hover .az27-seasonal-cta {filter:br
  body.azha-2027 #ramadanBooking {scroll-margin-top:170px}
 }
 @media print {body.azha-2027 .az27-clock-strip{display:none!important}}
+
+/* AZHA • Palette and button contrast, V4 (2027): subtle tactile 3D.
+   All paired foreground/background colors are explicit. The pressed state
+   is a shallow mechanical shadow; we respect reduced-motion preferences.
+   No layout, HTML behavior, forms, API or database changes. */
+html[data-theme] body.azha-2027{
+  --azha-primary:var(--az27-primary-red);--azha-accent:var(--az27-fuchsia);
+  --azha-highlight:var(--az27-link);--azha-soft:var(--az27-soft);
+  --azha-focus:var(--az27-gold);--azha-pill:var(--az27-soft);
+  --green:var(--az27-primary-red);--deep:var(--az27-ink);--orange:var(--az27-gold-bright);
+  --live-accent:var(--az27-primary-red);
+}
+html[data-theme=light] body.azha-2027 .header{
+  background:linear-gradient(180deg,#fff,#efeff1)!important;
+  border-bottom:1px solid #c8b698!important;
+}
+html[data-theme=dark] body.azha-2027 .header{
+  background:linear-gradient(180deg,#1b191b,#101012)!important;
+  border-bottom:1px solid #80613c!important;
+}
+html[data-theme=light] body.azha-2027 .brand strong{color:#7030a0!important}
+html[data-theme=dark] body.azha-2027 .brand strong{color:#f1cf83!important}
+html[data-theme] body.azha-2027 .az27-clock-strip{
+  background:var(--az27-header)!important;border-color:var(--az27-border);
+}
+html[data-theme] body.azha-2027 #homeView .hero{
+  background:linear-gradient(116deg,var(--az27-hero-top),var(--az27-hero-bottom) 70%)!important;
+  border-color:#b88a4e!important;
+}
+html[data-theme] body.azha-2027 #homeView .az27-seasonal-link{
+  background:linear-gradient(116deg,var(--az27-promo-top),var(--az27-promo-bottom) 72%)!important;
+  border-color:#d5ad65!important;
+}
+html[data-theme] body.azha-2027 .azlive-search{
+  background:var(--az27-surface)!important;border-color:var(--az27-border)!important;
+}
+html[data-theme] body.azha-2027 .azlive-quick :is(a,button){
+  background:var(--az27-surface);border-color:var(--az27-border);
+  color:var(--az27-ink);
+}
+html[data-theme] body.azha-2027 .azlive-quick i{
+  background:var(--az27-soft)!important;color:var(--az27-gold)!important;
+}
+html[data-theme=light] body.azha-2027 #homeView .services .service{
+  border-color:#d4c5c8!important;box-shadow:0 5px 18px #30222f14;
+}
+html[data-theme=dark] body.azha-2027 #homeView .services .service{
+  border-color:#665136!important;box-shadow:0 5px 20px #0006;
+}
+html[data-theme] body.azha-2027 #homeView .services .service:hover{
+  border-color:var(--az27-gold)!important;
+}
+
+/* Normal text/action controls. Exclude image previews and bottom navigation
+   from the base fill so an image remains an image and navigation stays compact. */
+html[data-theme] body.azha-2027 :is(
+  .button,.luxury-button,.azlive-action,.azs-native,.az2-nav button,
+  .azlive-search button,.az27-seasonal-cta,
+  input[type="button"],input[type="submit"],input[type="reset"],
+  button:where(:not(.ready-design-image,.ramadan-picker-choice,.azlive-center,.azlive-close,.azs-close,.plain,.azha-motion-switch,.azha-motion-control))
+):where(:not(.azlive-nav *,.azlive-quick *,.ready-design-image,.ramadan-picker-choice,.plain)){
+  --az27-key-top:var(--az27-red-top);--az27-key-bottom:var(--az27-red-bottom);
+  --az27-key-edge:var(--az27-red-edge);--az27-key-border:var(--az27-red-stroke);
+  --az27-key-fg:#fff;
+  color:var(--az27-key-fg)!important;
+  -webkit-text-fill-color:var(--az27-key-fg)!important;
+  background:linear-gradient(160deg,var(--az27-key-top),var(--az27-key-bottom))!important;
+  border:1px solid var(--az27-key-border)!important;
+  box-shadow:inset 0 1px 1px #ffffff4d,inset 0 -1px 1px #0002,0 2px 0 var(--az27-key-edge),0 4px 7px #0002!important;
+  text-shadow:none!important;
+  font-weight:750;cursor:pointer;
+}
+/* Set the child's ink explicitly: a dark span/strong in a tinted button was
+   the source of the light theme's unreadable labels. */
+html[data-theme] body.azha-2027 :is(
+  .button,.luxury-button,.azlive-action,.azs-native,.az2-nav button,.azlive-search button,
+  .az27-seasonal-cta,
+  button:where(:not(.ready-design-image,.ramadan-picker-choice,.azlive-center,.azlive-close,.azs-close,.plain,.azha-motion-switch,.azha-motion-control))
+):where(:not(.azlive-nav *,.azlive-quick *,.ready-design-image,.ramadan-picker-choice,.plain)) :is(span,strong,small,b,i,em,p,h2,h3,svg){
+  color:var(--az27-key-fg)!important;
+  -webkit-text-fill-color:var(--az27-key-fg)!important;
+  text-shadow:none!important;
+}
+
+/* Silver/light, gold and logo-purple roles. Each uses the same depth geometry. */
+html[data-theme] body.azha-2027 :is(.button.light,.button.plain,.button.secondary,.button.ghost,.az2-nav button[aria-pressed=false]){
+  --az27-key-top:var(--az27-silver-top);--az27-key-bottom:var(--az27-silver-bottom);
+  --az27-key-edge:var(--az27-silver-edge);--az27-key-border:var(--az27-silver-stroke);
+  --az27-key-fg:var(--az27-silver-ink);
+}
+html[data-theme] body.azha-2027 .button.ghost{
+  --az27-key-top:var(--az27-ghost-top);--az27-key-bottom:var(--az27-ghost-bottom);
+  --az27-key-edge:var(--az27-ghost-edge);--az27-key-fg:var(--az27-ghost-ink);
+}
+html[data-theme] body.azha-2027 :is(.button.yellow,.button.az27-primary,.az27-seasonal-cta,.az2-nav button[aria-pressed=true]){
+  --az27-key-top:#f9e5ad;--az27-key-bottom:#d5a34d;
+  --az27-key-edge:#92611e;--az27-key-border:#f6dda1;--az27-key-fg:#291b0c;
+}
+html[data-theme=light] body.azha-2027 .az4-entry-link{
+  --az27-key-top:#7d3991;--az27-key-bottom:#57266d;
+  --az27-key-edge:#39163f;--az27-key-border:#a276ae;--az27-key-fg:#fff;
+}
+html[data-theme=dark] body.azha-2027 .az4-entry-link{
+  --az27-key-top:#ae2037;--az27-key-bottom:#73162a;
+  --az27-key-edge:#480a17;--az27-key-border:#d8ad67;--az27-key-fg:#fff;
+}
+html[data-theme] body.azha-2027 :is(.button.danger,.button.delete,.button.red,.button.reject){
+  --az27-key-top:#a81d32;--az27-key-bottom:#791326;
+  --az27-key-edge:#4b0915;--az27-key-border:#cf5b6c;--az27-key-fg:#fff;
+}
+/* Override special rules from previous themes that colored the child elements. */
+html[data-theme] body.azha-2027 .az4-entry-link :is(strong,small,span){
+  color:var(--az27-key-fg)!important;-webkit-text-fill-color:var(--az27-key-fg)!important;
+}
+html[data-theme] body.azha-2027 #homeView .az27-seasonal-cta{
+  color:var(--az27-key-fg)!important;-webkit-text-fill-color:var(--az27-key-fg)!important;
+  background:linear-gradient(160deg,var(--az27-key-top),var(--az27-key-bottom))!important;
+  border-color:var(--az27-key-border)!important;
+  box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 1px #0002,0 2px 0 var(--az27-key-edge),0 4px 8px #0003!important;
+}
+html[data-theme] body.azha-2027 .button::after{
+  /* Keep a subtle existing sweep, but never let a bright veil erase the label. */
+  opacity:.14!important;pointer-events:none!important;
+}
+
+/* Small/secondary controls and the design picker. Keep their existing sizes. */
+html[data-theme] body.azha-2027 :is(.plain,.azlive-close,.azs-close,.ramadan-picker-choice){
+  --az27-key-fg:var(--az27-silver-ink);
+  --az27-key-edge:var(--az27-silver-edge);
+  background:linear-gradient(160deg,var(--az27-silver-top),var(--az27-silver-bottom))!important;
+  color:var(--az27-key-fg)!important;-webkit-text-fill-color:var(--az27-key-fg)!important;
+  border:1px solid var(--az27-silver-stroke)!important;
+  box-shadow:inset 0 1px 1px #fff3,0 2px 0 var(--az27-key-edge),0 3px 6px #0002!important;
+}
+html[data-theme] body.azha-2027 .ramadan-picker-choice :is(span,strong,small,b){
+  color:var(--az27-key-fg)!important;-webkit-text-fill-color:var(--az27-key-fg)!important;
+}
+html[data-theme] body.azha-2027 .ramadan-picker-choice[aria-pressed=true]{
+  --az27-key-fg:#291b0c;--az27-key-edge:#92611e;
+  background:linear-gradient(160deg,#f9e5ad,#d5a34d)!important;border-color:#b48635!important;
+}
+html[data-theme] body.azha-2027 .azlive-nav .azlive-center i{
+  background:linear-gradient(160deg,var(--az27-red-top),var(--az27-red-bottom))!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #d15c72;
+  box-shadow:inset 0 1px 1px #fff4,0 2px 0 var(--az27-red-edge),0 4px 6px #0002;
+}
+html[data-theme] body.azha-2027 .azlive-nav :is(a,button){
+  color:var(--az27-ink)!important;-webkit-text-fill-color:var(--az27-ink)!important;
+}
+html[data-theme] body.azha-2027 .azlive-nav [aria-current=page]{
+  color:var(--az27-link)!important;-webkit-text-fill-color:var(--az27-link)!important;
+}
+html[data-theme] body.azha-2027 .azlive-nav .azlive-center i{-webkit-text-fill-color:#fff!important}
+
+/* Press: the raised edge collapses into a shallow inset.
+   The 1px press is immediate with effects off; reduced-motion users get shadow only. */
+html[data-theme] body.azha-2027 :is(
+  .button,.luxury-button,.azlive-action,.azs-native,.az2-nav button,.azlive-search button,.az27-seasonal-cta,
+  .plain,.azlive-close,.azs-close,.ramadan-picker-choice,
+  input[type="button"],input[type="submit"],input[type="reset"],button
+):where(:not(:disabled,[aria-disabled=true],.ready-design-image,.azlive-nav *,.azlive-quick *)):active,
+html[data-theme] body.azha-2027 #homeView .az27-seasonal-link:active .az27-seasonal-cta{
+  box-shadow:inset 0 2px 4px #0004,0 1px 0 var(--az27-key-edge,#765039)!important;
+  filter:brightness(.99)!important;transform:none!important;translate:0 1px!important;
+}
+html[data-theme] body.azha-2027 .azlive-nav .azlive-center:active i{
+  box-shadow:inset 0 1px 3px #0004,0 1px 0 var(--az27-red-edge)!important;
+}
+html[data-theme] body.azha-2027 :is(
+  .button,.luxury-button,.azlive-action,.az2-nav button,.azlive-search button,.ramadan-picker-choice,
+  input[type="button"],input[type="submit"],input[type="reset"],button
+):is(:disabled,[aria-disabled=true]):where(:not(.ready-design-image,.azlive-nav *,.azlive-quick *)){
+  --az27-key-fg:var(--az27-disabled-ink);
+  background:var(--az27-disabled-bg)!important;color:var(--az27-disabled-ink)!important;
+  -webkit-text-fill-color:var(--az27-disabled-ink)!important;
+  border-color:var(--az27-disabled-line)!important;box-shadow:none!important;
+  opacity:1!important;translate:none!important;filter:none!important;cursor:not-allowed;
+}
+html[data-theme] body.azha-2027 :is(.button,.ramadan-picker-choice,button):is(:disabled,[aria-disabled=true])::after{display:none!important}
+html[data-theme] body.azha-2027 :is(.button,button,.az27-seasonal-link):focus-visible{
+  outline:3px solid #c9983d!important;outline-offset:3px;
+}
+html[data-theme][data-motion-press=off] body.azha-2027 :is(.button,button,.az27-seasonal-cta),
+html[data-theme][data-motion-press=off] body.azha-2027 #homeView .az27-seasonal-cta{
+  transition:none!important;
+}
+html[data-theme][data-motion-press=on] body.azha-2027 :is(.button,.luxury-button,.azlive-action,.az27-seasonal-cta,.ramadan-picker-choice),
+html[data-theme][data-motion-press=on] body.azha-2027 #homeView .az27-seasonal-cta{
+  transition:translate 85ms ease-out,box-shadow 85ms ease-out!important;
+}
+/* Suppress legacy double movement and large scale changes on press. */
+html[data-theme][data-motion-press=on] body.azha-2027 :is(.button,.luxury-button,.azlive-action,.az27-seasonal-cta):active{
+  transform:none!important;
+}
+html[data-theme][data-motion-press=on] body.azha-2027 .azlive-quick :is(a,button):active i{
+  transform:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme][data-motion-press] body.azha-2027 :is(.button,button,.azlive-action,.az27-seasonal-cta),
+  html[data-theme][data-motion-press] body.azha-2027 #homeView .az27-seasonal-cta{
+    translate:none!important;transform:none!important;transition:none!important;
+  }
+}
+
+/* Quick-access cards are interactive too: subdued silver/charcoal depth. */
+html[data-theme] body.azha-2027 .azlive-quick :is(a,button){
+  box-shadow:inset 0 1px 1px #fff2,0 2px 0 var(--az27-silver-edge),0 3px 6px #0002!important;
+  -webkit-text-fill-color:var(--az27-ink)!important;
+}
+html[data-theme] body.azha-2027 .azlive-quick i{
+  -webkit-text-fill-color:var(--az27-gold)!important;
+}
+html[data-theme] body.azha-2027 .azlive-quick :is(a,button):active{
+  box-shadow:inset 0 1px 3px #0003,0 1px 0 var(--az27-silver-edge)!important;
+}
