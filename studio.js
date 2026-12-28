@@ -43,7 +43,12 @@ window.azhaStudio = (() => {
     ['الطلبيات الملغاة',order=>!order.archivedAt&&order.status==='غير مقبول']
   ];
   let ramadanView=false;
+  let ramadanCatalogView=false;
   let ramadanStage=0;
+  window.addEventListener('azha-admin-view',event=>{
+    ramadanCatalogView=event.detail==='ramadan_products';
+    if(signedIn && (ramadanCatalogView || event.detail==='catalog')) drawAdmin();
+  });
   window.addEventListener('azha-admin-view',event=>{
     ramadanView=event.detail==='ramadan';
     if (!signedIn || (!ramadanView && event.detail!=='orders')) return;
@@ -1002,7 +1007,7 @@ window.azhaStudio = (() => {
     admin.replaceChildren();
     admin.hidden = !signedIn;
     if (!signedIn) return;
-    if (can('orders_read')) {
+    if (can('orders_read') && !ramadanCatalogView) {
       const group = el('div');
       group.className = 'actions studio-queues';
       (ramadanView ? ramadanStages : queues).forEach(([label],index)=>{
@@ -1022,24 +1027,30 @@ window.azhaStudio = (() => {
     if (can('catalog_manage')) {
       const actions = el('div');
       actions.className = 'actions';
-      actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور الخلفيات ومدد التبديل',editHero),button('امتيازات نادي VIP',editBenefits),button('ألوان المتجر',editAppearance),button('خطوط المتجر',fontSettings),button('تعديل الأسعار الموحّدة للإمساكيات',editReadyPackages));
-      const catalogSection = el('div'); catalogSection.className='az2-catalog-section'; catalogSection.append(el('h3','إدارة المتجر'),actions);
-      if (storeCategories().some(category=>category.id==='ramadan')) {
-        const quick = button('إضافة إمساكية جاهزة',()=>editItem(undefined,true));
-        quick.className='button';
-        catalogSection.prepend(quick);
+      const catalogSection = el('div'); catalogSection.className = 'az2-catalog-section';
+      if (ramadanCatalogView) {
+        catalogSection.append(el('h3','إدارة الإمساكيات الجاهزة'),el('p','من هنا يمكنك إضافة إمساكية جديدة، تعديل الاسم والرقم والصورة والأسعار، أو حذف تصميم من الكتالوج. حذف التصميم لا يحذف الحجوزات السابقة.'),actions);
+        actions.append(button('إضافة إمساكية جديدة',()=>editItem(undefined,true)),button('تعديل الأسعار الموحّدة لجميع الإمساكيات',editReadyPackages));
+      } else {
+        actions.append(button('إضافة قسم',()=>editCategory()),button('إضافة منتج أو عمل',()=>editItem()),button('صور الخلفيات ومدد التبديل',editHero),button('امتيازات نادي VIP',editBenefits),button('ألوان المتجر',editAppearance),button('خطوط المتجر',fontSettings),button('تعديل الأسعار الموحّدة للإمساكيات',editReadyPackages));
+        catalogSection.append(el('h3','إدارة المتجر'),actions);
+        if (storeCategories().some(category=>category.id==='ramadan')) {
+          const quick = button('إضافة إمساكية جاهزة',()=>editItem(undefined,true));
+          quick.className='button';
+          catalogSection.prepend(quick);
+        }
       }
       const feedback = el('p');
       feedback.setAttribute('role','status');
       const list = el('div');
-      for (const [records,edit,remove] of [
-        [storeCategories(true),editCategory,removeCategory],
-        [settings.items,editItem,item=>updateCatalog({...settings,items:settings.items.filter(value=>value.id!==item.id)})]
-      ]) {
+      const adminLists = ramadanCatalogView
+        ? [[settings.items.filter(item=>item.category==='ramadan' && item.kind==='product'),editItem,item=>updateCatalog({...settings,items:settings.items.filter(value=>value.id!==item.id)})]]
+        : [[storeCategories(true),editCategory,removeCategory],[settings.items,editItem,item=>updateCatalog({...settings,items:settings.items.filter(value=>value.id!==item.id)})]];
+      for (const [records,edit,remove] of adminLists) {
         for (const record of records) {
           const row = el('div');
           row.className = 'studio-package';
-          const hidden = settings.hiddenCategories.includes(record.id);
+          const hidden = !ramadanCatalogView && settings.hiddenCategories.includes(record.id);
           if (hidden) {
             row.append(el('strong',record.title),button('استعادة القسم',async ()=>{
               try { await updateCatalog({...settings,hiddenCategories:settings.hiddenCategories.filter(id=>id!==record.id)}); }
@@ -1052,8 +1063,9 @@ window.azhaStudio = (() => {
           if (edit===editItem && record.category==='ramadan' && record.kind==='product') {
             gallery.push(button('تعديل الأسعار',()=>editDesignPrices(record)));
           }
-          row.append(el('strong',record.title),button('تعديل',()=>edit(record)),...gallery,button('إزالة من العرض',async ()=>{
-            if (!window.confirm('إزالة «' + record.title + '» من العرض؟')) return;
+          const label=record.title || record.name;
+          row.append(el('strong',label),button('تعديل البيانات والصورة',()=>edit(record)),...gallery,button(ramadanCatalogView?'حذف الإمساكية':'إزالة من العرض',async ()=>{
+            if (!window.confirm((ramadanCatalogView?'حذف الإمساكية «':'إزالة «') + label + '» من العرض؟')) return;
             try {await remove(record);} catch(error) {feedback.textContent=error.message;}
           }));
           list.append(row);

@@ -1,0 +1,5 @@
+أضف هذا السطر مباشرة بعد تحميل studio.js في index.html:
+
+<script src="azha-imsakiya-navigation-fix.js?v=1.0" defer></script>
+
+لا تحذف أو تستبدل أي سطر آخر.
