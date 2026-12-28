@@ -213,7 +213,11 @@ window.azhaStudio = (() => {
   function drawCatalog() {
     applyAppearance();
     const all = storeCategories();
-    byId('ramadanSeason').hidden = !all.some(category=>category.id === 'ramadan');
+    const hasRamadan=all.some(category=>category.id==='ramadan');
+    if(window.azhaSeasonalCampaign){
+      const newHero=window.azhaSeasonalCampaign.sync(hasRamadan);
+      Object.assign(defaultSlide,newHero);
+    }else byId('ramadanSeason').hidden=!hasRamadan;
     document.querySelectorAll('[data-studio-section]').forEach(section=>section.remove());
     const staticIds = new Set(categories.map(category=>category.id));
     byId('studioPortfolio').hidden = !all.some(category=>!staticIds.has(category.id) || !byId(category.id));
@@ -495,7 +499,7 @@ window.azhaStudio = (() => {
       const [url,seconds] = line.split(/\s+\|\s+/);
       return {url:publicMedia(url),seconds:Number(seconds) || settings.slideSeconds};
     }).filter(slide=>slide.url);
-    const slides = configuredSlides.length ? configuredSlides : [defaultSlide.url,'images/signs.webp','images/print.webp'].map(url=>({url,seconds:settings.slideSeconds}));
+    const slides = configuredSlides.length ? configuredSlides : [{url:defaultSlide.url,seconds:settings.slideSeconds}];
     slideImage.parentElement.classList.toggle('has-slides',Boolean(slides.length));
     byId('slideControls').hidden = slides.length < 2;
     let index = 0;

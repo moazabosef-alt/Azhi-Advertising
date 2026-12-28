@@ -15,7 +15,7 @@
    if(!/^[1-9][0-9]{7,14}$/.test(n))return;
    const box=document.createElement('details');box.id='az4MessageTools';box.className='panel';const summary=document.createElement('summary');summary.textContent='قوالب رسائل واتساب للزبون';
    const select=document.createElement('select');select.setAttribute('aria-label','نوع الرسالة');const text=document.createElement('textarea');text.rows=5;text.setAttribute('aria-label','نص الرسالة القابل للتعديل');
-   const ref=o.ramadanQueue?'حجز رقم '+o.ramadanQueue:'طلب رقم '+o.id;
+   const ref=o.ramadanQueue?'حجز رقم '+window.azhaBookingNumber(o.ramadanQueue):'طلب رقم '+o.id;
    const messages={'مراجعة التصميم':'تم تجهيز التصميم الخاص بـ '+ref+'، يرجى مراجعته واعتماده قبل الطباعة.','جاهزية الطلب':'يسرنا إبلاغك بأن '+ref+' جاهز للاستلام.','تنسيق التوصيل':'بخصوص '+ref+'، يتم الاتفاق على سعر التوصيل مع مندوب التوصيل.','شكر الزبون':'شكرًا لاختياركم شركة أزهى للدعاية والإعلان.'};
    for(const key of Object.keys(messages))select.add(new Option(key,key));const fill=()=>text.value='السلام عليكم ورحمة الله وبركاته\nمعاك شركة أزهى للدعاية والإعلان.\n'+messages[select.value];select.onchange=fill;fill();
    const b=document.createElement('button');b.type='button';b.className='button';b.textContent='فتح واتساب برسالة مخصصة';b.onclick=()=>{if(canAdmin('orders_update'))window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text.value),'_blank','noopener,noreferrer');};box.append(summary,select,text,b);document.getElementById('orderDetails').after(box);

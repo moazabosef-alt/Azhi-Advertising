@@ -57,7 +57,7 @@
     const body = table.createTBody();
     for (const order of records) {
       const row = body.insertRow();
-      const values = [order.reference || order.order_id, number.format(order.quantity), order.business, order.customer, order.phone];
+      const values = [order.reference ? window.azhaBookingNumber(order.reference) : order.order_id, number.format(order.quantity), order.business, order.customer, order.phone];
       for (const value of values) row.insertCell().textContent = value || '—';
     }
     wrapper.append(table);

@@ -4,30 +4,14 @@
 (() => {
   'use strict';
   const body = document.body;
-  const themeKey = 'azha-v5-theme';
-  try {
-    if (localStorage.getItem(themeKey) === 'light') body.classList.add('azha-light');
-  } catch (_) {}
   body.classList.add('azha-luxury');
-
-  function addThemeToggle() {
-    if (document.getElementById('azhaV5ThemeToggle')) return;
-    const target = document.querySelector('.header .bar') || document.querySelector('header');
-    if (!target) return;
-    const button = document.createElement('button');
-    button.id = 'azhaV5ThemeToggle';
-    button.type = 'button';
-    button.className = 'button light compact';
-    button.textContent = body.classList.contains('azha-light') ? 'الوضع الداكن' : 'الوضع الفاتح';
-    button.setAttribute('aria-label', 'تبديل مظهر الموقع');
-    button.addEventListener('click', () => {
-      body.classList.toggle('azha-light');
-      const mode = body.classList.contains('azha-light') ? 'light' : 'dark';
-      try { localStorage.setItem(themeKey, mode); } catch (_) {}
-      button.textContent = mode === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
-    });
-    target.appendChild(button);
+  // One source of truth: the existing Appearance selector supports auto/day/night.
+  function syncTheme() {
+    body.classList.toggle('azha-light', document.documentElement.dataset.theme !== 'dark');
   }
+  syncTheme();
+  new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  function addThemeToggle() { syncTheme(); }
 
   const hub = 'https://linktr.ee/azhaadvertisingcompany';
   const icons = {

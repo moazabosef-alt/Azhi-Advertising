@@ -1,0 +1,243 @@
+/* AZHA 2027 — campaign UI. Existing IDs, forms, permissions and routing preserved. */
+:root[data-theme=light] {
+  --az27-bg:#f6f4f1;--az27-surface:#fff;--az27-ink:#291e30;--az27-muted:#6b5d70;
+  --az27-border:#e6dce5;--az27-gold:#a9773b;--az27-gold-bright:#eac67f;
+  --az27-soft:#faf3e8;--az27-header:#fff;--az27-secondary:#5b286a;--az27-link:#722457;
+  --az27-shadow:0 12px 36px #42263a0c;--az27-input:#fff;
+}
+:root[data-theme=dark] {
+  --az27-bg:#161317;--az27-surface:#231d27;--az27-ink:#f7f1ec;--az27-muted:#c6b8c5;
+  --az27-border:#493b4b;--az27-gold:#eac67f;--az27-gold-bright:#f4dca5;
+  --az27-soft:#322720;--az27-header:#211923;--az27-secondary:#e8c8e7;--az27-link:#f0d29b;
+  --az27-shadow:0 12px 36px #0004;--az27-input:#211b26;
+}
+body.azha-2027 {
+ --cream:var(--az27-bg);--paper:var(--az27-surface);--ink:var(--az27-ink);--muted:var(--az27-muted);
+ --line:var(--az27-border);--surface:var(--az27-surface);--azha-surface:var(--az27-surface);
+ --control-surface:var(--az27-input);--control-border:var(--az27-border);--azha-heading:var(--az27-ink);
+ --azha-header:var(--az27-header);--live-bg:var(--az27-bg);--live-paper:var(--az27-surface);
+ --live-ink:var(--az27-ink);--live-sub:var(--az27-muted);--live-line:var(--az27-border);
+ margin:0;background:var(--az27-bg)!important;color:var(--az27-ink)!important;
+ font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.68;
+}
+body.azha-2027::before,body.azha-2027::after{display:none!important}
+body.azha-2027 .wrap{width:min(1240px,calc(100% - 48px))}
+body.azha-2027 :is(h1,h2,h3,.brand strong){color:var(--az27-ink)}
+body.azha-2027 :is(.muted,small){color:var(--az27-muted)}
+body.azha-2027 a.text-link{color:var(--az27-link);text-underline-offset:4px}
+body.azha-2027 .header{background:var(--az27-header)!important;color:var(--az27-ink)!important;border-color:var(--az27-border)!important;box-shadow:0 4px 18px #3422300b;z-index:20}
+body.azha-2027 .header .bar{gap:14px;min-height:78px;flex-wrap:nowrap;padding-block:10px}
+body.azha-2027 .header .brand{gap:12px;flex:none}
+body.azha-2027 .header .brand-logo{width:54px;height:54px;border-radius:12px;object-fit:contain;background:white;padding:2px}
+body.azha-2027 .header .brand strong{font-size:1.6rem;font-weight:850}
+body.azha-2027 .header .brand small{font-size:.7rem;margin-top:4px}
+body.azha-2027 .header-actions{display:flex;flex:1;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+body.azha-2027 .appearance-control{margin:0;display:flex;gap:6px;align-items:center;font-size:.8rem;white-space:nowrap}
+body.azha-2027 .appearance-control select{padding:6px 8px;width:auto;min-height:40px;border-radius:10px}
+body.azha-2027 :is(.button,button.button,.azlive-action){border:1px solid #6b3274!important;border-radius:10px!important;background:linear-gradient(135deg,#833e91,#602266)!important;color:#fff!important;box-shadow:0 3px 8px #32132923!important;min-height:46px;line-height:1.35;font-weight:750;transform:none!important}
+body.azha-2027 .button::after{background:linear-gradient(90deg,transparent,#fff0ba99,transparent)!important}
+body.azha-2027 :is(.button.light,button.button.light){border:1px solid var(--az27-border)!important;background:var(--az27-surface)!important;color:var(--az27-ink)!important;box-shadow:none!important}
+body.azha-2027 .button.light::after{display:none!important}
+body.azha-2027 :is(.button.yellow,.button.az27-primary){background:linear-gradient(125deg,#fae4ad,#d4a34f)!important;border:1px solid #f8e2ad!important;color:#362415!important;box-shadow:0 4px 14px #7d532747!important}
+body.azha-2027 .button.ghost{background:#ffffff0b!important;border-color:#e8cd9480!important;color:#fff!important;box-shadow:none!important}
+body.azha-2027 :is(.button,button.button):hover{filter:brightness(1.055);transform:none!important}
+body.azha-2027 :is(.button,button.button):disabled{opacity:.55;box-shadow:none!important}
+body.azha-2027 :focus-visible{outline:3px solid #d4a34f!important;outline-offset:3px}
+body.azha-2027 #homeView .hero{width:min(1240px,calc(100% - 48px))!important;margin:24px auto 18px!important;border:1px solid #c8a35a70;border-radius:24px!important;overflow:hidden;background:linear-gradient(115deg,#361333,#201221 68%,#271526)!important;box-shadow:0 14px 44px #2b112b25}
+body.azha-2027 #homeView .hero::after{display:none!important}
+body.azha-2027 #homeView .hero-content{width:100%!important;min-height:440px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)!important;gap:32px!important;padding:36px!important;align-items:center}
+body.azha-2027 #homeView .hero-copy{padding:12px 10px}
+body.azha-2027 #homeView .hero h1{font-size:clamp(2.6rem,4.6vw,4.8rem)!important;line-height:1.13;letter-spacing:-.035em;color:white!important;margin:15px 0}
+body.azha-2027 #homeView .hero h1 em{color:#f1d18b!important;font-style:normal}
+body.azha-2027 #homeView .hero .label{color:#f0d6a0!important;font-size:.9rem;font-weight:700}
+body.azha-2027 #homeView .hero p{color:#f4e8f2!important;max-width:38ch;font-size:1.07rem;line-height:1.8;margin-bottom:25px}
+body.azha-2027 #homeView .hero .actions{gap:10px;align-items:stretch}
+body.azha-2027 #homeView .store-slider{border:1px solid #cfad6b66;border-radius:18px;overflow:hidden;background:#251024;min-width:0}
+body.azha-2027 #homeView .hero-photo{display:block;width:100%;height:clamp(310px,33vw,440px)!important;object-fit:cover!important;border-radius:0!important;aspect-ratio:1.38}
+body.azha-2027 .azlive-welcome{padding:4px 0 6px!important}
+body.azha-2027 .azlive-welcome h2,body.azha-2027 .azlive-welcome>small,body.azha-2027 .azlive-welcome>p{display:none}
+body.azha-2027 .azlive-search{border-radius:12px;background:var(--az27-surface);border:1px solid var(--az27-border);margin:8px 0}
+body.azha-2027 .azlive-search button{background:#6e3077;color:#fff;border-radius:9px}
+body.azha-2027 .azlive-quick{gap:10px;margin:12px 0 15px}
+body.azha-2027 .azlive-quick :is(a,button){padding:14px 8px;border:1px solid var(--az27-border);background:var(--az27-surface);border-radius:12px;font-weight:700;color:var(--az27-ink)}
+body.azha-2027 .azlive-quick i{background:var(--az27-soft);color:var(--az27-gold);border-radius:11px;font-size:23px;width:42px;height:42px}
+body.azha-2027 .azlive-quick :is(a,button):hover{border-color:var(--az27-gold)}
+body.azha-2027 .az4-entry{margin-block:16px}
+body.azha-2027 .az4-entry-link{width:100%;justify-content:space-between;text-align:start;padding:12px 20px;border-radius:14px!important}
+body.azha-2027 .az4-entry-link small{color:#fff!important}
+body.azha-2027 .ramadan-season{margin-block:14px}
+body.azha-2027 .ramadan-season-link{padding:20px;background:linear-gradient(120deg,#4d2050,#321938)!important;color:white!important;border:1px solid #a77e47!important;border-radius:14px;box-shadow:var(--az27-shadow)}
+body.azha-2027 .ramadan-season-link small{color:#f4dca5!important}
+body.azha-2027 .ramadan-season-link strong{color:#fff}
+body.azha-2027 .ramadan-season-mark{background:#f2d28d!important;color:#412443!important;border-radius:12px}
+body.azha-2027 #homeView .section{padding-block:26px}
+body.azha-2027 .heading{gap:12px;align-items:center}
+body.azha-2027 .heading h2{font-weight:800;font-size:clamp(1.55rem,3vw,2.3rem);letter-spacing:-.025em}
+body.azha-2027 .service-search{font-size:.86rem;color:var(--az27-muted)}
+body.azha-2027 #homeView .services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+body.azha-2027 #homeView .services .service{border-radius:15px!important;background:var(--az27-surface)!important;color:var(--az27-ink)!important;border:1px solid var(--az27-border)!important;min-height:170px!important;box-shadow:var(--az27-shadow);overflow:hidden;isolation:isolate;padding:0 0 16px!important;text-align:right!important}
+body.azha-2027 #homeView .services .service::before{display:none!important}
+body.azha-2027 #homeView .services .service strong{display:block;padding:10px 14px 0;font-size:1.04rem;color:var(--az27-ink)!important}
+body.azha-2027 #homeView .services .service small{display:block;padding-inline:14px;color:var(--az27-muted)!important}
+body.azha-2027 #homeView .services .service .service-icon{display:none}
+body.azha-2027 #homeView .services .service :is(img,.az414-service-banner){width:100%;height:clamp(120px,13vw,170px);object-fit:cover;border-radius:0!important;margin:0;display:block}
+body.azha-2027 #homeView .services .service:hover{border-color:var(--az27-gold)!important}
+body.azha-2027 :is(.panel,.order-card,.studio-card,.ramadan-picker-card,.product-card,.category-card,.service-detail,.receipt,dialog:not(.intro)){background:var(--az27-surface)!important;color:var(--az27-ink)!important;border:1px solid var(--az27-border)!important;border-radius:14px;box-shadow:var(--az27-shadow)}
+body.azha-2027 :is(.panel,.order-card,.studio-card,.product-card,.category-card)::before{display:none!important}
+body.azha-2027 :is(.panel,.order-card,.studio-card,.product-card,.category-card):not(.hero) :is(h2,h3){color:var(--az27-ink)}
+body.azha-2027 :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--az27-input)!important;color:var(--az27-ink)!important;border:1px solid var(--az27-border)!important;border-radius:9px;min-height:44px;max-width:100%;font-size:16px}
+body.azha-2027 textarea{min-height:78px}
+body.azha-2027 input::placeholder,body.azha-2027 textarea::placeholder{color:var(--az27-muted)}
+body.azha-2027 fieldset{border:1px solid var(--az27-border);border-radius:12px;min-width:0;padding:16px}
+body.azha-2027 label{color:var(--az27-ink)}
+body.azha-2027 legend{color:var(--az27-ink);font-weight:750}
+body.azha-2027 #ramadanBooking{scroll-margin-top:106px;max-width:950px;margin:22px auto;padding:clamp(16px,3vw,32px)}
+body.azha-2027 .ramadan-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;list-style:none;margin:15px 0 22px}
+body.azha-2027 .ramadan-steps li{padding:12px;border:1px solid var(--az27-border);border-radius:10px;text-align:center;color:var(--az27-muted);font-size:.87rem}
+body.azha-2027 .ramadan-steps li[aria-current=step]{border-color:var(--az27-gold);color:var(--az27-ink);background:var(--az27-soft);text-decoration:none}
+body.azha-2027 :is(.az27-booking-notice,.az27-phone-mode){border-inline-start:4px solid var(--az27-gold);background:var(--az27-soft);color:var(--az27-ink);border-radius:9px;padding:12px 14px;margin:10px 0}
+body.azha-2027 .az27-phone-mode .button{margin-top:8px}
+body.azha-2027 .ramadan-selection{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));padding:15px}
+body.azha-2027 .ramadan-selection>strong{font-size:1.1rem}
+body.azha-2027 .az27-stock{color:var(--az27-link);font-weight:750;align-self:center}
+body.azha-2027 .ramadan-selection>button:last-child{grid-column:1/-1}
+body.azha-2027 .ramadan-picker-card{padding:12px}
+body.azha-2027 .ramadan-picker-card img{object-fit:contain;border-radius:8px}
+body.azha-2027 #ramadanEstimate{background:var(--az27-soft);padding:12px;border:1px solid var(--az27-border);border-radius:10px;margin:12px 0;color:var(--az27-ink)!important}
+body.azha-2027 .ramadan-confirmation{background:linear-gradient(145deg,#411a48,#2a1832)!important;color:#fff!important;border-radius:14px}
+body.azha-2027 .ramadan-confirmation :is(h3,p,strong){color:white!important}
+body.azha-2027 .az27-receipt-id{font-size:clamp(1.3rem,5vw,2rem);direction:ltr;unicode-bidi:isolate;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#f1d18b!important}
+body.azha-2027 #dashboard .order,body.azha-2027 #dashboard .orders>article{border:1px solid var(--az27-border);background:var(--az27-surface);border-radius:12px}
+body.azha-2027 #dashboard .heading{flex-wrap:wrap}
+body.azha-2027 #dashboard .az27-admin-entry{gap:8px}
+body.azha-2027 :is(.az2-stats,.az2-subnav,.azha-admin-group,.azlive-assist){color:var(--az27-ink);background:var(--az27-surface);border-color:var(--az27-border)}
+body.azha-2027 .azlive-nav{background:var(--az27-header)!important;color:var(--az27-ink)!important;box-shadow:0 -4px 22px #0001;border-color:var(--az27-border)!important}
+body.azha-2027 .azlive-nav :is(a,button){color:var(--az27-ink)!important}
+body.azha-2027 .azlive-nav [aria-current=page]{color:var(--az27-link)!important}
+body.azha-2027 footer,body.azha-2027 .azha-social-dock{background:var(--az27-surface)!important;color:var(--az27-ink)!important;border-color:var(--az27-border)!important}
+body.azha-2027 .footer-contact{color:var(--az27-link)!important}
+body.azha-2027 .azha-social-dock :is(h2,p){color:var(--az27-ink)!important}
+body.azha-2027 #azShareFloat{bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:900px){
+ body.azha-2027 .azlive-nav{max-width:680px;inset-inline:0;margin-inline:auto;border-radius:15px 15px 0 0}
+}
+@media(max-width:899px){
+ body.azha-2027 .header .bar{flex-wrap:wrap;justify-content:space-between;gap:8px}
+ body.azha-2027 .header-actions{order:3;flex-basis:100%;justify-content:flex-start}
+ body.azha-2027 #homeView .hero-content{padding:25px!important;gap:18px!important;min-height:380px!important}
+ body.azha-2027 #homeView .hero-photo{height:300px!important}
+ body.azha-2027 #homeView .services{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ body.azha-2027 .wrap,body.azha-2027 #homeView .hero{width:calc(100% - 24px)!important}
+ body.azha-2027 .header .bar{min-height:60px;padding-block:8px}
+ body.azha-2027 .header .brand-logo{width:45px;height:45px}
+ body.azha-2027 .header .brand strong{font-size:1.35rem}
+ body.azha-2027 .header-actions .button{font-size:.78rem;padding:7px 9px;min-height:37px}
+ body.azha-2027 .header-actions{gap:5px}
+ body.azha-2027 .appearance-control{font-size:.72rem}
+ body.azha-2027 .appearance-control select{font-size:.85rem;min-height:36px}
+ body.azha-2027 #homeView .hero{margin-top:12px!important;border-radius:18px!important}
+ body.azha-2027 #homeView .hero-content{grid-template-columns:minmax(0,1fr)!important;padding:15px!important;gap:14px!important;min-height:0!important}
+ body.azha-2027 #homeView .hero-copy{padding:9px 4px 4px}
+ body.azha-2027 #homeView .hero h1{font-size:clamp(2.3rem,9.5vw,3.25rem)!important;margin:10px 0 12px}
+ body.azha-2027 #homeView .hero p{font-size:.93rem;margin-bottom:15px}
+ body.azha-2027 #homeView .hero .actions{display:grid;grid-template-columns:1fr;gap:8px}
+ body.azha-2027 #homeView .hero .button{width:100%}
+ body.azha-2027 #homeView .hero-photo{height:195px!important}
+ body.azha-2027 #homeView .store-slider{border-radius:11px}
+ body.azha-2027 .azlive-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body.azha-2027 .azlive-quick :is(a,button){padding:9px 4px;font-size:.67rem;gap:4px}
+ body.azha-2027 .azlive-quick i{width:35px;height:35px;font-size:19px}
+ body.azha-2027 #homeView .services{gap:9px!important}
+ body.azha-2027 #homeView .services .service{min-height:130px!important}
+ body.azha-2027 #homeView .services .service img{height:95px}
+ body.azha-2027 #homeView .services .service strong{font-size:.93rem;padding-inline:9px}
+ body.azha-2027 #homeView .services .service small{font-size:.72rem;padding-inline:9px}
+ body.azha-2027 .heading{flex-wrap:wrap}
+ body.azha-2027 .category-tools{width:100%;justify-content:stretch}
+ body.azha-2027 .service-search{flex:1}
+ body.azha-2027 .ramadan-season-link{padding:12px;gap:8px}
+ body.azha-2027 .ramadan-season-link strong{font-size:.98rem}
+ body.azha-2027 .ramadan-season-link small{font-size:.7rem}
+ body.azha-2027 .ramadan-steps{gap:4px}
+ body.azha-2027 .ramadan-steps li{padding:8px 4px;font-size:.71rem}
+ body.azha-2027 .ramadan-selection{grid-template-columns:1fr;gap:8px;padding:12px}
+ body.azha-2027 .ramadan-selection>button:last-child{grid-column:auto}
+ body.azha-2027 #ramadanBooking{padding:14px;scroll-margin-top:140px}
+ body.azha-2027 #ramadanForm .actions{display:grid;grid-template-columns:1fr;gap:8px}
+ body.azha-2027 :is(.ramadan-invoice,.receipt) dl{overflow-wrap:anywhere}
+ body.azha-2027 #dashboard .actions>.button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){body.azha-2027 *,body.azha-2027 *::before,body.azha-2027 *::after{animation:none!important;transition:none!important}}
+@media print{body.azha-2027,body.azha-2027 #ramadanBooking,body.azha-2027 #ramadanReceipt,body.azha-2027 .ramadan-confirmation{background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important}body.azha-2027 .ramadan-confirmation :is(h3,p,strong){color:#111!important}.az27-booking-notice,.az27-phone-mode{display:none!important}}
+
+/* 2027 seasonal call to action + Libya clock. The CTA stays a single link,
+   and the time is a quiet textual display (no new motion effects). */
+body.azha-2027 .az27-clock-strip {
+  background:var(--az27-surface);color:var(--az27-muted);
+  border-top:1px solid var(--az27-border);font-size:.8rem;
+}
+body.azha-2027 .az27-clock-inner {
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+  min-height:31px;gap:5px 11px;padding-block:3px;
+}
+body.azha-2027 .az27-clock-label {font-size:.72rem;color:var(--az27-muted);white-space:nowrap}
+body.azha-2027 #az27ClockTime {
+  font-size:.91rem;line-height:1.3;min-width:5.5rem;text-align:center;
+  font-weight:750;letter-spacing:.045em;font-variant-numeric:tabular-nums;
+  color:var(--az27-link);direction:ltr;unicode-bidi:isolate;
+}
+body.azha-2027 #az27ClockDate {font-size:.78rem;font-weight:650;color:var(--az27-ink)}
+body.azha-2027 .az27-clock-divider {height:14px;width:1px;background:var(--az27-border)}
+body.azha-2027 #homeView .az27-seasonal {margin-top:17px;margin-bottom:20px}
+body.azha-2027 #homeView .az27-seasonal-link {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:20px;padding:22px 26px!important;
+  background:linear-gradient(116deg,#2b142c,#51234b 68%,#351a32)!important;
+  border:1px solid #c6a05e!important;border-radius:18px!important;
+  box-shadow:0 10px 28px #32132920;text-decoration:none;position:relative;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+body.azha-2027 #homeView .az27-seasonal-link:focus-visible {
+  outline:3px solid #d4a34f!important;outline-offset:4px;
+}
+body.azha-2027 #homeView .az27-seasonal-link:hover {border-color:#f3d99c!important;box-shadow:0 10px 30px #32132943}
+body.azha-2027 #homeView .az27-seasonal .ramadan-season-mark {
+  width:69px;height:69px;display:grid;place-items:center;
+  color:#442243!important;background:linear-gradient(135deg,#f9e8bd,#d4a34f)!important;
+  border:1px solid #f4dca5;border-radius:20px;font-size:2.1rem;line-height:1;
+  box-shadow:inset 0 1px 4px #fff7;
+}
+body.azha-2027 #homeView .az27-seasonal-copy {display:grid;gap:3px;text-align:start}
+body.azha-2027 #homeView .az27-seasonal-copy small {
+  font-size:.85rem;font-weight:750;letter-spacing:.01em;color:#f3d698!important;
+}
+body.azha-2027 #homeView .az27-seasonal-copy strong {
+  color:#fff!important;line-height:1.4;font-size:clamp(1.18rem,2.45vw,1.8rem);
+}
+body.azha-2027 #homeView .az27-seasonal-copy>span {font-size:.88rem;line-height:1.65;color:#eadde8!important}
+body.azha-2027 #homeView .az27-seasonal-cta {
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:52px;padding:12px 22px;border-radius:12px;
+  color:#382414!important;background:linear-gradient(125deg,#ffe9b5,#d7a857)!important;
+  border:1px solid #ffe5a9;box-shadow:0 5px 14px #1b0d1960;
+  font-weight:850;line-height:1.45;white-space:nowrap;
+}
+body.azha-2027 #homeView .az27-seasonal-link:hover .az27-seasonal-cta {filter:brightness(1.07)}
+@media(max-width:730px){
+ body.azha-2027 #homeView .az27-seasonal-link {
+   grid-template-columns:auto minmax(0,1fr);gap:12px;padding:15px!important;
+ }
+ body.azha-2027 #homeView .az27-seasonal .ramadan-season-mark {width:49px;height:49px;font-size:1.6rem;border-radius:14px}
+ body.azha-2027 #homeView .az27-seasonal-cta {grid-column:1/-1;min-height:46px;width:100%;font-size:.95rem}
+ body.azha-2027 #homeView .az27-seasonal-copy small {font-size:.73rem}
+ body.azha-2027 #homeView .az27-seasonal-copy>span {font-size:.75rem}
+ body.azha-2027 #homeView .az27-seasonal-copy strong {font-size:1.04rem}
+ body.azha-2027 .az27-clock-inner {min-height:29px;gap:5px 7px}
+ body.azha-2027 .az27-clock-label {font-size:.65rem}
+ body.azha-2027 #az27ClockDate {font-size:.7rem}
+ body.azha-2027 #az27ClockTime {font-size:.81rem;min-width:4.7rem}
+ body.azha-2027 #ramadanBooking {scroll-margin-top:170px}
+}
+@media print {body.azha-2027 .az27-clock-strip{display:none!important}}

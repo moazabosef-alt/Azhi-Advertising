@@ -72,7 +72,7 @@ window.azhaReadyAvailability = (() => {
     queueMicrotask(refresh);
   }
 
-  window.addEventListener('focus', () => refresh());
+  window.addEventListener('focus', () => refresh(true));
   window.addEventListener('azha-ready-stock-changed', () => refresh(true));
   if (api?.live) setInterval(() => { if (!document.hidden) refresh(); }, 30000);
   return {mount,quantity:id=>balances?.[id]?.available,refresh};

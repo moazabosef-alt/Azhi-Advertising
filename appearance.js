@@ -70,11 +70,7 @@
       if (sessionStorage.getItem(welcomeKey)) return;
     } catch {}
 
-    intro.showModal();
-    try { sessionStorage.setItem(welcomeKey, '1'); } catch {}
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dismissTimer = setTimeout(() => intro.close(), reducedMotion ? 1500 : 2900);
-    intro.addEventListener('close', () => clearTimeout(dismissTimer), { once: true });
+    // Campaign: display the booking homepage immediately; no blocking splash.
   }, { once: true });
 })();
 
@@ -103,9 +99,9 @@ const css=document.createElement('style');css.textContent=`
 @media(max-width:600px){.azlive-public #homeView .hero-content{grid-template-columns:1fr;gap:12px;padding:18px}.azlive-public #homeView .hero-photo{height:170px}.azlive-public #homeView .services{grid-template-columns:repeat(2,minmax(0,1fr))}.azlive-public #homeView .services .service{min-height:125px}.azlive-public .header .header-actions{gap:5px}.azlive-public .header .button.compact{font-size:11px;padding:7px;min-height:34px}.azlive-public .header .brand strong{font-size:20px}.azlive-public .header .brand small{font-size:10px}.azlive-assist{flex-wrap:wrap}.azlive-public #vip .community{display:grid;grid-template-columns:1fr}.azlive-public .appearance-control{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.azlive-public :is(.azlive-ticker span,.azlive-quick i,#intro .intro-emblem,#intro .intro-brand,#intro #introTitle,#intro .intro-caption,#intro form,#intro), .azlive-public #intro::backdrop{animation:none!important;transition:none!important}}
 `;document.head.append(css);
-const welcome=document.createElement('section');welcome.className='wrap azlive-welcome';welcome.id='azliveWelcome';welcome.innerHTML=`<small>أهلًا بك في عالم أزهى ✦</small><h2>شنو نقدروا نديرولك اليوم؟</h2><p>خدماتك المفضلة، أقرب إليك.</p><form class="azlive-search" role="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="ابحث عن خدمة" placeholder="ابحث عن منتج أو خدمة"><button type="submit">بحث</button></form><div class="azlive-quick"><a href="#ramadan"><i>☾</i>حجز إمساكية</a><button type="button" data-live-help><i>✧</i>ساعدني نختار</button><a href="#purchases"><i>▤</i>مشترياتي</a><a href="#vip"><i>♛</i>عضوية VIP</a></div>`;home.prepend(welcome);
+const welcome=document.createElement('section');welcome.className='wrap azlive-welcome';welcome.id='azliveWelcome';welcome.innerHTML=`<small>أهلًا بك في عالم أزهى ✦</small><h2>شنو نقدروا نديرولك اليوم؟</h2><p>خدماتك المفضلة، أقرب إليك.</p><form class="azlive-search" role="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="ابحث عن خدمة" placeholder="ابحث عن منتج أو خدمة"><button type="submit">بحث</button></form><div class="azlive-quick"><a href="#ramadan"><i>☾</i>حجز إمساكية</a><button type="button" data-live-help><i>✧</i>ساعدني نختار</button><a href="#purchases"><i>▤</i>مشترياتي</a><a href="#vip"><i>♛</i>عضوية VIP</a></div>`;(document.getElementById('ramadanSeason')||hero).after(welcome);
 welcome.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const original=document.getElementById('serviceSearch');if(original){original.value=welcome.querySelector('input').value;original.dispatchEvent(new Event('input',{bubbles:true}));}location.hash='services';services.scrollIntoView({block:'start'});});
-const ticker=document.createElement('div');ticker.className='azlive-ticker';ticker.innerHTML='<span>✦ حجز إمساكيات رمضان • اكتشف خدمات أزهى • انضم إلى نادي VIP ✦</span>';hero.after(ticker);
+const ticker=document.createElement('div');ticker.className='azlive-ticker';ticker.innerHTML='<span>✦ حجز إمساكيات رمضان • اكتشف خدمات أزهى • انضم إلى نادي VIP ✦</span>';/* Campaign uses a static hero instead of a moving ticker. */
 const assist=document.createElement('section');assist.className='wrap azlive-assist';assist.innerHTML='<i>✧</i><div><strong>مش عارف شنو تختار؟</strong><p>نساعدك توصل للخدمة المناسبة.</p></div><button class="azlive-action" type="button" data-live-help>ابدأ مع المساعد</button>';vip.before(assist);
 const nav=document.createElement('nav');nav.className='azlive-nav';nav.setAttribute('aria-label','التنقل السريع');nav.innerHTML='<a href="#home"><i>⌂</i>الرئيسية</a><a href="#services"><i>▦</i>الأقسام</a><button type="button" class="azlive-center" data-live-help><i>✧</i>ساعدني</button><a href="#purchases"><i>▤</i>مشترياتي</a><a href="#vip"><i>♙</i>عضويتي</a>';document.body.append(nav);
 function active(){const h=location.hash||'#home';nav.querySelectorAll('a').forEach(a=>{if(a.hash===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}window.addEventListener('hashchange',active);active();
