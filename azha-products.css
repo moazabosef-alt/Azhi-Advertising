@@ -1,1 +1,222 @@
 .azpm{direction:rtl;width:min(720px,94vw);max-height:90vh;overflow:auto;background:var(--paper,#fff);color:var(--ink,#231729);border:1px solid #c4a35e;border-radius:18px;padding:20px}.azpm::backdrop{background:#0009}.azpm label{display:block;margin:9px 0}.azpm input:not([type=checkbox]),.azpm textarea{display:block;width:100%;box-sizing:border-box;padding:8px}.azpm button{margin:4px}.azpm section,.azpm-card{border:1px solid #c4a35e;border-radius:12px;padding:12px;margin:8px 0}.azpm img,.azpm-thumb{width:65px;height:65px;object-fit:cover}.azpm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.azpm-card{position:relative;overflow:hidden}.azpm-card>img:first-child{width:100%;height:180px;object-fit:cover;border-radius:8px}.azpm-discount{position:absolute;top:18px;right:18px;background:#a81b50;color:white;padding:6px 12px;border-radius:8px}.azpm-card del{margin:8px;opacity:.7}.azpm-card p{margin:5px 0}
+
+/* AZHA catalog: keep complete image proportions and a readable card at every size.
+   Scoped to the PUBLIC catalog; admin thumbnails and category banners unchanged. */
+html[data-theme] body.azha-2027 #azpm-public {
+  width:min(1240px,calc(100% - 32px));
+  margin:24px auto 32px;
+  box-sizing:border-box;
+}
+html[data-theme] body.azha-2027 #azpm-public > h2 {
+  margin:24px 0 12px;
+  color:var(--az27-ink);
+}
+html[data-theme] body.azha-2027 #azpm-public .azpm-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:16px;
+}
+html[data-theme] body.azha-2027 #azpm-public .azpm-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  margin:0;
+  padding:12px;
+  border:1px solid var(--az27-border);
+  background:var(--az27-surface);
+  color:var(--az27-ink);
+  border-radius:16px;
+  box-shadow:var(--az27-shadow);
+  overflow:hidden;
+  cursor:pointer;
+}
+html[data-theme] body.azha-2027 #azpm-public .azpm-photo {
+  position:relative;
+  min-width:0;
+  border-radius:12px;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-photo-trigger {
+  display:block!important;
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  padding:0!important;
+  margin:0!important;
+  border:1px solid var(--az27-border)!important;
+  border-radius:12px!important;
+  background:var(--az27-soft)!important;
+  box-shadow:none!important;
+  transform:none!important;
+  translate:none!important;
+  filter:none!important;
+  overflow:hidden;
+  cursor:zoom-in;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-photo-trigger::after {
+  display:none!important;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-photo-trigger > img {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%!important;
+  height:100%!important;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain!important;
+  object-position:center center!important;
+  margin:0!important;
+  border-radius:0!important;
+}
+html[data-theme] body.azha-2027 #azpm-public .azpm-discount {
+  top:8px;
+  right:8px;
+  z-index:1;
+  background:#a81b50;
+  color:#fff;
+  font-size:.8rem;
+  pointer-events:none;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-thumbs {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:4px 2px 7px;
+  margin-top:6px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-thumb-trigger {
+  flex:0 0 60px;
+  width:60px!important;
+  height:60px!important;
+  min-height:0!important;
+  aspect-ratio:1/1;
+  border-radius:8px!important;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-thumb-trigger[aria-pressed="true"] {
+  border:2px solid var(--az27-gold)!important;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) :is(.azpm-card-details,.azpm-view-details) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) :is(.azpm-card-details,.azpm-view-details) p {
+  color:var(--az27-ink);
+  margin:5px 0;
+  white-space:pre-wrap;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) :is(.azpm-card-details,.azpm-view-details) h3 {
+  color:var(--az27-ink);
+  margin:12px 0 8px;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-prices {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:10px 0;
+}
+html[data-theme] body.azha-2027 :is(#azpm-public,#azpm-product-view) .azpm-prices strong {
+  color:var(--az27-link);
+  font-size:1.15rem;
+}
+html[data-theme] body.azha-2027 #azpm-public .azpm-more {
+  width:100%;
+  margin-top:10px;
+  justify-content:center;
+}
+html[data-theme] body.azha-2027 #azpm-product-view {
+  box-sizing:border-box;
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(1060px,calc(100% - 24px))!important;
+  max-width:calc(100% - 24px)!important;
+  max-height:90vh!important;
+  max-height:90dvh!important;
+  padding:0!important;
+  border-radius:18px!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  background:var(--az27-surface)!important;
+  color:var(--az27-ink)!important;
+  border:1px solid var(--az27-border)!important;
+}
+#azpm-product-view:not([open]){display:none!important}
+#azpm-product-view::backdrop{background:rgba(8,5,12,.82)}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-head {
+  position:sticky;
+  top:0;
+  z-index:2;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 16px;
+  background:var(--az27-surface);
+  border-bottom:1px solid var(--az27-border);
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-head h2 {
+  color:var(--az27-ink);
+  font-size:clamp(1rem,3vw,1.4rem);
+  margin:0;
+  overflow-wrap:anywhere;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-close {flex:none;white-space:nowrap}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  gap:18px;
+  padding:16px;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-no-photo {grid-template-columns:minmax(0,1fr)}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-gallery {min-width:0}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-image {
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:var(--az27-soft);
+  border:1px solid var(--az27-border);
+  border-radius:12px;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-image > img {
+  display:block;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%;
+  max-height:62vh!important;
+  max-height:62dvh!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border-radius:0!important;
+  margin:0!important;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:10px 0;
+}
+html[data-theme] body.azha-2027 #azpm-product-view .azpm-original {
+  display:inline-block;
+  margin:8px 0;
+  color:var(--az27-link);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#azpm-product-view .azpm-original[hidden]{display:none!important}
+@media(max-width:899px){
+  html[data-theme] body.azha-2027 #azpm-public .azpm-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  html[data-theme] body.azha-2027 #azpm-public {width:calc(100% - 24px)}
+  html[data-theme] body.azha-2027 #azpm-public .azpm-grid {grid-template-columns:minmax(0,1fr)}
+  html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-layout {grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+  html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-image > img {max-height:57vh!important;max-height:57dvh!important}
+  html[data-theme] body.azha-2027 #azpm-product-view .azpm-view-head {padding:10px 12px}
+}
