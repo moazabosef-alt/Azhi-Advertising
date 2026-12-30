@@ -573,3 +573,9 @@ html[data-theme] body.azha-2027 #homeView #az27CampaignLink:not([href="#ramadan"
   html[data-theme] body.azha-2027 #homeView #ramadanSeason {padding:0 15px 15px}
   html[data-theme] body.azha-2027 #homeView #ramadanSeason > #az27CampaignLink {padding:15px 0 10px!important}
 }
+
+/* إظهار بانرات الأقسام كاملة بدون قص */
+html body.azha-2027 #homeView .services{grid-template-columns:minmax(0,1fr)!important}
+html body.azha-2027 #homeView .services .service.gallery-card{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important}
+html body.azha-2027 #homeView .services .service.gallery-card img{position:static!important;width:100%!important;height:auto!important;aspect-ratio:39/11!important;max-height:none!important;object-fit:contain!important}
+html body.azha-2027 #homeView .services .service.gallery-card-title{position:static!important;margin:8px!important;align-self:flex-start}
