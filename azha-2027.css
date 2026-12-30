@@ -526,3 +526,50 @@ html[data-theme][data-motion-press="on"] body.azha-2027 #customer-app .az4-tile 
     transition:none!important;
   }
 }
+
+/* Ramadan 2027: one actual standalone price page, linked directly from both
+   booking promotions. No dynamic catalog dependency is needed to show the links. */
+html[data-theme] body.azha-2027 #homeView .az27-hero-offer-actions {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+html[data-theme] body.azha-2027 #homeView .az27-hero-offer-actions > .button {
+  width:100%;box-sizing:border-box;justify-content:center;text-align:center;
+}
+html[data-theme] body.azha-2027 #homeView .az27-page-prices-link {
+  --az27-key-top:#ca3151;--az27-key-bottom:#951b37;
+  --az27-key-edge:#671126;--az27-key-border:#df6e82;--az27-key-fg:#fff;
+  display:flex!important;align-items:center;justify-content:center;gap:9px;
+  width:100%;box-sizing:border-box;min-height:48px;padding:10px 16px!important;
+  text-align:center;text-decoration:none;white-space:normal;
+  border-radius:12px!important;font-weight:800;
+}
+html[data-theme] body.azha-2027 #homeView .az27-page-prices-link > span {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  line-height:1.45;
+}
+/* Keep the existing booking link intact. Its sibling is a second real link,
+   not a nested anchor. The seasonal card keeps its previous appearance. */
+html[data-theme] body.azha-2027 #homeView #ramadanSeason {
+  box-sizing:border-box;
+  padding:0 26px 19px;
+  background:linear-gradient(116deg,var(--az27-promo-top),var(--az27-promo-bottom) 72%)!important;
+  border:1px solid #c6a05e!important;border-radius:18px!important;
+  box-shadow:0 10px 28px #32132920;
+}
+html[data-theme] body.azha-2027 #homeView #ramadanSeason > #az27CampaignLink {
+  box-sizing:border-box;width:100%;min-width:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:22px 0 14px!important;margin:0;
+}
+html[data-theme] body.azha-2027 #homeView #ramadanSeason[hidden] {display:none!important}
+/* When a future campaign changes to services, the Ramadan price links hide. */
+html[data-theme] body.azha-2027 #homeView #az27HeroCta:not([href="#ramadan"]):not([href="#ramadan-booking"]) + .az27-page-prices-link,
+html[data-theme] body.azha-2027 #homeView #az27CampaignLink:not([href="#ramadan"]):not([href="#ramadan-booking"]) + .az27-page-prices-link {
+  display:none!important;
+}
+@media(max-width:730px){
+  html[data-theme] body.azha-2027 #homeView #ramadanSeason {padding:0 15px 15px}
+  html[data-theme] body.azha-2027 #homeView #ramadanSeason > #az27CampaignLink {padding:15px 0 10px!important}
+}
