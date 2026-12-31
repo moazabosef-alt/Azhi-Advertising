@@ -1,5 +1,17 @@
 'use strict';
 
+// برنامج الحجوزات يفتح بدون اتصال: الشبكة أولاً ثم النسخة المحفوظة. لا تُحفظ بيانات الطلبات هنا.
+const PROGRAM='azha-program-v1';
+const PROGRAM_FILES=['program.html','program.js','program.css','program.webmanifest','config.js','connection.js?v=program-1','icons/azha-192.png'];
+const programUrls=new Set(PROGRAM_FILES.map(f=>new URL(f,self.location).href));
+self.addEventListener('install',event=>event.waitUntil(caches.open(PROGRAM).then(c=>c.addAll(PROGRAM_FILES)).catch(()=>{})));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||!programUrls.has(request.url))return;
+  event.stopImmediatePropagation();
+  event.respondWith(fetch(request).then(r=>{if(r.ok){const copy=r.clone();caches.open(PROGRAM).then(c=>c.put(request,copy));}return r;}).catch(()=>caches.match(request)));
+});
+
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 

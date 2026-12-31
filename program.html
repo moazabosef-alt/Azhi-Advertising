@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1420">
+<title>حجوزات أزهى</title>
+<link rel="manifest" href="program.webmanifest">
+<link rel="stylesheet" href="program.css">
+</head>
+<body>
+<header><h1>حجوزات أزهى</h1><button id="install" hidden>⬇ ثبّت البرنامج</button><button id="logout" hidden>خروج</button></header>
+<p id="status" aria-live="polite"></p>
+<form id="login" hidden>
+  <label>اسم المستخدم أو البريد<input name="username" autocomplete="username"></label>
+  <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required></label>
+  <button>دخول</button>
+</form>
+<main id="app" hidden>
+  <nav><button data-tab="orders" class="on">الطلبات</button><button data-tab="bot">ردود الماسنجر</button></nav>
+  <section id="orders">
+    <input id="search" type="search" placeholder="ابحث بالاسم أو الهاتف أو الرقم">
+    <div class="chips" id="filters"></div>
+    <div id="list"></div>
+  </section>
+  <section id="bot" hidden>
+    <p class="hint">«الأسعار» و«احجز» يرد عليهم البوت بروحه بأسعار الموقع. اترك الكلمات فاضية لرسالة الترحيب. افصل الكلمات بفاصلة.</p>
+    <div id="replies"></div>
+    <button id="addReply">+ رد جديد</button>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="connection.js?v=program-1"></script>
+<script src="program.js"></script>
+</body>
+</html>

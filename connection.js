@@ -103,9 +103,23 @@ window.azhaConnection = (() => {
     await rpc('azha_submit_cart',{p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
   }
 
+  // Where the visitor came from (?src=messenger|whatsapp), kept for this visit only.
+  const channel = (() => {
+    const src = new URLSearchParams(location.search).get('src');
+    try {
+      if (src === 'messenger' || src === 'whatsapp') sessionStorage.setItem('azha-src',src);
+      return sessionStorage.getItem('azha-src') || 'website';
+    } catch (_) { return src || 'website'; }
+  })();
+
+  function botReplies(method='GET',data,id) {
+    const path = '/rest/v1/azha_bot_replies' + (id ? '?id=eq.' + encodeURIComponent(id) : method === 'GET' ? '?select=*&order=position,title' : '');
+    return request(path,{method,data,admin:true,prefer:method === 'GET' ? undefined : 'return=representation'});
+  }
+
   async function bookRamadan(orders, reference) {
     const attachments = await Promise.all(orders[0].files.map(serializeFile));
-    return rpc('azha_book_ramadan_group',{p_reference:reference,p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
+    return rpc('azha_book_ramadan_channel',{p_channel:channel,p_reference:reference,p_orders:orders.map(order=>({id:order.id,fields:orderFields(order)})),p_files:attachments});
   }
 
   async function readAdminPages(path) {
@@ -161,6 +175,6 @@ window.azhaConnection = (() => {
       (permission === 'orders_read' && actor?.permissions.some(value=>['orders_update','finance_manage'].includes(value)))),
     staff:()=>readAdminPages('/rest/v1/azha_staff?select=user_id,username,name,active,permissions&order=username'),
     changeStaff:data=>request('/functions/v1/azha-staff',{method:'POST',data,admin:true}),
-    saveOrder,saveCart,bookRamadan,listOrders,loadFiles,saveStatus,
+    saveOrder,saveCart,bookRamadan,botReplies,listOrders,loadFiles,saveStatus,
     members:()=>adminRpc('azha_member_list',{})};
 })();
