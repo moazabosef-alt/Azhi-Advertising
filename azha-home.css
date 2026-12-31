@@ -1,0 +1,26 @@
+.azlive-public .header{position:sticky;top:0;z-index:900}
+.azlive-public .az27-clock-strip,.azlive-public #appearanceControl,.azlive-public #openStoreMenu,.azlive-public .header-actions a[href="#purchases"],.azlive-public .header-actions .azlive-news,.azlive-public .header-actions [class*="motion"],.azlive-public .azlive-welcome,.azlive-public .ramadan-season,.azlive-public .az4-entry,.azlive-public .azlive-assist,.azlive-public #homeView .hero .hero-copy>p,.azlive-public #homeView .hero .hero-copy>:not(.label):not(h1):not(.azh-cta),.azlive-public #homeView .hero .slider-controls{display:none!important}
+.azh-top{display:none}
+.azlive-public .azh-top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;width:100%;flex-basis:100%}
+.azh-top button{border:1px solid #d9a94f;border-radius:12px;padding:10px 4px;font-family:inherit;font-weight:700;font-size:14px;background:#8e1c3b;color:#fff;cursor:pointer}
+.azh-top .azh-share{background:linear-gradient(#f7df9c,#d9a94f);color:#3a1420}
+.azh-top .azh-install{grid-column:1/-1;background:#7030a0}
+.azh-top [hidden]{display:none}
+.azlive-public #homeView .hero .hero-content{display:flex!important;flex-direction:column;gap:10px;text-align:center}
+.azlive-public #homeView .hero .store-slider{order:-1;width:100%}
+.azlive-public #homeView .hero .hero-photo{width:100%;height:220px!important;object-fit:cover;border-radius:16px}
+.azh-cta{display:flex;flex-direction:column;gap:8px;max-width:420px;width:100%;margin:auto}
+.azh-cta a{border:2px solid #d9a94f;border-radius:14px;padding:13px;font-weight:800;font-size:18px;text-decoration:none;color:#f7df9c}
+.azh-cta a.azh-book{background:linear-gradient(#f7df9c,#d9a94f);color:#3a1420}
+.azh-section{margin-block:18px;padding-inline:14px}
+.azh-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,360px);gap:10px;overflow-x:auto}
+.azh-row a{border:1px solid #b9903f;border-radius:16px;overflow:hidden;color:inherit;text-decoration:none}
+.azh-row img{width:100%;display:block}.azh-row span{display:block;padding:10px;font-weight:700}
+.azh-points{background:linear-gradient(135deg,#5b2a78,#8e1c3b);border-radius:18px;padding:16px;color:#fff}
+.azh-points h2,.azh-points p{color:#fff}
+.azlive-public .azh-top .azh-install{grid-column:2/-1}
+.azlive-public .azh-top #azhaMotionButton{display:block;width:100%;margin:0;min-width:0}
+.azlive-public .azh-top button,.azlive-public .azh-cta a{position:relative;overflow:hidden}
+.azlive-public .azh-top #azhaMotionButton{background:#8e1c3b;color:#fff;border-color:#d9a94f;font-size:14px}
+.azlive-public .azh-top .azh-share,.azlive-public .azh-cta a.azh-book{background:linear-gradient(#f7df9c,#d9a94f)!important;color:#3a1420!important;-webkit-text-fill-color:#3a1420!important;text-shadow:none!important}
+html body.azha-luxury.azlive-public .header .azh-top button.azh-share.luxury-button,html body.azha-luxury.azlive-public #homeView .hero .azh-cta a.azh-book.luxury-button{background:linear-gradient(#f7df9c,#d9a94f)!important;color:#3a1420!important;-webkit-text-fill-color:#3a1420!important;text-shadow:none!important}
