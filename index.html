@@ -1,544 +1,273 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar-LY" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#3a1420">
-<title>منظومة مكتب أزهى</title>
-<link rel="manifest" href="office.webmanifest">
-<link rel="apple-touch-icon" href="icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E4DDE8"><meta name="description" content="أزهى للدعاية والإعلان. اطلب خدمات الدعاية والتصميم والمطبوعات واللافتات والأوفست والأشغال اليدوية وإمساكيات رمضان.">
+<title>أزهى للدعاية والإعلان</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" href="icons/azha-192.png">
+<link rel="apple-touch-icon" href="icons/azha-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="أزهى">
+<script src="azha-motion-settings.js?v=1.0"></script>
+<script src="appearance.js?v=azha-home-1"></script>
+<script src="install.js?v=azha-49-recovery1" defer></script><link rel="stylesheet" href="style.css?v=azha-49-recovery1"><script src="config.js?v=azha-49-recovery1" defer></script><script src="connection.js?v=program-1" defer></script><script src="whatsapp.js?v=azha-home-1" defer></script><script src="azha-booking-number.js?v=azha-2027-final1" defer></script><script src="azha-booking-invoice.js?v=azha-2027-final1" defer></script><script src="app.js?v=azha-home-1" defer></script><script src="catalog-search.js?v=azha-49-recovery1" defer></script><script src="engagement.js?v=azha-motion-1.0" defer></script><script src="vip-admin.js?v=azha-49-recovery1" defer></script><script src="staff.js?v=azha-49-recovery1" defer></script>
+<script src="storefront.js?v=azha-motion-1.0" defer></script><script src="ready-stock-public.js?v=azha-2027-final1" defer></script><script src="azha-seasonal-2027.js?v=2" defer></script><script src="studio.js?v=azha-2027-final2" defer></script><script src="ramadan.js?v=azha-home-1" defer></script><script src="admin-v2.js?v=azha-imsakiya-admin-1" defer></script><script src="azha-finance-tools.js?v=azha-414-management1" defer></script><script src="azha-business.js?v=azha-414-management1" defer></script><script src="admin-alerts.js?v=azha-49-recovery1" defer></script><script src="azha-work-reminders.js?v=azha-49-recovery1" defer></script><link rel="stylesheet" href="admin-v2.css?v=azha-admin-pages-3"><link rel="stylesheet" href="gallery.css?v=azha-49-recovery1"><link rel="stylesheet" href="storefront.css?v=azha-49-recovery1"><link rel="stylesheet" href="studio.css?v=azha-49-recovery1"><link rel="stylesheet" href="community-counters.css?v=azha-49-recovery1"><link rel="stylesheet" href="azha-brand.css?v=azha-49-recovery1">
 <style>
-:root{--brand:#3a1420;--accent:#8a2f4d;--gold:#c79a4b;--bg:#f6f4f2;--card:#fff;--line:#ebe5e1;--ink:#221a1d;--mute:#7b7073;--ok:#137a45;--bad:#c0322b}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,var(--brand),var(--accent));color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:3;height:62px}
-header img{width:40px;height:40px;border-radius:10px;background:#fff}
-header b{flex:1;font-size:17px}
-header button{background:#ffffff1f;border:0;color:#fff}
-nav{position:fixed;bottom:0;inset-inline:0;z-index:4;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-nav button{flex:1 0 68px;border:0;background:none;padding:4px;font-size:12px;color:var(--mute);line-height:1.5;border-radius:12px}
-nav button i{display:block;font-style:normal;font-size:21px}
-nav button.on{background:#8a2f4d14;color:var(--accent);font-weight:700}
-main{max-width:1080px;margin:auto;padding:14px 12px 100px}
-@media(min-width:900px){nav{top:62px;bottom:0;inset-inline:auto;inset-inline-start:0;width:190px;flex-direction:column;border:0;border-inline-end:1px solid var(--line);padding:12px 8px;gap:2px}
-nav button{flex:0 0 auto;display:flex;gap:10px;align-items:center;font-size:15px;padding:9px 12px;text-align:start}nav button i{font-size:19px}
-body.in main{margin-inline-start:190px;margin-inline-end:auto;padding:20px 24px 40px;max-width:1280px}}
-button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:11px;padding:8px 13px;background:#fff;color:inherit;min-height:44px}
-input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
-button{cursor:pointer}
-button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.bad{color:var(--bad)}
-button:disabled{opacity:.5}
-input,select,textarea{width:100%}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
-h2{margin:4px 0 12px}h3{margin:14px 0 8px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #3a14200f}
-.card[data-a]{cursor:pointer}.card[data-a]:hover{box-shadow:0 4px 14px #3a14201f}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>.grow{flex:1;min-width:130px}
-.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-@media(min-width:700px){.quick{grid-template-columns:repeat(4,1fr)}}
-.quick button{border:0;border-radius:18px;padding:16px 8px;font-weight:700;box-shadow:0 1px 3px #3a14201a}
-.quick button i{display:block;font-style:normal;font-size:30px}
-.quick button:first-child{background:linear-gradient(135deg,var(--accent),var(--brand));color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.stat{background:var(--card);border-radius:16px;padding:12px 14px;border-inline-start:4px solid var(--gold);box-shadow:0 1px 3px #3a14200f}
-.stat span{display:block;font-size:13px;color:var(--mute)}.stat b{font-size:21px}
-.mute{color:var(--mute);font-size:13px}.ok{color:var(--ok)}.red{color:var(--bad)}
-.void{opacity:.5;text-decoration:line-through}
-.tag{background:#f3e9ec;color:var(--brand);border-radius:20px;padding:2px 11px;font-size:12px;font-weight:600}
-.tag.s-ready{background:#fff0cf}.tag.s-delivered,.tag.s-closed{background:#dcf3e5;color:var(--ok)}.tag.s-design,.tag.s-proof_review,.tag.s-production{background:#e3ecfb;color:#1d4e9e}
-dialog{border:0;border-radius:20px;padding:16px;width:min(660px,96vw);max-height:92vh;box-shadow:0 20px 60px #0005}
-dialog::backdrop{background:#1a0a10a8}
-.line{background:#faf7f5;border-radius:14px;padding:10px;margin-bottom:8px}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:520px){.cols{grid-template-columns:repeat(2,1fr)}}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:7px 5px;text-align:right}
-th{color:var(--mute);font-size:13px}
-.pages img{width:100%;border:1px solid var(--line);border-radius:8px}
-#toast{position:fixed;bottom:86px;inset-inline:16px;max-width:460px;margin:auto;background:var(--brand);color:#fff;padding:12px 16px;border-radius:14px;z-index:9;box-shadow:0 8px 24px #0004}
-#login{max-width:370px;margin:6vh auto;padding:28px 22px;text-align:center}#login label{text-align:start}#login img{width:96px}
-#print{display:none}
-[hidden]{display:none!important}
-@media print{body>*:not(#print){display:none!important}#print{display:block}body{background:#fff}#print .sheet{width:100%;display:block;break-after:page}#print .sheet:last-child{break-after:auto}@page{margin:0}#print>*:not(.sheet){margin:10mm}}
+.brand .brand-logo { background: transparent; object-fit: contain; flex: none; }
 </style>
+<link rel="stylesheet" href="category-motion.css?v=azha-49-recovery1"><link rel="stylesheet" href="ready-stock.css?v=azha-49-recovery1"><script src="ready-stock.js?v=azha-2027-final1" defer></script><link rel="stylesheet" href="ramadan-season.css?v=azha-49-recovery1"><link rel="stylesheet" href="ramadan-cards.css?v=azha-49-recovery1"><script src="ramadan-notifications.js?v=azha-49-recovery1" defer></script><link rel="stylesheet" href="azha-v4.css?v=azha-49-recovery1"><script src="azha-v4.js?v=azha-2027-final1" defer></script><link rel="stylesheet" href="azha-invoices.css?v=azha-49-recovery1"><script src="azha-invoices.js?v=azha-414-management1" defer></script><link rel="stylesheet" href="azha-v414.css?v=azha-414-management1"><link rel="stylesheet" href="azha-v5-luxury.css?v=5.1"><script src="azha-v414.js?v=azha-414-management1" defer></script><link rel="stylesheet" href="azha-motion-settings.css?v=1.0">
+<link rel="stylesheet" href="azha-products.css?v=2">
+<script src="azha-products.js?v=2" defer></script>
+<link rel="stylesheet" href="azha-2027.css?v=9">
+<meta property="og:type" content="website"><meta property="og:url" content="https://moazabosef-alt.github.io/Azhi-Advertising/"><meta property="og:title" content="أزهى للدعاية والإعلان | إمساكيات رمضان 2027"><meta property="og:description" content="شوف الأسعار واحجز إمساكيتك باسم نشاطك، ورقم حجزك يوصلك فوراً."><meta property="og:image" content="https://moazabosef-alt.github.io/Azhi-Advertising/azha-2027-hero.jpg"><meta name="twitter:card" content="summary_large_image">
 </head>
-<body>
-<header hidden id="top"><img src="icon.png" alt=""><b>أزهى — منظومة المكتب</b><span id="who" class="tag"></span><button id="bell">🔔</button><button id="out">خروج</button></header>
-<nav hidden id="nav"></nav>
-<main>
-  <form id="login" class="card" hidden>
-    <img src="icon.png" alt=""><h2>منظومة مكتب أزهى</h2>
-    <label>اسم المستخدم (أو بريد المدير)<input name="u" required autocomplete="username"></label>
-    <label>الرقم السري<input name="p" type="password" required autocomplete="current-password"></label>
-    <button class="pri" style="width:100%">دخول</button>
-    <p id="err" class="red"></p>
-  </form>
-  <div id="view"></div>
+<body class="azha-2027">
+<dialog class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="intro-brand">
+    <div class="intro-emblem">
+      <img src="icons/azha-512.png" alt="" width="152" height="152" fetchpriority="high">
+    </div>
+    <p id="introTitle">أهلًا بكم في <strong>أزهى</strong></p>
+    <p class="intro-caption">للدعاية والإعلان</p>
+  </div>
+  <form method="dialog"><button id="skipIntro" type="submit" autofocus>تخطّي المقدمة</button></form>
+</dialog>
+<header class="header"><div class="wrap bar"><a class="brand" href="#home"><img class="mark brand-logo" src="icons/azha-512.png" alt="" width="45" height="45"><span><strong>أزهى</strong><small>للدعاية والإعلان</small></span></a><div class="header-actions">
+<button type="button" class="button light compact" id="azhaMotionButton" aria-haspopup="dialog" aria-controls="azhaMotionDialog"><span class="azha-motion-symbol" aria-hidden="true">✦</span> الحركات</button>
+<a class="button light compact" href="#dashboard" id="backToAdmin" hidden>الإدارة</a>
+<a class="button light compact" href="#purchases">المشتريات</a>
+<button class="button light compact" id="ramadanBell" type="button" hidden>🔔 حجوزات الإمساكيات <strong id="ramadanUnread" hidden></strong></button>
+<button class="button compact menu-trigger" id="openStoreMenu" type="button" aria-haspopup="dialog"><span aria-hidden="true">☰</span> الأقسام</button>
+</div>
+  <label class="appearance-control" id="appearanceControl" hidden>
+    <span>المظهر</span>
+    <select id="appearanceMode">
+      <option value="auto">تلقائي</option>
+      <option value="light">فاتح</option>
+      <option value="dark">غامق</option>
+    </select>
+  </label>
+</div><div class="az27-clock-strip" aria-label="التاريخ والوقت بتوقيت ليبيا"><div class="wrap az27-clock-inner"><span class="az27-clock-label">بتوقيت ليبيا</span><time id="az27ClockTime" dir="ltr" aria-live="off">--:--:--</time><span class="az27-clock-divider" aria-hidden="true"></span><time id="az27ClockDate" aria-live="off">التاريخ</time></div></div></header>
+<dialog class="store-menu" id="storeMenu" aria-labelledby="storeMenuTitle">
+ <div class="dialog-head"><h2 id="storeMenuTitle">أقسام أزهى</h2><button class="plain" type="button" data-close="storeMenu" aria-label="إغلاق">×</button></div>
+ <nav aria-label="جميع الأقسام"><a href="#home">الرئيسية</a><a href="#purchases">المشتريات</a><div id="storeMenuCategories"></div><a href="#vip">نادي VIP</a></nav>
+</dialog>
+<main id="home">
+<div id="homeView">
+<section class="hero"><div class="wrap hero-content"><div class="hero-copy"><span class="label" id="az27HeroLabel">رمضان 2027 مع أزهى</span><h1><span id="az27HeroTitle">رمضان يزهو</span><br><em id="az27HeroAccent">بطباعة اسمك.</em></h1><p id="az27HeroText">إمساكيات رمضان بتصاميم مميزة تحمل هوية نشاطك. اختار التصميم والكمية واحجز مباشرة، ورقم حجزك يصلك فوراً بعد الإرسال.</p><div class="actions az27-hero-offer-actions"><a class="button yellow az27-primary" id="az27HeroCta" href="#ramadan">احجز إمساكيتك الآن ←</a><a class="button az27-page-prices-link" href="./ramadan-prices.html"><span aria-hidden="true">▤</span><span>أسعار الإمساكيات</span></a><a class="button ghost" href="#services">تصفّح خدمات أزهى</a>
+<button class="button ghost" type="button" id="installApp" aria-haspopup="dialog" aria-controls="installHelp" hidden>ثبّت التطبيق</button></div></div><div class="store-slider">
+<img id="storeSlide" class="hero-photo" src="azha-2027-hero.jpg" alt="صورة توضيحية لإمساكيات ومطبوعات بألوان أزهى" width="1100" height="733" fetchpriority="high">
+<div class="slider-controls" id="slideControls" hidden>
+<button type="button" id="previousSlide" class="button" aria-label="الصورة السابقة">‹</button>
+<button type="button" id="pauseSlides" class="button" aria-label="إيقاف تبديل الصور">إيقاف</button>
+<button type="button" id="nextSlide" class="button" aria-label="الصورة التالية">›</button>
+</div></div></div></section>
+<section class="wrap ramadan-season az27-seasonal" id="ramadanSeason" aria-label="العروض الموسمية">
+<a class="ramadan-season-link az27-seasonal-link" id="az27CampaignLink" href="#ramadan">
+  <span class="ramadan-season-mark" id="az27CampaignSymbol" aria-hidden="true">☾</span>
+  <span class="az27-seasonal-copy"><small id="az27CampaignLabel">عروض مميزة لفترة محدودة</small><strong id="az27CampaignTitle">حجز إمساكيات شهر رمضان المبارك 2027</strong><span id="az27CampaignText">احجز إلكترونياً وخذ رقم حجزك حسب ترتيب التسجيل.</span></span>
+  <span class="az27-seasonal-cta" id="az27CampaignCta">احجز إمساكيتك الآن ←</span>
+</a>
+<a class="button az27-page-prices-link" href="./ramadan-prices.html"><span aria-hidden="true">▤</span><span>أسعار الإمساكيات</span></a>
+</section><section class="wrap az4-entry"><a class="button az4-entry-link" href="#customer-app"><strong>الدخول إلى تطبيق أزهى</strong><small>واجهة الزبائن — لتسهيل تصفح خدماتنا وطلباتكم</small><span aria-hidden="true">←</span></a></section>
+
+<section class="wrap section" id="services">
+<div class="heading"><h2>أقسام أزهى</h2><div class="category-tools"><button type="button" class="button light" id="categoryMotionToggle" hidden>إيقاف الحركة</button><label class="service-search">ابحث عن خدمة<input type="search" id="serviceSearch" placeholder="مثل بطاقات عمل أو توزيعات" autocomplete="off"></label></div></div>
+<div class="services">
+<a class="service" href="#print"><img class="az414-service-banner" src="images/AZHA-01-Printing.webp" width="825" height="233" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">▤</span><strong>المطبوعات</strong><small>بطاقات، مطويات وملصقات.</small></a>
+<a class="service" href="#offset"><img class="az414-service-banner" src="images/AZHA-02-Offset-Printing.webp" width="825" height="233" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">✳</span><strong>طباعة أوفست</strong><small>اطلب تنفيذ كميات تجارية.</small></a>
+<a class="service" href="#signs"><img class="az414-service-banner" src="images/AZHA-03-Signage.webp" width="825" height="227" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">▰</span><strong>اللافتات</strong><small>لافتات واجهات وبنرات ورول أب.</small></a>
+<a class="service" href="#handmade"><img class="az414-service-banner" src="images/AZHA-04-Handmade.webp" width="825" height="227" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">✦</span><strong>الأشغال اليدوية</strong><small>توزيعات، تغليف وهدايا للمناسبات.</small></a>
+<a class="service" href="#advertising"><img class="az414-service-banner" src="images/AZHA-05-Design-Advertising.webp" width="825" height="220" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">◈</span><strong>التصميم والدعاية</strong><small>مواد إعلانية وتصاميم لهوية نشاطك.</small></a>
+<a class="service featured" href="#ramadan"><img class="az414-service-banner" src="images/01-الإمساكيات-الجاهزة.webp" width="825" height="220" loading="lazy" alt=""><span class="service-icon" aria-hidden="true">☾</span><strong>إمساكيات رمضان</strong><small>تصاميم جاهزة أو تنفيذ خاص.</small></a>
+</div><p id="serviceResults" class="muted" role="status" hidden></p></section>
+<div class="wrap studio-words" id="studioWords" hidden aria-label="خدمات أزهى"></div><div class="wrap"><p class="demo" id="demoNotice">الطلبات من هذا الجهاز تُحفظ في هذا المتصفح طالما أن الاتصال بقاعدة بيانات أزهى غير متاح.</p></div>
+
+<section class="wrap section" id="vip"><div class="community">
+<div><h2>نادي أزهى VIP</h2><p>سجّل مجانًا في نادي أزهى للاستفادة من عروض العضوية والنقاط والهدايا والمشاركة في السحوبات.</p><p id="vipDemo" class="muted">سجل ببيانات تجربة. العضوية تبقى في هذا المتصفح.</p><div id="vipBenefits" hidden aria-label="امتيازات نادي VIP"></div><button class="button yellow" id="vipJoin" type="button">انضم إلى VIP</button></div>
+<div class="community-actions" aria-label="إحصاءات مجتمع أزهى">
+<div class="community-stat community-stat-vip"><span class="stat-icon" aria-hidden="true">♛</span><strong id="vipCount" data-count="0" role="status" aria-live="polite">٠</strong><span>إجمالي أعضاء VIP</span></div>
+<div class="community-stat community-stat-likes"><span class="stat-icon" aria-hidden="true">♥</span><strong id="likesCount" data-count="0" role="status" aria-live="polite">٠</strong><span>إجمالي الإعجابات</span></div>
+<div class="community-stat community-total"><strong id="communityTotal" data-count="0" aria-live="polite">٠</strong><span>مجموع الإعجابات وعضويات VIP</span></div>
+<button class="button like" id="likeButton" type="button" aria-pressed="false">♡ أعجبني الموقع</button></div>
+</div><p id="communityNotice" role="status" hidden></p></section>
+</div>
+<section class="wrap section" id="customer-app" hidden><div class="az4-app-hero"><img src="icons/azha-192.png" alt="" width="64" height="64"><div><h1>أزهى للدعاية والإعلان</h1><p>تصفح خدماتنا واختر ما يناسبك</p></div><a class="button light" href="#home">الموقع الرئيسي</a></div><div id="az4Tiles" class="az4-tiles"></div><div class="actions"><button type="button" class="button light" id="az4Install">تثبيت التطبيق على الهاتف</button><a class="button light" href="#cart">سلة الطلبات</a></div></section>
+<section class="wrap section category-view" id="categoryView" hidden aria-labelledby="categoryTitle">
+  <a class="text-link" href="#services">كل أقسام أزهى</a>
+  <div id="categoryBody"></div>
+  <section id="ramadanBooking" class="panel" hidden aria-labelledby="ramadanBookingTitle">
+    <h2 id="ramadanBookingTitle">احجز إمساكيتك</h2><p class="az27-booking-notice">احجز إلكترونياً واحصل على رقم ترتيبي فور تسجيل الطلب. الحجز الهاتفي لا يأخذ رقماً إلا بعد إدخاله في النظام.</p><div id="az27PhoneMode" class="az27-phone-mode" hidden><strong>تسجيل حجز هاتفي من الإدارة</strong><p>هذه المسودة لا تخصم من المخزون ولا تأخذ رقماً حتى ترسلها.</p><button type="button" class="button light" id="az27PhoneExit">إلغاء المسودة والرجوع للإدارة</button></div>
+    <ol class="ramadan-steps" aria-label="خطوات الحجز">
+      <li aria-current="step">اختر التصاميم والكمية</li><li>راجع بياناتك والفاتورة</li><li>أرسل واحفظ الإيصال</li>
+    </ol>
+    <p id="ramadanSelectionCount" role="status" hidden></p>
+    <form id="ramadanForm">
+      <div id="ramadanProduct"></div>
+      <p id="ramadanEstimate" class="muted azha-live-total" aria-live="polite"></p>
+      <button type="button" class="button" id="ramadanContinue" disabled>التالي: بيانات الحجز</button>
+      <div id="ramadanCustomerStep" hidden>
+
+      <fieldset><legend>بيانات صاحب الحجز</legend>
+        <label>الاسم الشخصي<input name="customer" required minlength="2" maxlength="90" autocomplete="name"></label>
+        <label>اسم الشركة أو الجهة<input name="organization" required minlength="2" maxlength="120" autocomplete="organization"></label>
+        <label>رقم الهاتف الشخصي (اختياري، إن كان مختلفًا عن واتساب)<input name="personalPhone" type="tel" dir="ltr" maxlength="24" autocomplete="tel"></label>
+        <label>رقم واتساب<input name="whatsapp" type="tel" dir="ltr" required maxlength="24"></label>
+      </fieldset>
+      <fieldset class="ramadan-fulfillment"><legend>كيف تبي تستلم طلبك؟</legend>
+        <label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label>
+        <p id="ramadanPickupInfo"><a class="button light" href="https://maps.app.goo.gl/mZVHseJ5a9Wjrxi38" target="_blank" rel="noopener noreferrer">📍 موقع مقر الشركة على الخريطة</a></p>
+        <div id="ramadanDeliveryFields" hidden>
+          <label>المدينة<input name="deliveryCity" maxlength="40" disabled></label>
+          <label>المنطقة أو مكتب التوصيل<input name="deliveryArea" maxlength="100" disabled></label>
+          <label>رقم هاتف المستلم<input name="receiverPhone" type="tel" dir="ltr" maxlength="15" disabled></label>
+          <textarea name="deliveryAddress" maxlength="200" hidden disabled></textarea>
+          <p class="ramadan-delivery-note">بنعطوا رقمك لشركة التوصيل، وتتصل بيك وتتفق معاك على السعر. رسوم التوصيل غير مشمولة في سعر الإمساكيات.</p>
+        </div>
+      </fieldset>
+      <details class="panel"><summary>بيانات الطباعة والشعار والملاحظات (اختياري)</summary><fieldset><legend>البيانات المطبوعة</legend>
+        <label>الاسم المطبوع، إذا كان مختلفًا عن اسم الشركة<input name="printedName" maxlength="120"></label>
+        <label>أرقام الهواتف المطبوعة (اختياري)<input name="printedPhones" maxlength="150"></label>
+        <label>العنوان المطبوع (اختياري)<input name="printedAddress" maxlength="200"></label>
+        <label>رابط الموقع (اختياري)<input name="printedLocation" type="url" dir="ltr" maxlength="350" placeholder="https://"></label>
+      </fieldset>
+      <label>الشعار أو الصور والمرفقات، حتى 10 ملفات<input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <label>ملاحظات الحجز (اختياري)<textarea name="notes" maxlength="700" rows="3"></textarea></label>
+      </details><label class="consent"><input type="checkbox" name="telegramConsent"> أوافق على إرسال تفاصيل حجزي إلى فريق أزهى عبر تليجرام.</label>
+      <p id="ramadanReviewHint" class="muted">أكمل الخانات المطلوبة حتى تظهر لك الفاتورة.</p>
+      <button type="submit" class="button">مراجعة الحجز والسعر</button>
+      </div>
+      <section id="ramadanInvoice" class="panel receipt ramadan-invoice" tabindex="-1" aria-labelledby="ramadanInvoiceTitle" hidden>
+        <h3 id="ramadanInvoiceTitle">مراجعة الفاتورة</h3>
+        <dl id="ramadanInvoiceRows"></dl>
+        <div class="ramadan-invoice-total"><span>إجمالي الإمساكيات</span> <strong id="ramadanInvoiceTotal"></strong></div>
+        <p id="ramadanDeliveryNote" class="ramadan-delivery-note" role="status" hidden>هذا السعر غير شامل للتوصيل.</p>
+        <p>راجع الحجز ثم أرسله. سيبقى بانتظار موافقة الشركة، ويصلك القبول على واتساب.</p>
+        <div class="actions"><button type="button" class="button" id="ramadanSend">إرسال الطلب</button><button type="button" class="button light" id="ramadanEdit">تعديل البيانات</button></div>
+      </section>
+      <p id="ramadanError" class="error" role="alert" hidden></p>
+    </form>
+    <div id="ramadanReceipt" class="panel receipt" aria-label="إيصال الحجز" tabindex="-1" hidden></div>
+    <dialog id="ramadanModelPicker" aria-labelledby="ramadanPickerTitle">
+      <div class="ramadan-picker-head"><h3 id="ramadanPickerTitle">اختر رقم الإمساكية</h3><button type="button" class="button light" id="ramadanPickerClose">إغلاق</button></div>
+      <p class="muted">اختر أي تصميم متاح، ثم اختر باقة كمية ونوع طباعة واحدة لكل تصميم.</p><div id="ramadanPickerItems" class="ramadan-picker-grid"></div>
+    </dialog>
+    <dialog id="ramadanSuccess" aria-label="تم تسجيل الحجز">
+      <div id="ramadanSuccessCard"></div>
+      <form method="dialog"><button type="submit" class="button">عرض الإيصال</button></form>
+    </dialog>
+  </section>
+</section>
+<div id="purchases" hidden>
+  <div class="purchase-heading wrap section">
+    <div class="heading"><h1>المشتريات</h1><a class="button light cart-link" href="#cart">السلة <span id="cartCount" aria-label="عدد البنود">0</span></a></div>
+    <div class="purchase-notice"><a href="#order">تصفّح المشتريات وعبّي النموذج الموجود في الأسفل</a></div>
+  </div>
+<section id="portfolio" class="collection"><div class="wrap section">
+<div class="heading"><div><h2>خدمات التصميم والطباعة</h2><p>الصور نماذج توضيحية لاختيار نوع الخدمة.</p></div></div>
+<article id="print" class="service-detail">
+<img src="images/print.webp" width="1120" height="840" loading="lazy" alt="نموذج بطاقات ومطويات وملصقات مطبوعة">
+<div><h3>المطبوعات</h3><p>اطلب مطبوعات تحمل هوية نشاطك. اكتب المقاس والكمية وارفق التصميم لو متوفر.</p>
+<ul class="product-services"><li><a href="#order" data-service="print" data-product="بطاقات عمل">بطاقات عمل</a></li><li><a href="#order" data-service="print" data-product="فلايرات ومطويات">فلايرات ومطويات</a></li><li><a href="#order" data-service="print" data-product="ملصقات المنتجات">ملصقات المنتجات</a></li></ul>
+<a class="button" href="#order" data-service="print">اطلب عرض مطبوعات</a></div>
+</article>
+<article id="offset" class="service-detail">
+<img src="images/offset.webp" width="1120" height="840" loading="lazy" alt="نموذج طباعة ورق بالأوفست">
+<div><h3>طباعة أوفست</h3><p>حدّد نوع العمل والكمية والمقاس ونوع الورق المطلوب لنراجع المواصفات ونجهّز لك عرض سعر.</p>
+<ul class="product-services"><li><a href="#order" data-service="offset-print" data-product="بروشورات تجارية">بروشورات تجارية</a></li><li><a href="#order" data-service="offset-print" data-product="كتالوجات">كتالوجات</a></li><li><a href="#order" data-service="offset-print" data-product="مطبوعات بكميات">مطبوعات بكميات</a></li></ul>
+<a class="button" href="#order" data-service="offset-print">اطلب عرض أوفست</a></div>
+</article>
+<article id="signs" class="service-detail">
+<img src="images/signs.webp" width="1120" height="840" loading="lazy" alt="نموذج لافتة واجهة وحامل عرض">
+<div><h3>اللافتات</h3><p>لو عندك مقاس أو صورة للمكان، ابعثها مع الطلب باش نراجع شكل اللافتة والمقاس المطلوب.</p>
+<ul class="product-services"><li><a href="#order" data-service="signs" data-product="لافتة واجهة">لافتة واجهة</a></li><li><a href="#order" data-service="signs" data-product="بنر إعلاني">بنر إعلاني</a></li><li><a href="#order" data-service="signs" data-product="رول أب">رول أب</a></li></ul>
+<a class="button" href="#order" data-service="signs">اطلب عرض لافتة</a></div>
+</article>
+<article id="handmade" class="service-detail">
+<img src="images/handmade.webp" width="1120" height="840" loading="lazy" alt="نموذج توزيعات وتغليف يدوي بلمسات حمراء وذهبية">
+<div><h3>الأشغال اليدوية</h3><p>اختار نوع القطعة، واكتب الكمية والألوان والمناسبة. تقدر ترفق صورة مرجعية أو قياسًا محددًا.</p>
+<ul class="product-services"><li><a href="#order" data-service="handmade" data-product="توزيعات المناسبات">توزيعات المناسبات</a></li><li><a href="#order" data-service="handmade" data-product="علب وتغليف الهدايا">علب وتغليف الهدايا</a></li><li><a href="#order" data-service="handmade" data-product="قطع يدوية مخصصة">قطع يدوية مخصصة</a></li></ul>
+<a class="button" href="#order" data-service="handmade">اطلب عرض أشغال يدوية</a></div>
+</article>
+<article id="advertising" class="service-detail">
+<img src="images/hero.webp" width="1120" height="840" loading="lazy" alt="نماذج لمواد مصممة للطباعة والإعلان">
+<div><h3>التصميم والدعاية</h3><p>ابعث نوع التصميم والمقاس والغرض منه، وارفق شعارك أو أمثلة تساعدنا نفهم الشكل المطلوب.</p>
+<ul class="product-services"><li><a href="#order" data-service="design" data-product="تصميم هوية بصرية">تصميم هوية بصرية</a></li><li><a href="#order" data-service="design" data-product="تصاميم إعلانات ومنشورات">تصاميم إعلانات ومنشورات</a></li><li><a href="#order" data-service="design" data-product="تصميم مواد للطباعة">تصميم مواد للطباعة</a></li></ul>
+<a class="button" href="#order" data-service="design">اطلب عرض تصميم</a></div>
+</article>
+</div></section>
+<section class="collection" id="ramadan" hidden><div class="wrap section"><div class="heading"><div><span class="label dark">إمساكيات رمضان</span><h2>اختار تصميم إمساكيتك</h2><p>نماذج عرض بدون مواقيت صلاة. نسخة الطباعة تعتمد بعد مراجعة البروفة.</p></div><a class="text-link" href="#order" data-service="offset">اطلب تصميم أوفست خاص</a></div><div class="az414-ramadan-banner"><img src="images/07-طباعة-الأوفست.webp" width="1280" height="167" loading="lazy" alt="إمساكيات رمضان بطباعة أوفست"></div><div class="panel ready-prices" id="readyPrices"></div><div class="designs" id="designs"></div></div></section>
+<section class="wrap section" id="studioPortfolio" hidden><h2>أعمالنا وعروضنا</h2><div id="studioCatalog"></div></section><section class="wrap section order-section" id="order"><div class="heading"><div><h2>ابدأ طلبك</h2><p>أضف اختياراتك إلى السلة، ثم أدخل بيانات الطباعة وأرسل الطلب مجانًا.</p></div></div>
+<div class="order-grid"><form id="orderForm" class="panel">
+<label>نوع الطلب<select name="requestType"><option value="purchase">حجز مشتريات</option><option value="invoice">طلب فاتورة</option><option value="pickup">تنسيق استلام</option><option value="inquiry">مراسلة واستفسار</option></select></label>
+<div id="requestReference" hidden><label>رقم الطلب أو تفاصيل المراسلة<textarea name="requestReference" maxlength="300" rows="2"></textarea></label></div>
+<div id="purchaseFields"><div id="studioSelection" hidden></div><label>الخدمة<select id="service" name="service"><option value="ready">إمساكية جاهزة + طباعة بياناتك</option><option value="offset">إمساكية بتصميم خاص + أوفست</option><option value="offset-print">طباعة أوفست عامة</option><option value="signs">لافتات</option><option value="print" selected>مطبوعات</option><option value="handmade">الأشغال اليدوية</option><option value="design">التصميم والدعاية</option></select></label>
+<fieldset id="readyFields"><label>رقم التصميم<select id="design" name="design"></select></label><label>طباعة البيانات<select id="ink" name="ink"><option value="black">بالأسود</option><option value="color">بالألوان</option></select></label></fieldset>
+<div id="quantityFields"><label>الكمية<select id="quantity" name="quantity"></select></label></div>
+<fieldset id="quoteFields" hidden><label>المقاس أو المواصفات<input name="specs" maxlength="180"></label><label>الكمية المطلوبة<input name="quoteQuantity" type="number" min="1" max="100000"></label></fieldset>
+<button class="button light" id="addToCart" type="button">أضف للسلة</button><p id="cartFeedback" class="muted" aria-live="polite"></p></div><fieldset class="contacts"><label>اسم طالب الحجز<input name="customer" required maxlength="90" autocomplete="off"></label><label>رقم واتساب للتواصل<input name="whatsapp" required type="tel" maxlength="24" dir="ltr" placeholder="09xxxxxxxx" autocomplete="off"></label></fieldset>
+<div id="fulfillmentField"><label>طريقة الاستلام<select name="fulfillment"><option value="pickup">استلام من مقر الشركة</option><option value="delivery">توصيل مع المندوب</option></select></label></div><div class="print-details" id="printDetails"><label>اسم النشاط أو النص المراد طباعته<input name="business" maxlength="120"></label>
+<label>أرقام الهواتف المراد طباعتها<input name="printedPhones" maxlength="150" placeholder="اكتبها بالترتيب المطلوب"></label>
+<label>العنوان المراد طباعته<input name="printedAddress" maxlength="200"></label><label>رابط الموقع المراد طباعته (اختياري)<input name="printedLocation" type="url" maxlength="350" placeholder="https://"></label></div>
+<label><input type="checkbox" name="vipOptIn"> سجّلني في نادي أزهى VIP ببيانات التواصل نفسها لاستلام العروض.</label><label><input type="checkbox" name="telegramConsent"> أوافق على وصول بيانات طلبي إلى فريق أزهى عبر تليجرام.</label><label>ملاحظات أو تفاصيل التصميم<textarea name="notes" rows="3" maxlength="700"></textarea></label>
+<label>الشعار والصور <small>حتى 10 مرفقات. حتى 10 ميغابايت للملفات مجتمعة.</small><input type="file" id="files" accept="image/jpeg,image/png,image/webp,.pdf" multiple></label>
+<label id="logoField" hidden>الشعار المعتمد<select id="logo"><option value="">بدون تحديد</option></select></label>
+<p id="formError" class="error" role="alert" hidden></p><button class="button" id="reviewOrder" type="submit" formnovalidate>مراجعة السلة والإرسال</button>
+</form><aside class="panel summary"><h3>ملخّص الطلب</h3><dl id="summary"></dl><p class="muted">اعتماد البروفة يسبق الطباعة.</p><section id="cart" aria-labelledby="cartHeading"><h3 id="cartHeading">سلة الطلب</h3><ul id="cartLines"></ul><p id="cartTotal" class="muted"></p></section></aside></div>
+<div id="receipt" class="panel receipt" role="status" hidden tabindex="-1"><h3 id="receiptTitle">تسجّل طلبك التجريبي</h3><p id="receiptText"></p><dl id="receiptAmounts" hidden></dl><div class="actions"><button class="button light" type="button" id="copyOrder">نسخ رقم الطلب</button><span id="receiptWhatsApp" class="actions" hidden></span><a href="?admin=1" class="button" id="demoReceiptAdmin">شوف الطلب في اللوحة</a></div><p id="copyMessage" role="status" hidden></p></div>
+</section>
+</div>
+<section class="collection" id="dashboard" hidden><div class="wrap section"><div class="heading"><div><h2 id="dashboardTitle">لوحة الطلبات التجريبية</h2><p id="dashboardIntro">تظهر طلبات هذا المتصفح هنا. اختار الطلب لتراجع بياناته ومرفقاته وتغيّر حالته.</p></div><div class="actions az27-admin-entry"><button class="button" type="button" id="manual" hidden>إدخال طلب يدوي</button><button class="button az27-primary" type="button" id="az27PhoneBooking" hidden>تسجيل حجز إمساكيات هاتفي</button></div></div><form id="adminLogin" class="panel admin-login" hidden><label>البريد الإلكتروني للمدير أو اسم المستخدم للموظف<input name="username" autocomplete="username" maxlength="90" placeholder="اسم الدخول أو بريد المدير"></label><label>كلمة مرور المدير أو الرقم السري للموظف<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><p id="adminDemo" class="muted" hidden>للتجربة فقط، اسم الدخول <bdi>demo</bdi> والرقم <bdi>246810</bdi>.</p><button class="button" type="submit">دخول الإدارة</button><p id="loginError" class="error" role="alert" hidden></p></form><button type="button" id="adminLogout" class="button light" hidden>خروج الإدارة</button><p id="adminWarning" class="error" role="alert" hidden></p><section id="azhaV2" hidden></section><div class="dash-tools" id="dashTools" hidden><label>بحث برقم الطلب أو اسم المحل<input type="search" id="search"></label><label>الحالة<select id="filter"><option value="">كل الحالات</option></select></label></div><section id="readyStockAdmin" class="panel" hidden><h3>مخزون الإمساكيات الجاهزة</h3><button id="readyStockOpen" type="button" class="button light">عرض المخزون والحجوزات</button></section><section id="studioAdmin" class="panel" hidden></section><div class="actions" id="ramadanAlertTools" hidden>
+<button type="button" class="button light" id="ramadanSound">تفعيل صوت التذكير على هذا الجهاز</button><p id="ramadanSoundStatus" class="muted" role="status"></p>
+</div><div id="orders" class="orders" aria-live="polite" hidden></div><section id="adminVip" class="panel admin-vip" hidden><div class="heading"><h3>أعضاء VIP</h3></div><div id="adminVipList"></div></section><section id="staffPanel" class="panel admin-vip" hidden>
+<div class="heading"><h3>الموظفون والصلاحيات</h3><button id="staffAdd" class="button" type="button">إضافة موظف</button></div>
+<p id="staffError" class="error" role="alert" hidden></p><div id="staffList" class="orders"></div></section><p id="dashboardError" class="error" role="alert" hidden></p></div></section>
 </main>
-<dialog id="dlg"></dialog>
-<div id="toast" hidden></div>
-<div id="print"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
-<script>
-'use strict';
-const URL_='https://yowrebbiwifmqfchisem.supabase.co', KEY='sb_publishable_umItTbfo8CyNKDBWwZItwg_EiZ2h931';
-const $=s=>document.querySelector(s);
-if(!window.supabase){document.body.textContent='تعذّر تحميل المنظومة. تأكد من الإنترنت وحدّث الصفحة.';throw Error('no sdk')}
-const sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'azha-sales'}});
+<footer><div class="wrap bar"><strong>أزهى للدعاية والإعلان</strong><nav aria-label="روابط أزهى"><a href="#services">الخدمات</a> · <a href="#vip">VIP</a> · <a class="azha-admin-link" href="?admin=1#dashboard">⚙ الإدارة</a><a id="contactWhatsApp" class="footer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع أزهى</a></nav></div></footer>
+<dialog id="review"><div class="dialog-head"><h2 id="reviewTitle">راجع السلة قبل الإرسال</h2><button type="button" class="plain" data-close="review" aria-label="إغلاق">×</button></div><ul id="reviewCart" hidden></ul><dl id="details"></dl><p id="saveError" class="error" role="alert" hidden></p><div class="actions"><button class="button" id="confirm" type="button">تأكيد وإرسال الطلب التجريبي</button><button class="button light" type="button" data-close="review">تعديل البيانات</button></div></dialog>
+<dialog id="preview"><div class="dialog-head"><h2 id="previewTitle">عرض التصميم</h2><button type="button" class="plain" data-close="preview" aria-label="إغلاق">×</button></div><div id="previewArt"></div><button type="button" class="button" id="bookPreview">احجز هذا التصميم</button></dialog>
+<dialog id="orderView"><div class="dialog-head"><h2 id="orderTitle">بيانات الطلب</h2><button type="button" class="plain" data-close="orderView" aria-label="إغلاق">×</button></div><dl id="orderDetails"></dl><div id="attachments"></div><a id="customerWhatsApp" class="button light customer-contact" target="_blank" rel="noopener noreferrer" hidden>تواصل مع الزبون على واتساب</a><label>حالة الطلب<select id="orderStatus"></select></label><p id="ramadanConfirmHelp" class="muted" hidden>لقبول جميع موديلات الحجز دفعة واحدة وإرسال رسالة واتساب، استخدم زر الموافقة في قائمة الحجوزات.</p><p id="orderError" class="error" role="alert" hidden></p><section id="studioFinance" hidden></section><button type="button" class="button" id="saveStatus">حفظ الحالة</button><button class="button light" type="button" id="deleteOrder" hidden>حذف الطلب</button></dialog>
+<dialog id="vipDialog" aria-labelledby="vipTitle"><div class="dialog-head"><h2 id="vipTitle">عضوية أزهى VIP</h2><button class="plain" type="button" data-close="vipDialog" aria-label="إغلاق">×</button></div><form id="vipForm"><label>الاسم<input name="name" minlength="2" maxlength="90" required></label><label>رقم واتساب<input name="phone" type="tel" dir="ltr" maxlength="24" required></label><label class="consent"><input name="consent" type="checkbox" required> أوافق على حفظ بيانات العضوية والتواصل معي بخصوص عروض أزهى.</label><p id="vipError" class="error" role="alert" hidden></p><button class="button" type="submit">تأكيد العضوية</button></form></dialog>
+<dialog id="adminSecurity" aria-labelledby="adminSecurityTitle"><h2 id="adminSecurityTitle">تنبيه أمني</h2><p>تم إدخال بيانات دخول غير صحيحة مرتين. راجع البيانات وحاول من جديد.</p><form method="dialog"><button class="button">حسنًا</button></form></dialog>
+<dialog id="staffDialog" aria-labelledby="staffTitle">
+<div class="dialog-head"><h2 id="staffTitle">إضافة موظف</h2><button class="plain" type="button" data-close="staffDialog" aria-label="إغلاق">×</button></div>
+<form id="staffForm"><label>اسم الموظف<input name="name" maxlength="90" required></label><label>اسم المستخدم<input name="username" maxlength="32" required></label><label id="staffPin">رقم سري من 4 إلى 6 أرقام<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" autocomplete="new-password" required></label>
+<label class="consent" id="staffActive" hidden><input name="active" type="checkbox" checked> الحساب مفعّل</label>
+<fieldset class="staff-permissions"><legend>الصلاحيات الحالية المعتمدة على الخادم</legend><p class="muted">اختر صلاحيات الموظف حسب الحاجة. الأشغال الخاصة والفواتير والحسابات الحساسة للمدير فقط في هذا التحديث؛ الصلاحيات الأدق تتطلب تحديث الخادم واختباره.</p><label class="consent"><input type="checkbox" name="permission" value="orders_read"> عرض الطلبات والمرفقات</label><label class="consent"><input type="checkbox" name="permission" value="orders_update"> تعديل حالة الطلب</label><label class="consent"><input type="checkbox" name="permission" value="orders_create"> إدخال طلب يدوي</label><label class="consent"><input type="checkbox" name="permission" value="vip_read"> عرض أعضاء VIP</label><label><input type="checkbox" name="permission" value="catalog_manage"> إدارة الأقسام والمنتجات والأعمال</label><label><input type="checkbox" name="permission" value="finance_manage"> إدارة التكاليف والمبيعات</label><label><input type="checkbox" name="permission" value="alerts_manage"> إدارة التنبيهات</label></fieldset>
+<p id="staffFormError" class="error" role="alert" hidden></p><button class="button" type="submit">حفظ الموظف</button></form></dialog>
+<dialog id="installHelp" aria-labelledby="installTitle">
+  <div class="dialog-head">
+    <h2 id="installTitle">تثبيت تطبيق أزهى</h2>
+    <form method="dialog"><button class="plain" aria-label="إغلاق">×</button></form>
+  </div>
+  <div id="installAndroid" hidden>
+    <p>افتح رابط أزهى في Chrome، ثم افتح قائمة المتصفح ⋮ واختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
+    <p>إذا فتحت الرابط من فيسبوك أو واتساب، افتحه في Chrome أولًا.</p>
+  </div>
+  <div id="installApple" hidden>
+    <p>افتح رابط أزهى في Safari. اضغط <strong>مشاركة</strong>، ثم <strong>إضافة إلى الشاشة الرئيسية</strong>. فعّل خيار <strong>فتح كتطبيق ويب</strong> إن ظهر، ثم اضغط <strong>إضافة</strong>.</p>
+  </div>
+  <div id="installDesktop" hidden>
+    <p>في Chrome أو Edge، اضغط رمز التثبيت بجانب شريط العنوان إن ظهر، أو ابحث عن <strong>تثبيت هذا الموقع كتطبيق</strong> في قائمة المتصفح.</p>
+  </div>
+</dialog>
+<dialog id="readyStockDialog"><div class="dialog-head"><h2>مخزون الإمساكيات الجاهزة</h2><button id="readyStockClose" type="button" class="plain" aria-label="إغلاق">×</button></div>
+<p>المتاح للحجز = إجمالي المخزون المسجّل − المحجوز − المسلّم.</p>
+<label>اختر رقم الإمساكية <select id="readyStockModel"><option value="">جميع الموديلات</option></select></label><p id="readyStockMessage" role="status"></p><div id="readyStockList"></div></dialog><dialog id="readyDesignPreview" aria-labelledby="readyDesignTitle">
+  <div class="dialog-head"><h2 id="readyDesignTitle"></h2><form method="dialog"><button type="submit" class="plain" aria-label="إغلاق">×</button></form></div>
+  <div id="readyDesignContents"></div>
+</dialog>
+<script src="azha-v5-ui.js?v=azha-2027-final1" defer></script><link rel="stylesheet" href="azha-home.css?v=1"><script src="azha-home.js?v=1" defer></script><dialog id="azhaMotionDialog" aria-labelledby="azhaMotionTitle">
+  <div class="dialog-head">
+    <h2 id="azhaMotionTitle">إعدادات الحركات</h2>
+    <form method="dialog"><button type="submit" class="plain" aria-label="إغلاق">×</button></form>
+  </div>
+  <p class="azha-motion-hint">اختر الحركات التي تريدها. تُحفظ اختياراتك على هذا الجهاز، ولا تؤثر على باقي الزبائن.</p>
+  <div id="azhaMotionOptions"></div>
+  <div class="azha-motion-actions">
+    <button type="button" class="button light" id="azhaMotionReset">استعادة الإعدادات الأصلية</button>
+    <form method="dialog"><button type="submit" class="button">تم</button></form>
+  </div>
+</dialog>
+</body></html>
 
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{const s=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.');const n=Number(s);return Number.isFinite(n)?n:NaN};
-const r3=n=>Math.round(n*1000)/1000;
-const money=n=>r3(n||0).toLocaleString('en',{maximumFractionDigits:3})+' د.ل';
-const day=d=>new Date(d||Date.now()).toLocaleDateString('en-CA',{timeZone:'Africa/Tripoli'});
-const when=d=>new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Tripoli',dateStyle:'short',timeStyle:'short'});
-const sum=(a,f)=>r3(a.reduce((t,x)=>t+Number(f(x)||0),0));
-
-const TYPES=['لافتة','حروف بارزة','طباعة فليكس / بنر','ستيكر ولصق','واجهة كلادينج','طباعة رقمية','طباعة أوفست','هدايا دعائية','تصميم','تركيب وصيانة','أخرى'];
-const STATUS={new:'جديد',waiting_quote:'بانتظار التسعير',waiting_approval:'بانتظار الموافقة',approved:'معتمد',design:'تصميم',proof_review:'مراجعة البروفة',production:'تنفيذ',ready:'جاهز',delivered:'تم التسليم',closed:'مقفل',cancelled:'ملغي'};
-const METHOD={cash:'نقدي',bank_transfer:'تحويل مصرفي',card:'بطاقة',cheque:'صك',other:'أخرى'};
-const PERMS={customers_read:'رؤية العملاء',customers_create:'إضافة عملاء',customers_update:'تعديل العملاء',orders_read:'رؤية المبيعات',orders_create:'تسجيل مبيعات',orders_update:'تعديل المبيعات',design_update:'مرحلة التصميم',production_update:'مرحلة التنفيذ',payments_read:'رؤية المقبوضات',payments_create:'استلام دفعات',payments_void:'إلغاء دفعات',expenses_read:'رؤية المشتريات والمصروفات',expenses_create:'تسجيل مشتريات ومصروفات',expenses_manage:'إلغاء مشتريات ومصروفات',inventory_read:'رؤية المخزون',inventory_manage:'حركة المخزون',activity_read:'رؤية سجل الحركات'};
-const ROLES={sales:['مبيعات',['customers_read','customers_create','customers_update','orders_read','orders_create','orders_update','payments_read','payments_create']],
- accountant:['محاسب',['customers_read','orders_read','payments_read','payments_create','payments_void','expenses_read','expenses_create','expenses_manage','activity_read']],
- designer:['مصمم',['customers_read','orders_read','design_update']],
- production:['تنفيذ وتركيب',['customers_read','orders_read','production_update']],
- storekeeper:['مخزن ومشتريات',['expenses_read','expenses_create','inventory_read','inventory_manage']],
- manager:['نائب المدير',Object.keys(PERMS)],
- viewer:['مشاهدة فقط',['customers_read','orders_read','payments_read','expenses_read','inventory_read','activity_read']]};
-
-let me=null, D={}, tab='home', period='today', q='', imonth='', rmode='day', rday='', rmonth='', channel=null, timer=null;
-const can=p=>me&&(me.owner||me.perms.includes(p));
-const name=id=>(D.people.find(p=>p.user_id===id)||{}).full_name||'—';
-const byId=(t,id)=>D[t].find(x=>x.id===id)||{};
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,4000)}
-async function ok(p){const {data,error}=await p;if(error)throw Error(error.message);return data}
-
-async function all(table,order='created_at'){
-  let out=[];
-  for(let i=0;;i+=1000){const d=await ok(sb.from(table).select('*').order(order,{ascending:false}).range(i,i+999));out=out.concat(d);if(d.length<1000)return out}
-}
-async function load(){
-  const want={customers:'customers_read',jobs:'orders_read',payments:'payments_read',suppliers:'expenses_read',purchases:'expenses_read',purchase_payments:'expenses_read',expenses:'expenses_read',materials:'inventory_read',stock_movements:'inventory_read',activity:'activity_read'};
-  const d={};
-  await Promise.all(Object.entries(want).map(async([k,p])=>{
-    if(!can(p))d[k]=[];
-    else if(k==='activity')d[k]=await ok(sb.from('azha_sales_activity').select('*').order('created_at',{ascending:false}).limit(60));
-    else d[k]=await all('azha_sales_'+k,k==='purchase_payments'?'paid_at':'created_at');
-  }));
-  d.people=await ok(sb.rpc('azha_sales_people'));
-  d.members=me.owner?await all('azha_sales_members'):[];
-  D=d;render();
-}
-const reload=()=>load().catch(e=>toast(e.message));
-const soon=()=>{clearTimeout(timer);timer=setTimeout(reload,700)};
-
-/* ---------- sign in ---------- */
-$('#login').onsubmit=async e=>{
-  e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;$('#err').textContent='';
-  try{
-    const u=f.u.value.trim(),p=f.p.value;
-    if(u.includes('@'))await ok(sb.auth.signInWithPassword({email:u,password:p}));
-    else{const r=await fn({action:'login',username:u,pin:p});await ok(sb.auth.setSession(r))}
-    f.reset();await start();
-  }catch(x){$('#err').textContent=x.message==='Invalid login credentials'?'بيانات الدخول غير صحيحة.':x.message}
-  b.disabled=false;
-};
-async function fn(body){
-  const {data}=await sb.auth.getSession();
-  const h={apikey:KEY,'Content-Type':'application/json'};
-  if(body.action!=='login'&&data.session)h.Authorization='Bearer '+data.session.access_token;
-  const r=await fetch(URL_+'/functions/v1/azha-staff',{method:'POST',headers:h,body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(j.message||'تعذّر الاتصال.');
-  return j;
-}
-function show(inside){document.body.classList.toggle('in',inside);$('#login').hidden=inside;$('#top').hidden=$('#nav').hidden=!inside;if(!inside)$('#view').innerHTML=''}
-async function start(){
-  const {data}=await sb.auth.getSession();
-  if(!data.session)return show(false);
-  const id=data.session.user.id;
-  const owner=(await ok(sb.from('azha_admins').select('user_id').eq('user_id',id))).length>0;
-  let m=null;
-  if(!owner){m=(await ok(sb.from('azha_sales_members').select('*').eq('user_id',id)))[0];
-    if(!m||!m.active){await sb.auth.signOut({scope:'local'});show(false);$('#err').textContent='حسابك غير مفعّل في المنظومة. كلّم المدير.';return}}
-  me={id,owner,perms:owner?[]:m.permissions,name:owner?'المدير':m.full_name};
-  $('#who').textContent=me.name;tab='home';show(true);await load();
-  channel=sb.channel('sales');
-  ['customers','jobs','payments','suppliers','purchases','purchase_payments','expenses','materials','stock_movements'].forEach(t=>
-    channel.on('postgres_changes',{event:'*',schema:'public',table:'azha_sales_'+t},soon));
-  channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'azha_sales_activity'},p=>{
-    if(p.new.actor_id!==me.id){const t=name(p.new.actor_id)+': '+what(p.new);toast(t);
-      try{if(Notification.permission==='granted')new Notification('أزهى',{body:t})}catch(_){}}
-    soon()});
-  channel.subscribe();
-}
-$('#out').onclick=async()=>{if(channel)sb.removeChannel(channel);channel=null;me=null;await sb.auth.signOut({scope:'local'});$('#dlg').close();show(false)};
-$('#bell').onclick=async()=>{try{toast(await Notification.requestPermission()==='granted'?'التنبيهات شغالة ما دامت المنظومة مفتوحة.':'التنبيهات غير مسموحة.')}catch(_){toast('هذا المتصفح لا يدعم التنبيهات.')}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)soon()});
-setInterval(()=>{if(me&&!document.hidden)soon()},60000);
-
-/* ---------- derived ---------- */
-const net=j=>r3(j.sale_total-j.discount_total);
-const paid=j=>sum(D.payments.filter(p=>p.job_id===j.id&&!p.voided_at),p=>p.amount);
-const ppaid=x=>sum(D.purchase_payments.filter(p=>p.purchase_id===x.id&&!p.voided_at),p=>p.amount);
-const live=()=>D.jobs.filter(j=>j.status!=='cancelled');
-const WHAT={customers:'عميل',jobs:'فاتورة بيع',payments:'دفعة من عميل',suppliers:'مورد',purchases:'فاتورة شراء',purchase_payments:'دفعة لمورد',expenses:'مصروف',materials:'خامة',stock_movements:'حركة مخزون',quotes:'عرض سعر'};
-const what=a=>(a.action==='insert'?'سجّل ':'عدّل ')+(WHAT[a.entity_type.replace('azha_sales_','')]||'سجل');
-const inPeriod=d=>period==='all'||(period==='today'?day(d)===day():day(d).slice(0,7)===day().slice(0,7));
-const match=(...v)=>!q||v.join(' ').toLowerCase().includes(q.toLowerCase());
-
-/* ---------- views ---------- */
-const TABS=[['home','🏠','الرئيسية',()=>true],['sales','🧾','الطلبيات',()=>can('orders_read')],['inv','🗂️','الفواتير',()=>can('orders_read')],['cust','👥','الزبائن',()=>can('customers_read')],['report','📊','الحسابات',()=>can('orders_read')||can('payments_read')||can('expenses_read')],['buy','🛒','المشتريات',()=>can('expenses_read')],['sup','🚚','الموردين',()=>can('expenses_read')],['exp','💸','المصروفات',()=>can('expenses_read')],['stock','📦','المخزون',()=>can('inventory_read')],['users','🔑','المستخدمين',()=>me.owner]];
-const act=(a,label,id,cls='')=>`<button type="button" class="${cls}" data-a="${a}" data-id="${esc(id||'')}">${label}</button>`;
-const stat=(l,v,c='')=>`<div class="stat"><span>${l}</span><b class="${c}">${v}</b></div>`;
-const bar=(add,label,allowed)=>`<div class="row card"><input class="grow" id="q" type="search" placeholder="بحث..." value="${esc(q)}">${allowed?act(add,label,'','pri'):''}</div>`;
-const empty='<p class="mute">لا توجد سجلات.</p>';
-
-const V={
-home(){
-  const s=live().filter(j=>inPeriod(j.created_at)),pay=D.payments.filter(p=>!p.voided_at&&inPeriod(p.paid_at)),
-    buy=D.purchases.filter(p=>!p.voided_at&&inPeriod(p.purchase_date)),ex=D.expenses.filter(e=>!e.voided_at&&inPeriod(e.expense_date));
-  const quick=(a,i,l,p)=>p?act(a,`<i>${i}</i>${l}`,''):'';
-  let h=`<h2>أهلاً ${esc(me.name)} 👋</h2><div class="quick">${quick('newjob','➕','زبون / طلبية جديدة',can('orders_create')&&can('customers_read'))}${quick('goinv','🗂️','أرشيف الفواتير',can('orders_read'))}${quick('newbuy','🛒','فاتورة شراء',can('expenses_create'))}${quick('newexp','💸','تسجيل مصروف',can('expenses_create'))}</div><div class="row card">${[['today','اليوم'],['month','الشهر'],['all','الكل']].map(([k,l])=>act('period',l,k,period===k?'pri':'')).join('')}</div><div class="grid">`;
-  if(can('orders_read'))h+=stat('المبيعات',money(sum(s,net)))+stat('عدد الفواتير',s.length);
-  if(can('payments_read'))h+=stat('المقبوضات',money(sum(pay,p=>p.amount)),'ok')+stat('ديون لنا (الكل)',money(sum(live(),j=>net(j)-paid(j))),'red');
-  if(can('expenses_read'))h+=stat('المشتريات',money(sum(buy,p=>p.total)))+stat('المصروفات',money(sum(ex,e=>e.amount)))+stat('ديون علينا (الكل)',money(sum(D.purchases.filter(p=>!p.voided_at),p=>p.total-ppaid(p))),'red');
-  if(can('orders_read')&&can('expenses_read'))h+=stat('المبيعات − المشتريات والمصروفات',money(sum(s,net)-sum(buy,p=>p.total)-sum(ex,e=>e.amount)));
-  h+='</div>';
-  if(can('orders_read')){
-    const by={};s.forEach(j=>(by[j.created_by]=by[j.created_by]||[]).push(j));
-    h+='<div class="card"><b>مبيعات كل مستخدم</b>'+(s.length?'<table>'+Object.entries(by).map(([u,l])=>`<tr><td>${esc(name(u))}</td><td>${l.length} فاتورة</td><td>${money(sum(l,net))}</td></tr>`).join('')+'</table>':empty)+'</div>';
-    const late=live().filter(j=>j.due_date&&j.due_date<=day(Date.now()+3*864e5)&&!['delivered','closed'].includes(j.status));
-    if(late.length)h+='<div class="card"><b class="red">طلبيات للتسليم (المتأخرة و3 أيام قدام)</b>'+late.map(j=>`<div class="row" data-a="job" data-id="${j.id}"><span class="grow">${j.job_no} — ${esc(j.title)}</span><span>${j.due_date}</span></div>`).join('')+'</div>';
-  }
-  if(can('activity_read'))h+='<div class="card"><b>آخر الحركات</b>'+(D.activity.map(a=>`<div><b>${esc(name(a.actor_id))}</b> ${what(a)} <span class="mute">${when(a.created_at)}</span></div>`).join('')||empty)+'</div>';
-  return h;
-},
-sales(){
-  return bar('newjob','+ زبون / إيصال جديد',can('orders_create')&&can('customers_read'))+(D.jobs.filter(j=>match(j.job_no,j.title,byId('customers',j.customer_id).name,byId('customers',j.customer_id).phone,STATUS[j.status],name(j.created_by))).map(j=>{
-    const rest=r3(net(j)-paid(j));
-    return `<div class="card ${j.status==='cancelled'?'void':''}" data-a="job" data-id="${j.id}"><div class="row"><b class="grow">${j.job_no} — ${esc(byId('customers',j.customer_id).name)}</b><span class="tag s-${j.status}">${STATUS[j.status]}</span></div><div>${esc(j.title)}</div><div class="row"><span class="grow mute">كتبها ${esc(name(j.created_by))} · ${when(j.created_at)}</span><b>${money(net(j))}</b>${can('payments_read')?(rest>0?`<span class="red">باقي ${money(rest)}</span>`:'<span class="ok">خالص</span>'):''}</div></div>`}).join('')||empty);
-},
-buy(){
-  return bar('newbuy','+ فاتورة شراء',can('expenses_create'))+(D.purchases.filter(p=>match(p.purchase_no,byId('suppliers',p.supplier_id).name,p.lines.map(l=>l.desc).join(' '),name(p.created_by))).map(p=>{
-    const rest=r3(p.total-ppaid(p));
-    return `<div class="card ${p.voided_at?'void':''}" data-a="buyview" data-id="${p.id}"><div class="row"><b class="grow">${p.purchase_no} — ${esc(byId('suppliers',p.supplier_id).name)}</b><b>${money(p.total)}</b></div><div>${esc(p.lines.map(l=>l.desc).join('، '))}</div><div class="row"><span class="grow mute">كتبها ${esc(name(p.created_by))} · ${p.purchase_date}</span>${rest>0?`<span class="red">باقي ${money(rest)}</span>`:'<span class="ok">خالص</span>'}</div></div>`}).join('')||empty);
-},
-exp(){
-  return bar('newexp','+ مصروف',can('expenses_create'))+(D.expenses.filter(e=>match(e.title,e.category,name(e.created_by))).map(e=>
-    `<div class="card ${e.voided_at?'void':''}"><div class="row"><b class="grow">${esc(e.title)}</b><b>${money(e.amount)}</b></div><div class="row"><span class="grow mute">${esc(e.category)} · ${METHOD[e.method]} · ${e.expense_date} · كتبه ${esc(name(e.created_by))}</span>${!e.voided_at&&can('expenses_manage')?act('voidexp','إلغاء',e.id,'bad'):''}</div></div>`).join('')||empty);
-},
-inv(){
-  const list=D.jobs.filter(j=>{const c=byId('customers',j.customer_id);return j.status!=='cancelled'&&(!imonth||day(j.created_at).startsWith(imonth))&&match(j.job_no,j.title,c.name,c.company,c.phone)});
-  return `<div class="card row"><input class="grow" id="q" type="search" placeholder="ابحث: رقم الفاتورة، الزبون، الشركة، الهاتف" value="${esc(q)}"><input id="imonth" type="month" value="${imonth}" style="width:auto">${imonth?act('allmonths','كل الشهور'):''}</div><div class="card row"><b class="grow">${list.length} فاتورة</b><b>${money(sum(list,net))}</b></div>`+
-    (list.map(j=>{const c=byId('customers',j.customer_id),rest=r3(net(j)-paid(j));return `<div class="card" data-a="invoice" data-id="${j.id}"><div class="row"><b class="grow">🧾 ${j.job_no} — ${esc(c.company||c.name)}</b><b>${money(net(j))}</b></div><div class="row"><span class="grow mute">${day(j.created_at)} · ${esc(j.title)}</span>${can('payments_read')?(rest>0?`<span class="red">باقي ${money(rest)}</span>`:'<span class="ok">خالص</span>'):''}</div></div>`}).join('')||empty);
-},
-cust(){
-  return bar('newcust','+ زبون / شركة',can('customers_create'))+(D.customers.filter(c=>match(c.name,c.company,c.phone)).map(c=>{
-    const jobs=live().filter(j=>j.customer_id===c.id),rest=sum(jobs,j=>net(j)-paid(j));
-    return `<div class="card" data-a="client" data-id="${c.id}"><div class="row"><b class="grow">${c.company?'🏢 '+esc(c.company):'👤 '+esc(c.name)}</b><span class="mute">${esc(c.phone)}</span></div><div class="row"><span class="grow mute">${c.company?esc(c.name)+' · ':''}${jobs.length} طلبية</span>${can('payments_read')&&can('orders_read')&&rest>0?`<span class="red">عليه ${money(rest)}</span>`:''}</div></div>`}).join('')||empty);
-},
-sup(){
-  return bar('newsup','+ مورد',can('expenses_create'))+(D.suppliers.filter(s=>match(s.name,s.phone)).map(s=>{
-    const l=D.purchases.filter(p=>p.supplier_id===s.id&&!p.voided_at);
-    return `<div class="card"><div class="row"><b class="grow">${esc(s.name)}</b><span>${esc(s.phone)}</span></div><div class="mute">${l.length} فاتورة · له عندنا ${money(sum(l,p=>p.total-ppaid(p)))} · أضافه ${esc(name(s.created_by))}</div></div>`}).join('')||empty);
-},
-stock(){
-  return bar('newmat','+ خامة',can('inventory_manage'))+(D.materials.filter(m=>match(m.name,m.category)).map(m=>{
-    const n=sum(D.stock_movements.filter(x=>x.material_id===m.id),x=>x.movement_type==='in'?x.quantity:-x.quantity);
-    return `<div class="card"><div class="row"><b class="grow">${esc(m.name)}</b><b class="${n<=m.reorder_level?'red':''}">${n} ${esc(m.unit)}</b>${can('inventory_manage')?act('move','حركة',m.id):''}</div></div>`}).join('')||empty);
-},
-report(){
-  if(!rday)rday=day();if(!rmonth)rmonth=day().slice(0,7);
-  const key=rmode==='day'?rday:rmonth,in_=d=>day(d).startsWith(key);
-  const s=live().filter(j=>in_(j.created_at)),got=D.payments.filter(p=>!p.voided_at&&in_(p.paid_at)),
-    sp=D.purchase_payments.filter(p=>!p.voided_at&&in_(p.paid_at)),ex=D.expenses.filter(e=>!e.voided_at&&e.expense_date.startsWith(key)),
-    buy=D.purchases.filter(p=>!p.voided_at&&p.purchase_date.startsWith(key));
-  const table=(title,head,rows)=>`<div class="card"><b>${title}</b>${rows.length?`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`:empty}</div>`;
-  let h=`<div class="card row">${act('rmode','يومي','day',rmode==='day'?'pri':'')}${act('rmode','شهري','month',rmode==='month'?'pri':'')}<input class="grow" id="rdate" type="${rmode==='day'?'date':'month'}" value="${key}">${act('printrep','🖨 طباعة')}</div><h3>حسبة ${rmode==='day'?'يوم':'شهر'} ${key}</h3><div class="grid">`;
-  if(can('orders_read'))h+=stat('قيمة المبيعات',money(sum(s,net)))+stat('عدد الطلبيات',s.length);
-  if(can('payments_read'))h+=stat('الوارد (فلوس دخلت)',money(sum(got,p=>p.amount)),'ok');
-  if(can('expenses_read'))h+=stat('المشتريات',money(sum(buy,p=>p.total)))+stat('المصروفات',money(sum(ex,e=>e.amount)))+stat('الصادر (فلوس طلعت)',money(sum(sp,p=>p.amount)+sum(ex,e=>e.amount)),'red');
-  if(can('payments_read')&&can('expenses_read'))h+=stat('صافي الحركة (الوارد − الصادر)',money(sum(got,p=>p.amount)-sum(sp,p=>p.amount)-sum(ex,e=>e.amount)));
-  h+='</div>';
-  if(can('payments_read')&&can('expenses_read'))h+=table('حسب طريقة الدفع',['الطريقة','وارد','صادر','الصافي'],Object.entries(METHOD).map(([k,l])=>{
-    const i=sum(got.filter(p=>p.method===k),p=>p.amount),o=r3(sum(sp.filter(p=>p.method===k),p=>p.amount)+sum(ex.filter(e=>e.method===k),e=>e.amount));
-    return i||o?[l,money(i),money(o),money(i-o)]:null}).filter(Boolean));
-  if(can('orders_read')){
-    const sold={},by={};
-    s.forEach(j=>{(j.details.lines||[]).forEach(l=>{const t=sold[l.type]=sold[l.type]||{n:0,v:0};t.n=r3(t.n+l.qty);t.v=r3(t.v+l.amount)});(by[j.created_by]=by[j.created_by]||[]).push(j)});
-    h+=table('شن بعنا (قبل الخصم)',['الصنف','العدد','القيمة'],Object.entries(sold).map(([k,v])=>[esc(k),v.n,money(v.v)]));
-    h+=table('الطلبيات',['الرقم','الزبون','الشغل','القيمة'],s.map(j=>[j.job_no,esc(byId('customers',j.customer_id).name),esc(j.title),money(net(j))]));
-    h+=table('مبيعات كل مستخدم',['المستخدم','الطلبيات','القيمة'],Object.entries(by).map(([u,l])=>[esc(name(u)),l.length,money(sum(l,net))]));
-  }
-  if(can('expenses_read'))h+=table('شن اشترينا',['المورد','الصنف','الكمية','القيمة'],buy.flatMap(p=>p.lines.map(l=>[esc(byId('suppliers',p.supplier_id).name),esc(l.desc),l.qty,money(l.amount)])))
-    +table('المصروفات',['البيان','المبلغ','كتبه'],ex.map(e=>[esc(e.title),money(e.amount),esc(name(e.created_by))]));
-  return h;
-},
-users(){
-  return `<div class="card row"><span class="grow">كل موظف يدخل باسمه ورقمه السري، وكل ما يسجله ينحفظ باسمه.</span>${act('newuser','+ مستخدم','','pri')}</div>`+
-    (D.members.map(m=>`<div class="card row"><div class="grow"><b>${esc(m.full_name)}</b><div class="mute">${esc(m.username)} · ${(ROLES[m.role]||[m.role])[0]} · ${m.active?'مفعّل':'موقوف'}</div></div>${act('edituser','تعديل',m.user_id)}</div>`).join('')||empty);
-}};
-
-function render(){
-  if(!me)return;
-  $('#nav').innerHTML=TABS.filter(t=>t[3]()).map(t=>act('tab',`<i>${t[1]}</i>${t[2]}`,t[0],tab===t[0]?'on':'')).join('');
-  const s=$('#q'),focus=s&&document.activeElement===s,pos=focus?s.selectionStart:0;
-  $('#view').innerHTML=V[tab]();
-  if(focus){const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}
-}
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
-document.addEventListener('change',e=>{if(e.target.id==='imonth'){imonth=e.target.value;render()}
-  if(e.target.id==='rdate'&&e.target.value){if(rmode==='day')rday=e.target.value;else rmonth=e.target.value;render()}});
-
-/* ---------- forms ---------- */
-const inp=(n,l,extra='')=>`<label>${l}<input name="${n}" ${extra}></label>`;
-const dec='inputmode="decimal"';
-const sel=(n,l,opts,cur)=>`<label>${l}<select name="${n}">${Object.entries(opts).map(([k,v])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
-function open(title,html,save){
-  const d=$('#dlg');
-  d.innerHTML=`<form><div class="row"><b class="grow">${title}</b><button type="button" data-a="close">✕</button></div>${html}${save?'<button class="pri" style="width:100%">حفظ</button>':''}<p class="red" id="ferr"></p></form>`;
-  d.querySelector('form').onsubmit=async e=>{
-    e.preventDefault();if(!save)return;
-    const b=e.target.querySelector('button.pri');b.disabled=true;
-    try{const next=await save(e.target.elements,e.target);d.close();toast('تم الحفظ');await load();if(typeof next==='function')next()}
-    catch(x){$('#ferr').textContent=x.message;b.disabled=false}
-  };
-  if(!d.open)d.showModal();
-}
-const need=(v,msg)=>{const n=num(v);if(!(n>0))throw Error(msg||'أدخل رقم صحيح أكبر من صفر.');return r3(n)};
-const ins=(t,row)=>ok(sb.from('azha_sales_'+t).insert(row).select().single());
-
-const saleLine=()=>`<div class="line">${sel('type','الصنف',Object.fromEntries(TYPES.map(t=>[t,t])))}${inp('desc','الوصف (المقاس، الخامة، اللون...)')}<div class="cols">${inp('w','العرض (م)',dec)}${inp('h','الارتفاع (م)',dec)}${inp('qty','العدد',dec+' value="1"')}${inp('price','السعر (للمتر أو للقطعة)',dec)}</div><div class="row"><b class="grow lt"></b>${act('delline','حذف','','bad')}</div></div>`;
-const buyLine=()=>`<div class="line">${inp('desc','الصنف / الخامة')}<div class="cols">${inp('qty','الكمية',dec+' value="1"')}${inp('price','سعر الوحدة',dec)}</div><div class="row"><b class="grow lt"></b>${act('delline','حذف','','bad')}</div></div>`;
-function readLines(form,strict){
-  return [...form.querySelectorAll('#lines .line')].map(el=>{
-    const g=n=>(el.querySelector(`[name=${n}]`)||{}).value||'';
-    const w=num(g('w'))||0,h=num(g('h'))||0,qty=num(g('qty')),price=num(g('price'));
-    const amount=r3((w>0&&h>0?w*h:1)*(qty||0)*(price||0));
-    el.querySelector('.lt').textContent=money(amount);
-    if(strict&&!(qty>0&&price>=0&&g('price').trim()))throw Error('أكمل العدد والسعر في كل صنف.');
-    return{type:g('type'),desc:g('desc').trim(),w,h,qty,price,amount};
-  });
-}
-function totals(){
-  const f=$('#dlg form');if(!f||!f.querySelector('#lines'))return;
-  const t=sum(readLines(f),l=>l.amount)-(num(f.elements.discount?.value)||0);
-  f.querySelector('#total').textContent='الإجمالي: '+money(t);
-}
-$('#dlg').addEventListener('input',totals);
-
-const who=(list,field,label)=>sel(field,label,{'':'— جديد —',...Object.fromEntries(list.map(x=>[x.id,x.name+(x.phone?' · '+x.phone:'')]))});
-
-function newJob(forId){
-  open('طلبية جديدة',`<label>الزبون<select name="cid"><option value="">➕ زبون جديد</option>${D.customers.map(c=>`<option value="${c.id}" ${c.id===forId?'selected':''}>${esc((c.company?c.company+' — ':'')+c.name+(c.phone?' · '+c.phone:''))}</option>`).join('')}</select></label><input id="cfind" type="search" placeholder="🔍 فتّش عن زبون قديم بالاسم أو الشركة أو الهاتف" style="margin-bottom:8px"><div id="chist"></div><div class="cols" id="newc">${inp('cname','اسم الزبون')}${inp('ccompany','الشركة / المحل')}${inp('cphone','الهاتف','type="tel"')}${inp('caddr','العنوان')}</div><div id="lines">${saleLine()}</div>${act('addsale','+ صنف')}<div class="cols">${inp('discount','الخصم',dec)}${can('payments_create')?inp('down','العربون المدفوع',dec):''}${can('payments_create')?sel('method','طريقة الدفع',METHOD):''}${inp('due','موعد التسليم','type="date"')}</div>${inp('notes','ملاحظات (العنوان، التركيب...)')}<h3 id="total"></h3>`,
-  async(f,form)=>{
-    const lines=readLines(form,true);if(!lines.length)throw Error('أضف صنف.');
-    const subtotal=sum(lines,l=>l.amount),discount=r3(num(f.discount.value)||0),down=r3(num(f.down?.value)||0);
-    if(discount<0||discount>subtotal)throw Error('الخصم غير صحيح.');
-    if(down<0||down>r3(subtotal-discount))throw Error('العربون أكبر من قيمة الفاتورة.');
-    let cid=f.cid.value;
-    const phone=f.cphone.value.trim(),same=!cid&&phone&&D.customers.find(c=>c.phone===phone);
-    if(same){f.cid.value=same.id;picked();throw Error('الهاتف هذا مسجل للزبون «'+(same.company||same.name)+'». اخترناه لك، اضغط حفظ مرة ثانية.')}
-    if(!cid){
-      const company=f.ccompany.value.trim(),nm=f.cname.value.trim()||company;
-      if(nm.length<2)throw Error('اختر الزبون أو اكتب اسمه.');
-      const c=await ins('customers',{name:nm,company,phone,address:f.caddr.value.trim()});
-      cid=c.id;D.customers.unshift(c);f.cid.add(new Option(c.name,c.id));f.cid.value=cid;
-    }
-    const title=(lines[0].type+(lines[0].desc?' — '+lines[0].desc:'')+(lines.length>1?` (+${lines.length-1})`:'')).slice(0,240);
-    const j=await ins('jobs',{customer_id:cid,title,category:lines[0].type,details:{lines},sale_total:subtotal,discount_total:discount,due_date:f.due.value||null,notes:f.notes.value.trim()});
-    if(down>0)try{await ins('payments',{job_id:j.id,amount:down,method:f.method.value})}
-      catch(x){toast('انحفظت الفاتورة '+j.job_no+' لكن العربون ما تسجلش: سجّله من داخل الفاتورة.')}
-    return ()=>invoiceView(j.id);
-  });
-  const sel_=$('#dlg [name=cid]');
-  sel_.onchange=picked;
-  $('#cfind').oninput=e=>{const v=e.target.value.trim().toLowerCase();if(!v)return;const c=D.customers.find(c=>[c.company,c.name,c.phone].join(' ').toLowerCase().includes(v));sel_.value=c?c.id:'';picked()};
-  picked();totals();
-}
-function picked(){
-  const id=$('#dlg [name=cid]').value,l=D.jobs.filter(j=>j.customer_id===id&&j.status!=='cancelled');
-  $('#newc').hidden=!!id;
-  $('#chist').innerHTML=id&&l.length?`<div class="card"><b>شغله السابق (${l.length})</b>${l.slice(0,4).map(j=>`<div class="mute">${day(j.created_at)} · ${esc(j.title)} · ${money(net(j))}</div>`).join('')}${can('payments_read')?`<b class="red">الباقي عليه: ${money(sum(l,j=>net(j)-paid(j)))}</b>`:''}</div>`:'';
-}
-const lineText=l=>`${l.type?esc(l.type)+' ':''}${esc(l.desc)}${l.w&&l.h?` (${l.w}×${l.h} م)`:''}`;
-const linesTable=l=>`<table><tr><th>الصنف</th><th>العدد</th><th>السعر</th><th>القيمة</th></tr>${l.map(x=>`<tr><td>${lineText(x)}</td><td>${x.qty}</td><td>${x.price}</td><td>${money(x.amount)}</td></tr>`).join('')}</table>`;
-const payList=(list,voidAct,allowed)=>list.map(p=>`<div class="row ${p.voided_at?'void':''}"><span class="grow">${money(p.amount)} · ${METHOD[p.method]} <span class="mute">${when(p.paid_at)} · استلمها/سجلها ${esc(name(p.created_by))}</span></span>${!p.voided_at&&allowed?act(voidAct,'إلغاء',p.id,'bad'):''}</div>`).join('')||'<p class="mute">لا دفعات.</p>';
-const payForm=(rest)=>`<div class="cols">${inp('amount','المبلغ',dec+` value="${rest}"`)}${sel('method','الطريقة',METHOD)}</div>`;
-
-function jobView(id){
-  const j=byId('jobs',id),c=byId('customers',j.customer_id),rest=r3(net(j)-paid(j)),live_=j.status!=='cancelled';
-  let allowed=[];
-  if(can('orders_update'))allowed=Object.keys(STATUS);
-  else{if(can('design_update'))allowed=['design','proof_review'];else if(can('production_update'))allowed=['production','ready','delivered']}
-  const payable=live_&&rest>0&&can('payments_create')&&can('payments_read');
-  const wa=String(c.phone||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'218');
-  open(`${j.job_no} — ${esc(c.name)}`,`<p class="mute">كتبها ${esc(name(j.created_by))} · ${when(j.created_at)}${j.updated_by&&j.updated_at!==j.created_at?' · آخر تعديل '+esc(name(j.updated_by)):''}</p>${linesTable(j.details.lines||[])}
-    <p>الخصم ${money(j.discount_total)} · <b>الصافي ${money(net(j))}</b>${can('payments_read')?` · المدفوع ${money(paid(j))} · <b class="red">الباقي ${money(rest)}</b>`:''}</p>
-    ${j.due_date?`<p>التسليم: ${j.due_date}</p>`:''}${j.notes?`<p>${esc(j.notes)}</p>`:''}
-    ${allowed.length?`<label>المرحلة<select data-status="${j.id}">${[...new Set([j.status,...allowed])].map(s=>`<option value="${s}" ${s===j.status?'selected':''}>${STATUS[s]}</option>`).join('')}</select></label>`:''}
-    <div class="row">${act('invoice','🧾 الفاتورة',j.id,'pri')}${act('print','🖨 الإيصال',j.id)}${wa?`<a href="https://wa.me/${wa}?text=${encodeURIComponent(`أزهى للدعاية والإعلان\nفاتورة ${j.job_no}\n${j.title}\nالإجمالي: ${money(net(j))}${can('payments_read')?'\nالباقي: '+money(rest):''}`)}" target="_blank" rel="noopener">واتساب</a>`:''}</div>
-    ${can('payments_read')?'<h4>الدفعات</h4>'+payList(D.payments.filter(p=>p.job_id===id),'voidpay',can('payments_void')):''}${payable?payForm(rest):''}`,
-    payable?async f=>{await ins('payments',{job_id:id,amount:need(f.amount.value),method:f.method.value})}:null);
-}
-function clientView(id){
-  const c=byId('customers',id),all=D.jobs.filter(j=>j.customer_id===id),jobs=all.filter(j=>j.status!=='cancelled');
-  open(esc(c.company||c.name),`<p>👤 ${esc(c.name)}${c.phone?` · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}${c.address?' · 📍 '+esc(c.address):''}<br><span class="mute">سجّله ${esc(name(c.created_by))} · ${day(c.created_at)}</span></p>
-  ${can('orders_read')?`<div class="grid">${stat('الطلبيات',jobs.length)}${stat('مجموع الشغل',money(sum(jobs,net)))}${can('payments_read')?stat('دفع',money(sum(jobs,paid)),'ok')+stat('الباقي عليه',money(sum(jobs,j=>net(j)-paid(j))),'red'):''}</div>`:''}
-  ${can('orders_create')?act('newjobfor','➕ طلبية جديدة لهذا الزبون',id,'pri'):''}
-  <h3>الشغل والفواتير</h3>${all.map(j=>`<div class="card ${j.status==='cancelled'?'void':''}"><div class="row"><b class="grow">${j.job_no} · ${day(j.created_at)}</b><span class="tag s-${j.status}">${STATUS[j.status]}</span></div><div>${(j.details.lines||[]).map(lineText).join('، ')}</div><div class="row"><b class="grow">${money(net(j))}</b>${act('job','التفاصيل',j.id)}${act('invoice','🧾 الفاتورة',j.id)}</div></div>`).join('')||empty}`,null);
-}
-function newBuy(){
-  open('فاتورة شراء',`${who(D.suppliers,'sid','المورد')}<div class="cols">${inp('sname','اسم المورد الجديد')}${inp('sphone','هاتفه','type="tel"')}</div><div id="lines">${buyLine()}</div>${act('addbuy','+ صنف')}<div class="cols">${inp('date','التاريخ',`type="date" value="${day()}" required`)}${inp('paid','المدفوع الآن',dec)}${sel('method','طريقة الدفع',METHOD)}</div>${D.jobs.length?sel('job','خاصة بطلبية (اختياري)',{'':'—',...Object.fromEntries(live().map(j=>[j.id,j.job_no+' '+j.title]))}):''}${inp('notes','ملاحظات')}<h3 id="total"></h3>`,
-  async(f,form)=>{
-    const lines=readLines(form,true),total=sum(lines,l=>l.amount),now=r3(num(f.paid.value)||0);
-    if(!lines.length||lines.some(l=>!l.desc)||!(total>0))throw Error('أكمل الأصناف وأسعارها.');
-    if(now<0||now>total)throw Error('المدفوع أكبر من قيمة الفاتورة.');
-    let sid=f.sid.value;
-    if(!sid){
-      if(f.sname.value.trim().length<2)throw Error('اختر المورد أو اكتب اسمه.');
-      const s=await ins('suppliers',{name:f.sname.value.trim(),phone:f.sphone.value.trim()});
-      sid=s.id;D.suppliers.unshift(s);f.sid.add(new Option(s.name,s.id));f.sid.value=sid;
-    }
-    const p=await ins('purchases',{supplier_id:sid,purchase_date:f.date.value,lines,total,job_id:f.job?.value||null,notes:f.notes.value.trim()});
-    if(now>0)try{await ins('purchase_payments',{purchase_id:p.id,amount:now,method:f.method.value})}
-      catch(x){toast('انحفظت الفاتورة '+p.purchase_no+' لكن الدفعة ما تسجلتش: سجّلها من داخلها.')}
-  });
-  totals();
-}
-function buyView(id){
-  const p=byId('purchases',id),rest=r3(p.total-ppaid(p)),payable=!p.voided_at&&rest>0&&can('expenses_create');
-  open(`${p.purchase_no} — ${esc(byId('suppliers',p.supplier_id).name)}`,`<p class="mute">كتبها ${esc(name(p.created_by))} · ${when(p.created_at)}${p.voided_at?' · ألغاها '+esc(name(p.voided_by)):''}</p>${linesTable(p.lines)}<p><b>الإجمالي ${money(p.total)}</b> · <b class="red">الباقي ${money(rest)}</b></p>${p.notes?`<p>${esc(p.notes)}</p>`:''}
-    ${!p.voided_at&&can('expenses_manage')?act('voidbuy','إلغاء الفاتورة',p.id,'bad'):''}<h4>الدفعات</h4>${payList(D.purchase_payments.filter(x=>x.purchase_id===id),'voidpp',can('expenses_manage'))}${payable?payForm(rest):''}`,
-    payable?async f=>{await ins('purchase_payments',{purchase_id:id,amount:need(f.amount.value),method:f.method.value})}:null);
-}
-function userForm(uid){
-  const m=D.members.find(x=>x.user_id===uid),role=m?m.role:'sales';
-  const boxes=list=>Object.entries(PERMS).map(([k,v])=>`<label class="row"><input type="checkbox" name="perm" value="${k}" style="width:auto;min-height:0" ${list.includes(k)?'checked':''}> ${v}</label>`).join('');
-  open(m?'تعديل '+esc(m.full_name):'مستخدم جديد',`${m?'':inp('full','الاسم الكامل','required minlength="2"')+inp('user','اسم الدخول','required minlength="2" autocapitalize="off"')+inp('pin','الرقم السري (4 إلى 6 أرقام)','required inputmode="numeric" pattern="[0-9]{4,6}"')}
-    ${sel('role','الوظيفة',Object.fromEntries(Object.entries(ROLES).map(([k,v])=>[k,v[0]])),role)}<div id="perms" class="grid">${boxes(m?m.permissions:ROLES[role][1])}</div>${m?sel('active','الحالة',{1:'مفعّل',0:'موقوف'},m.active?'1':'0'):''}`,
-  async(f,form)=>{
-    const permissions=[...form.querySelectorAll('[name=perm]:checked')].map(x=>x.value);
-    if(m)return ok(sb.from('azha_sales_members').update({role:f.role.value,permissions,active:f.active.value==='1',updated_at:new Date().toISOString()}).eq('user_id',uid));
-    const username=f.user.value.normalize('NFC').trim().toLowerCase(),full=f.full.value.trim();
-    const find=async()=>(await ok(sb.from('azha_staff').select('user_id').eq('username',username)))[0];
-    if(D.members.some(x=>x.username===username))throw Error('اسم الدخول مستخدم من قبل.');
-    let s=await find();
-    if(s&&!confirm('هذا الاسم لموظف موجود في الموقع. تعطيه صلاحية المنظومة؟ رقمه السري يبقى القديم.'))throw Error('اختر اسم دخول آخر.');
-    if(!s){await fn({action:'create',username,name:full,pin:f.pin.value,permissions:[]});s=await find()}
-    if(!s)throw Error('تعذّر إنشاء الحساب.');
-    await ok(sb.from('azha_sales_members').insert({user_id:s.user_id,full_name:full,username,role:f.role.value,permissions,created_by:me.id}));
-  });
-  $('#dlg [name=role]').onchange=e=>$('#perms').innerHTML=boxes(ROLES[e.target.value][1]);
-}
-const F={
-  newcust:()=>open('عميل جديد',inp('name','الاسم','required minlength="2"')+inp('company','الشركة / المحل')+inp('phone','الهاتف','type="tel"')+inp('address','العنوان'),
-    f=>ins('customers',{name:f.name.value.trim(),company:f.company.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim()})),
-  newsup:()=>open('مورد جديد',inp('name','الاسم','required minlength="2"')+inp('phone','الهاتف','type="tel"')+inp('notes','ملاحظات'),
-    f=>ins('suppliers',{name:f.name.value.trim(),phone:f.phone.value.trim(),notes:f.notes.value.trim()})),
-  newexp:()=>open('مصروف',inp('title','البيان','required minlength="2"')+inp('amount','المبلغ',dec+' required')+sel('category','النوع',Object.fromEntries(['إيجار','مرتبات','كهرباء وإنترنت','نقل ووقود','صيانة آلات','تركيب','أخرى'].map(x=>[x,x])),'أخرى')+sel('method','الطريقة',METHOD)+inp('date','التاريخ',`type="date" value="${day()}" required`),
-    f=>ins('expenses',{title:f.title.value.trim(),amount:need(f.amount.value),category:f.category.value,method:f.method.value,expense_date:f.date.value})),
-  newmat:()=>open('خامة جديدة',inp('name','الاسم (فليكس، أكريليك، حديد...)','required minlength="2"')+inp('unit','الوحدة','value="متر" required')+inp('low','نبهني لما يوصل إلى',dec),
-    f=>ins('materials',{sku:'M-'+Date.now().toString(36).toUpperCase(),name:f.name.value.trim(),unit:f.unit.value.trim(),reorder_level:Math.max(0,num(f.low.value)||0)})),
-  move:id=>open('حركة: '+esc(byId('materials',id).name),sel('type','النوع',{in:'دخول للمخزن',out:'خروج من المخزن'})+inp('qty','الكمية',dec+' required')+inp('notes','ملاحظة'),
-    f=>ins('stock_movements',{material_id:id,movement_type:f.type.value,quantity:need(f.qty.value),notes:f.notes.value.trim()})),
-  newjob:()=>newJob(),newjobfor:newJob,invoice:invoiceView,client:clientView,shareinv:shareInvoice,newbuy:newBuy,job:jobView,buyview:buyView,newuser:()=>userForm(),edituser:userForm
-};
-function words(n){const u=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];const tens=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];const h=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];function under(x){if(x<20)return u[x];if(x<100)return (x%10?u[x%10]+' و':'')+tens[Math.floor(x/10)];return h[Math.floor(x/100)]+(x%100?' و'+under(x%100):'');}if(!n)return u[0];const parts=[];for(const [k,a,b,c] of [[1e9,'مليار','ملياران','مليارات'],[1e6,'مليون','مليونان','ملايين'],[1000,'ألف','ألفان','آلاف']]){const q=Math.floor(n/k);if(q){parts.push(q===1?a:q===2?b:under(q)+' '+(q<=10?c:a));n%=k;}}if(n)parts.push(under(n));return parts.join(' و');}
- function amountWords(m){const n=Math.floor(m/1000),f=m%1000;return (n===1?'دينار ليبي واحد':n===2?'ديناران ليبيان':words(n)+' '+(n>=3&&n<=10?'دنانير ليبية':'دينار ليبي'))+(f?' و'+words(f)+' درهم':'')+' فقط لا غير';}
- 
-const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-let design;
-async function invoicePages(id){
-  const j=byId('jobs',id),c=byId('customers',j.customer_id);
-  if(design===undefined){const {data,error}=await sb.rpc('azha_sales_invoice_design');design=error?undefined:(data&&data[0])||null}
-  const bg=design&&design.layout==='azha_form'?await loadImg(design.background):null,stamp=bg?await loadImg(design.stamp):null,logo=bg?null:await loadImg('icon.png');
-  const rows=(j.details.lines||[]).map(l=>({d:l.type+' '+l.desc+(l.w&&l.h?` (${l.w}×${l.h} م)`:''),q:l.qty,u:r3(l.amount/l.qty),t:l.amount}));
-  if(Number(j.discount_total))rows.push({d:'خصم',q:'',u:'',t:-j.discount_total});
-  if(j.notes)rows.push({d:'ملاحظات: '+j.notes,q:'',u:'',t:''});
-  const PER=15,pages=[],total=net(j),got=can('payments_read')?paid(j):null,f=n=>n===''?'':r3(n).toLocaleString('en',{maximumFractionDigits:3});
-  for(let off=0;off<rows.length;off+=PER){
-    const cv=document.createElement('canvas');cv.width=2048;cv.height=2896;const x=cv.getContext('2d');x.scale(2,2);
-    const text=(v,px,py,max,size=23,align='center',color='#171717',bold=true)=>{x.textAlign=align;x.textBaseline='middle';x.direction='rtl';x.fillStyle=color;do{x.font=(bold?'bold ':'')+size+'px Arial,sans-serif';if(x.measureText(String(v)).width<=max)break;size--}while(size>12);x.fillText(String(v),px,py,max)};
-    const last=off+PER>=rows.length;
-    if(bg){x.drawImage(bg,0,0,1024,1448);text(j.job_no,389,259,206,26);text(day(j.created_at).split('-').reverse().join('/'),105,323,135);text(c.company||c.name,810,323,540,25,'right');
-      text((c.company?'المسؤول: '+c.name+' ':'')+(c.phone||''),980,292,690,17,'right');}
-    else{x.fillStyle='#fff';x.fillRect(0,0,1024,1448);x.fillStyle='#3a1420';x.fillRect(0,0,1024,160);x.fillStyle='#c79a4b';x.fillRect(0,160,1024,7);
-      if(logo){x.fillStyle='#fff';x.fillRect(870,25,110,110);x.drawImage(logo,875,30,100,100)}
-      text('أزهى للدعاية والإعلان',845,65,500,40,'right','#fff');text('فاتورة مبيعات',845,115,300,26,'right','#c79a4b');
-      text('رقم '+j.job_no,50,65,250,28,'left','#fff');text(day(j.created_at),50,115,250,22,'left','#fff');
-      text('السادة: '+(c.company||c.name),970,215,600,28,'right');text((c.company?'المسؤول: '+c.name+'  ':'')+(c.phone||''),970,260,700,20,'right');
-      x.fillStyle='#8a2f4d';x.fillRect(40,400,944,48);[['البيان',950,'right'],['العدد',473],['السعر',338],['القيمة',150]].forEach(h=>text(h[0],h[1],424,200,22,h[2]||'center','#fff'));}
-    rows.slice(off,off+PER).forEach((r,i)=>{const y=(bg?450.5:475)+i*48.9;if(!bg&&i%2){x.fillStyle='#f7f3f1';x.fillRect(40,y-24,944,48)}
-      text(r.d,bg?913:950,y,bg?372:400,24,'right');text(r.q,473,y,100);text(f(r.u),338,y,150);text(f(r.t),150,y,205)});
-    if(last){
-      const sums=[['الإجمالي',total],['المدفوع',got],['الباقي',got===null?null:r3(total-got)]];
-      sums.forEach(([l,v],i)=>{if(!bg)text(l,330,1220+i*46,150,24,'right','#8a2f4d');if(v!==null)text(f(v),130,1194+i*43+(bg?0:26),165,26)});
-      const w=amountWords(Math.round(total*1000)).split(' '),ls=[''];w.forEach(p=>{if((ls[ls.length-1]+p).length>36)ls.push('');ls[ls.length-1]+=p+' '});
-      ls.slice(0,3).forEach((t,i)=>text(t.trim(),982,1212+i*21,240,18,'right'));
-      if(stamp)x.drawImage(stamp,603,1197,126,126);
-      if(!bg)text('شكراً لتعاملكم معنا',512,1400,600,22,'center','#8a2f4d');
-    }
-    if(rows.length>PER)text('صفحة '+(off/PER+1)+' / '+Math.ceil(rows.length/PER),480,1340,145,14);
-    pages.push(cv);
-  }
-  return pages;
-}
-async function invoiceView(id){
-  const j=byId('jobs',id),c=byId('customers',j.customer_id),pages=await invoicePages(id);
-  open('فاتورة '+j.job_no+' — '+esc(c.company||c.name),`<div class="row" style="margin:8px 0">${act('printinv','🖨 طباعة الفاتورة','','pri')}${act('shareinv','📤 إرسال / حفظ',j.job_no)}${act('print','إيصال',id)}${act('job','تفاصيل ودفعات',id)}</div><div class="pages">${pages.map(p=>`<img class="sheet" alt="فاتورة" src="${p.toDataURL('image/jpeg',.92)}">`).join('')}</div>`,null);
-}
-async function shareInvoice(no){
-  const files=await Promise.all([...document.querySelectorAll('#dlg .sheet')].map(async(i,n)=>new File([await(await fetch(i.src)).blob()],`${no}-${n+1}.jpg`,{type:'image/jpeg'})));
-  if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(()=>{});
-  files.forEach(file=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()});
-}
-function print_(id){
-  const j=byId('jobs',id),c=byId('customers',j.customer_id);
-  const copy=who_=>`<div class="rcpt"><div class="row"><img src="icon.png" width="60" alt=""><div class="grow"><h2>أزهى للدعاية والإعلان</h2><b>إيصال طلبية</b> — ${who_}</div><div>رقم ${j.job_no}<br>${day(j.created_at)}</div></div><p>الزبون: <b>${esc(c.name)}</b> ${esc(c.company)} — ${esc(c.phone)}</p>${linesTable(j.details.lines||[])}<p>${Number(j.discount_total)?'الخصم: '+money(j.discount_total)+' · ':''}<b>قيمة الشغل: ${money(net(j))}</b></p>${can('payments_read')?`<p><b>المدفوع (العربون): ${money(paid(j))} — الباقي: ${money(net(j)-paid(j))}</b></p>`:''}<p>موعد الاستلام: <b>${j.due_date||'........'}</b></p>${j.notes?`<p>ملاحظات: ${esc(j.notes)}</p>`:''}<div class="row"><span class="grow">استلم الطلب: ${esc(name(j.created_by))}</span><span>توقيع الزبون: ....................</span></div></div>`;
-  $('#print').innerHTML=copy('نسخة الزبون')+'<hr style="border-top:1px dashed #000;margin:8mm 0">'+copy('نسخة المكتب');
-  window.print();
-}
-const VOID={voidpay:'payments',voidexp:'expenses',voidbuy:'purchases',voidpp:'purchase_payments'};
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a,id=b.dataset.id;
-  try{
-    if(a==='tab'){tab=id;q='';render()}
-    else if(a==='period'){period=id;render()}
-    else if(a==='close')$('#dlg').close();
-    else if(a==='addsale'||a==='addbuy'){$('#lines').insertAdjacentHTML('beforeend',a==='addsale'?saleLine():buyLine());totals()}
-    else if(a==='delline'){b.closest('.line').remove();totals()}
-    else if(a==='print')print_(id);
-    else if(a==='goinv'){tab='inv';q='';render()}
-    else if(a==='allmonths'){imonth='';render()}
-    else if(a==='printinv'){$('#print').replaceChildren(...[...document.querySelectorAll('#dlg .sheet')].map(i=>i.cloneNode()));window.print()}
-    else if(a==='rmode'){rmode=id;render()}
-    else if(a==='printrep'){const v=$('#view').cloneNode(true);v.querySelector('.card').remove();v.removeAttribute('id');$('#print').replaceChildren(v);window.print()}
-    else if(VOID[a]){
-      if(a==='voidbuy'&&ppaid(byId('purchases',id))>0)throw Error('ألغِ دفعات الفاتورة أولاً.');
-      if(!confirm('متأكد من الإلغاء؟ يبقى السجل ظاهر ومشطوب.'))return;
-      const d=await ok(sb.from('azha_sales_'+VOID[a]).update({voided_at:new Date().toISOString()}).eq('id',id).select());
-      if(!d.length)throw Error('ليست لديك صلاحية الإلغاء.');
-      $('#dlg').close();await load();
-    }
-    else if(F[a])await F[a](id);
-  }catch(x){toast(x.message)}
-});
-$('#dlg').addEventListener('change',async e=>{
-  const id=e.target.dataset.status;if(!id)return;
-  const s=e.target.value;
-  try{
-    if(s==='cancelled'&&paid(byId('jobs',id))>0)throw Error('ألغِ دفعات الفاتورة قبل إلغائها.');
-    const d=await ok(sb.from('azha_sales_jobs').update({status:s,updated_by:me.id,updated_at:new Date().toISOString(),delivered_at:s==='delivered'?new Date().toISOString():byId('jobs',id).delivered_at}).eq('id',id).select());
-    if(!d.length)throw Error('ليست لديك صلاحية.');
-    await load();jobView(id);
-  }catch(x){toast(x.message);jobView(id)}
-});
-start().catch(e=>{show(false);$('#err').textContent=e.message});
-</script>
-</body>
-</html>
