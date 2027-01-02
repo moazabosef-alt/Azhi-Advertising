@@ -30,3 +30,6 @@
 
 #azhaV2 .az2-page-content{min-width:0;width:100%;box-sizing:border-box}
 #azhaV2 .az2-panel{display:block}
+
+/* Discount label text is always white */
+html .studio-discount-badge,html[style*="--azha-accent"] .studio-discount-badge{color:#fff}
